@@ -1,0 +1,127 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Brisa Controle</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;color:#f4fbff;background:#021119;font:15px system-ui,sans-serif}
+main{position:relative;isolation:isolate;background:radial-gradient(ellipse at 65% -20%,#0c3e51,transparent 54%),linear-gradient(#031722,#001019 68%,#032835);width:100%;max-width:600px;margin:auto;min-height:100vh;padding:22px 5% 36px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:12px}
+header,.apps,.aux,.mode,.sound,.brand{display:flex;align-items:center;justify-content:space-between}
+header,.apps{width:100%;gap:8px}
+.brand{font-size:12px;line-height:1.1}.brand b{display:block;font-size:21px;letter-spacing:-.8px}
+.brand i{display:block;width:4px;height:30px;transform:skew(-22deg);background:linear-gradient(#80ffe9,#16d4ca);border-radius:9px;margin:0 4px}.brand i+i{margin-left:0}.brand i:last-of-type{margin-right:13px}
+button,.sound,.mode{border:1px solid #3c5967;color:inherit;font:inherit;font-weight:600;background:linear-gradient(155deg,#213f50 0%,#0c2431 46%,#071924);box-shadow:inset 0 1px 1px #a8dbff47,0 5px 10px #0003;cursor:pointer;min-height:48px;border-radius:100px;touch-action:manipulation}
+button:active{filter:brightness(1.55);transform:scale(.97)}
+button:focus-visible{outline:3px solid #f6d785;outline-offset:2px}
+#device{max-width:49%;min-width:0;padding:0 14px;display:flex;align-items:center;gap:7px;font-size:14px}
+#name,#fav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#device:after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-top:-3px;flex:none}
+#link{color:#8bf9e1;border:1px solid #1a9f85;padding:7px 10px;border-radius:35px;font-weight:600;font-size:12px}
+#status{margin:0;color:#b7d5dc;text-align:center;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.apps button{flex:1;min-width:0;min-height:60px;height:clamp(60px,8.4vh,78px);border-radius:16px;padding:3px;display:grid;place-content:center;grid-template-columns:100%;justify-items:center}
+#net{color:#ff3345;font-size:17px;letter-spacing:-.7px;font-weight:800;background:linear-gradient(150deg,#192e3a,#060e18)}
+#prime{background:linear-gradient(155deg,#009fea,#024fae);border-color:#54c7ff;font-size:17px;line-height:.98;letter-spacing:-.4px}
+#yt{background:linear-gradient(#fff,#c7d9e8);border-color:white}
+#yt i{width:42px;height:30px;display:grid;place-items:center;background:#e60012;border-radius:9px}
+#yt i:before{content:"";border:7px solid transparent;border-left:12px solid white;margin-left:9px}
+#fav{font-size:12px}#fav span{max-width:100%}#fav b{font-size:24px;line-height:1.1}
+.mode{background:#031520;border:1px solid #214751;min-height:0}
+.mode button{width:96px;font-size:14px;min-height:48px;background:transparent;box-shadow:none;border:0;color:#b8d2d9}
+.mode button[aria-pressed=true]{color:#8cffdf;background:linear-gradient(#154549,#073335);box-shadow:inset 0 0 0 1px #28b69c}
+#pad{width:min(84vw,40vh,370px);min-width:min(226px,84vw);aspect-ratio:1;position:relative;border-radius:50%;border:2px solid #4cf2c6;box-shadow:0 0 26px #00ffc42b,inset 0 0 3px #000,inset 0 4px 11px #6dcdd552,inset 0 -5px 16px #0008;background:linear-gradient(158deg,#285160,#0c2330 35%,#04141d 68%,#0c2432)}
+#pad:before{content:"";position:absolute;inset:23%;border-radius:50%;background:linear-gradient(150deg,#193c4c,#03121c);border:4px solid #01111a;box-shadow:0 3px 10px #0005}
+#pad button{position:absolute;background:transparent;box-shadow:none;border:0;padding:0;display:grid;place-items:center}
+#pad .y{width:54%;height:30%;left:23%}
+#pad .x{height:54%;width:30%;top:23%}
+.down{bottom:0}.right{right:0}
+#pad i{display:block;background:#fff;width:25px;height:17px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.left i{transform:rotate(-90deg)}.right i{transform:rotate(90deg)}.down i{transform:rotate(180deg)}
+#pad #ok{inset:33%;width:34%;height:34%;font-size:clamp(23px,7vw,32px);letter-spacing:-1px;color:#032531;font-weight:750;background:linear-gradient(150deg,#adffe0,#5ef1be 50%,#0cc4b5);box-shadow:inset 0 2px 3px #fff9,0 2px 14px #00ffbb30}
+#pad.touch{border-radius:18%;background:radial-gradient(#3a998e60 1px,transparent 1.4px) 0 0/15px 15px,linear-gradient(145deg,#144452,#061c28);touch-action:none}
+#pad.touch:before{display:none}
+#pad.touch button{opacity:0;pointer-events:none}
+#pad.touch button:focus-visible{opacity:1}
+#pad.touch #swipe{display:flex}
+#swipe{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:14px;pointer-events:none;color:#abffe9;font-size:17px;font-weight:600;text-align:center}
+#swipe svg{width:67px;height:67px}
+.sound{width:min(83vw,355px);min-height:56px;border-color:#4ae1ce;box-shadow:inset 0 1px 9px #4cf5d336,0 5px 10px #00141d}
+.sound button{width:41%;min-height:54px;box-shadow:none;border:none;background:transparent;font-size:34px;line-height:1}
+svg{width:29px;height:29px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aux{width:min(81vw,327px);gap:15px;justify-content:space-around}
+.aux button{width:62px;height:62px;display:grid;place-items:center}
+.aux button:nth-child(2){border-color:#4bdbc6;width:72px;height:72px}
+.aux button:last-child{font-size:12px;line-height:1.2}
+#wave{position:absolute;z-index:-1;bottom:0;width:100%;height:95px;left:0;stroke:none}
+[hidden]{display:none!important}
+@media(max-width:355px){#net,#prime{font-size:14px}main{padding-inline:3%}.brand b{font-size:17px}#device{max-width:43%}}
+@media(max-height:740px){main{gap:9px;padding-block:11px 20px}.aux button{width:54px;height:54px}.aux button:nth-child(2){width:60px;height:60px}#pad{width:min(35vh,80vw)}}
+</style>
+<main>
+<header><div class="brand"><i></i><i></i><i></i><div><b>Brisa</b>Controle</div></div>
+<button id="device" aria-label="Trocar aparelho" data-act="home"><span id="name">Demonstração</span></button><span id="link">Demo</span></header>
+<p id="status" role="status">Simulação local · Toque nas teclas</p>
+<div class="apps">
+<button id="net" data-act="net">Netflix</button><button id="prime" data-act="prime">prime<br>video</button>
+<button id="yt" aria-label="YouTube" data-act="yt"><i></i></button>
+<button id="fav" data-act="fav"><b>＋</b><span>Favorito</span></button>
+</div>
+<div class="mode" role="group" aria-label="Navegação"><button id="ring" data-act="ring" aria-pressed="true">Anel</button><button id="touch" data-act="touch" aria-pressed="false">Toque</button></div>
+<div id="pad">
+<div id="swipe"><svg viewBox="0 0 64 64"><circle cx="25" cy="20" r="16" opacity=".45"/><circle cx="25" cy="20" r="10"/><path d="M21 34V20a4 4 0 0 1 8 0v13-6a4 4 0 0 1 8 0v8-4a4 4 0 0 1 8 0v7-4a4 4 0 0 1 8 0v10l-5 14H25L10 41q-2-8 5-6l6 5z"/></svg>Deslize para navegar<br>Toque para OK</div>
+<button data-act="0" aria-label="Cima" class="y"><i></i></button>
+<button data-act="1" aria-label="Esquerda" class="x left"><i></i></button>
+<button data-act="2" aria-label="OK" id="ok">OK</button>
+<button data-act="3" aria-label="Direita" class="x right"><i></i></button>
+<button data-act="4" aria-label="Baixo" class="y down"><i></i></button>
+</div>
+<div class="sound"><button data-act="7" aria-label="Diminuir volume">−</button>
+<svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg><button data-act="8" aria-label="Aumentar volume">+</button></div>
+<div class="aux">
+<button data-act="5" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg></button>
+<button data-act="6" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h16V10"/></svg></button>
+<button data-act="more" aria-label="Opções do controle">Mais</button>
+</div>
+<svg id="wave" viewBox="0 0 400 100" preserveAspectRatio="none"><defs>
+<linearGradient id="a" x2=".5" y2="1"><stop stop-color="#1bf5d4"/><stop offset="1" stop-color="#018f98" stop-opacity=".1"/></linearGradient>
+<linearGradient id="b" x2=".9" y2=".5"><stop stop-color="#0a857a"/><stop offset=".47" stop-color="#35f4c4"/><stop offset="1" stop-color="#004145"/></linearGradient></defs>
+<path d="M0 3Q200 105 400 38V100H0Z" fill="url(#a)" opacity=".58"/>
+<path d="M0 96C150 126 225 12 400 66V100H0Z" fill="url(#b)"/></svg>
+</main>
+<script>
+const el=id=>document.getElementById(id),pad=el('pad')
+function mode(t){
+ pad.classList.toggle('touch',t)
+ el('touch').setAttribute('aria-pressed',String(t))
+ el('ring').setAttribute('aria-pressed',String(!t))
+}
+function show(name,link,status,fav,t){
+ el('name').textContent=name;el('link').textContent=link;el('status').textContent=status
+ el('fav').lastElementChild.textContent=fav||'Favorito'
+ el('fav').firstElementChild.textContent=fav?'☆':'＋'
+ mode(t)
+}
+function action(s){
+ if(s==='ring'||s==='touch')mode(s==='touch')
+ if(window.Brisa)Brisa.send(s)
+ else if(!['ring','touch'].includes(s))el('status').textContent='Simulação · '+(['Cima','Esquerda','OK','Direita','Baixo','Voltar','Início','Vol −','Vol +'][s]||s)
+}
+let held=false,timer
+el('fav').onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;action('edit')},650)}
+for(const event of ['pointerup','pointercancel','pointerleave'])el('fav').addEventListener(event,()=>clearTimeout(timer))
+document.addEventListener('contextmenu',ev=>ev.preventDefault())
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.id==='fav'&&held){held=false;return}action(b.dataset.act)})
+function direction(x,y){
+ if(Math.max(Math.abs(x),Math.abs(y))<12)return '2'
+ if(Math.max(Math.abs(x),Math.abs(y))<24)return null
+ return Math.abs(x)>Math.abs(y)?(x>0?'3':'1'):(y>0?'4':'0')
+}
+let start
+pad.onpointerdown=e=>{if(!pad.classList.contains('touch')||!e.isPrimary)return;start=[e.clientX,e.clientY,e.pointerId];pad.setPointerCapture(e.pointerId)}
+pad.onpointercancel=()=>start=null
+pad.onpointerup=e=>{
+ if(!start||start[2]!==e.pointerId)return
+ const s=direction(e.clientX-start[0],e.clientY-start[1]);start=null
+ if(s!==null)action(s)
+}
+mode(location.hash==='#touch')
+</script></html>

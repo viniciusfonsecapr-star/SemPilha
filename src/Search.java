@@ -26,7 +26,7 @@ final class Search implements NsdManager.DiscoveryListener {
   if(!running)return;
   close();
   host.status.setText(error?"Falha na busca. Tente novamente ou digite o IP.":found.isEmpty()?
-    "Nenhuma TV encontrada. Confira a rede ou digite o IP.":"Busca concluída. Escolha uma TV.");
+    "Nenhum aparelho encontrado. Confira a rede ou digite o IP.":"Busca concluída. Escolha um aparelho.");
   android.util.Log.i("BrisaBusca","total="+found.size()+" erro="+error);
  }
  public void onDiscoveryStarted(String type){}
@@ -51,8 +51,8 @@ final class Search implements NsdManager.DiscoveryListener {
       if(Wire.local(ip)&&found.add(ip)){
        String name=info.getServiceName();
        host.btn(name+" · "+ip,()->{close();host.discovered(name,ip);});
-       host.status.setText("Escolha a TV para conferir o IP.");
-       android.util.Log.i("BrisaBusca","Android TV "+ip);
+       host.status.setText("Escolha o aparelho para conferir o IP.");
+
       }
       next();
      });
@@ -61,3 +61,4 @@ final class Search implements NsdManager.DiscoveryListener {
   }catch(RuntimeException ex){resolving=false;main.post(this::next);}
  }
 }
+

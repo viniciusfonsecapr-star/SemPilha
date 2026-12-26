@@ -78,7 +78,7 @@ public class Test {
    }
    profiles++;
   }
-  ok(profiles==116);
+  ok(profiles==120);
   int[] rca=pulses("RCA",0xf2f0d0);
   ok(rca.length==51&&rca[0]==4000&&rca[1]==4000&&rca[3]==2000&&rca[11]==1000);
   ok(pulses("Samsung32",0xe0e0e01fL)[0]==4500);
@@ -100,5 +100,6 @@ public class Test {
   System.out.println(count+" checks OK + 3 pairing frames + "+profiles+" IR profiles");
  }
 }
+
 
 

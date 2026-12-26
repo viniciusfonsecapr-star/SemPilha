@@ -23,6 +23,10 @@ public class Main extends Activity{
  static final String[] labels={"▲","◀","OK","▶","▼","Voltar","Início","Vol −","Vol +"};
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
  Search search;
+ boolean projector;
+ Vendor vendor;
+ final Connections connections=new Connections(this);
+ boolean projector(String id){return prefs.getBoolean(id+"/projector",false);}
  public void onCreate(Bundle b){
   super.onCreate(b);prefs=getSharedPreferences("tv",0);
   String last=prefs.getString("lastIR","");
@@ -32,7 +36,7 @@ public class Main extends Activity{
   else if(IR.equals(get(last,"/type")))remote(last);else home();
  }
  void discover(){
-  stop();current="search";screen("Buscar TVs");
+  stop();current="search";screen(projector?"Buscar projetores":"Buscar TVs");
   status=text("Procurando Android TV e Google TV por 15 segundos…",16);
   btn("Digitar IP manualmente",()->{stop();form(WIFI,"");});
   btn("Buscar novamente",this::discover);btn("Voltar",this::home);
@@ -44,7 +48,7 @@ public class Main extends Activity{
   String pending=null;
   for(String field:prefs.getAll().keySet())if(field.endsWith("/name")){
    String id=field.split("/")[0];
-   if(!WIFI.equals(get(id,"/type")))continue;
+   if(!WIFI.equals(get(id,"/type"))||projector(id)!=projector)continue;
    if(!get(id,"/pin").isEmpty()){
     known.add(id);
     if(ip.equals(get(id,"/data")))same.add(id);
@@ -55,14 +59,14 @@ public class Main extends Activity{
   Runnable fresh=()->{
    String id=reuse==null?UUID.randomUUID().toString():reuse;
    if(reuse==null)prefs.edit().putString(id+"/name",name+" · "+ip).putString(id+"/service",name)
-      .putString(id+"/type",WIFI).putString(id+"/data",ip).apply();
+      .putBoolean(id+"/projector",projector).putString(id+"/type",WIFI).putString(id+"/data",ip).apply();
    remote(id);
   };
   if(known.isEmpty()){fresh.run();return;}
   screen(name+" · "+ip);
-  text("Já usou esta TV? Escolha o perfil. O endereço só muda se a identidade for confirmada.",16);
+  text("Já usou este aparelho? Escolha o perfil. O endereço só muda se a identidade for confirmada.",16);
   for(String id:known)btn(get(id,"/name")+" · "+get(id,"/data"),()->remote(id,ip));
-  btn("Nova TV · Parear por código",fresh);btn("Voltar",this::home);
+  btn("Novo aparelho · Parear por código",fresh);btn("Voltar",this::home);
  }
  void screen(String title){
   ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff09090b);
@@ -85,6 +89,9 @@ public class Main extends Activity{
  void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
  String get(String id,String field){return prefs.getString(id+field,"");}
  void stop(){
+  if(panel!=null){Panel previous=panel;panel=null;previous.close();}
+  connections.close();
+  if(vendor!=null){vendor.close();vendor=null;}
   if(codeDialog!=null){codeDialog.dismiss();codeDialog=null;}
   if(search!=null){search.close();search=null;}
   if(tv!=null){tv.close();tv=null;}
@@ -94,36 +101,33 @@ public class Main extends Activity{
  protected void onDestroy(){keys.shutdownNow();super.onDestroy();}
  public void onBackPressed(){if(current!=null)home();else super.onBackPressed();}
  void home(){
-  stop();current=null;screen("Minhas TVs");
+  stop();current=null;screen("Meus aparelhos");
   List<String> saved=new ArrayList<>();
   for(String field:new TreeSet<>(prefs.getAll().keySet()))if(field.endsWith("/name")){
    String id=field.split("/")[0];saved.add(id);
-   text(get(id,"/name"),18);
+   text((projector(id)?"Projetor · ":"TV · ")+get(id,"/name"),18);
    LinearLayout line=row();
-   button(line,IR.equals(get(id,"/type"))?protocol(id):WIFI.equals(get(id,"/type"))?"Wi-Fi":"Bluetooth",false,()->select(id));
+   button(line,IR.equals(get(id,"/type"))?protocol(id):WIFI.equals(get(id,"/type"))?"Wi-Fi":get(id,"/type"),false,()->select(id));
    button(line,"Apagar",false,()->removeProfiles(Collections.singletonList(id),false));
   }
-  if(!saved.isEmpty())btn("Apagar todas",()->removeProfiles(saved,true));
+  if(!saved.isEmpty())btn("Apagar todos",()->removeProfiles(saved,true));
   text("Adicionar aparelho",18);
-  button(row(),"Wi-Fi  ·  Buscar TVs",true,this::discover);
-  btn("Wi-Fi  ·  IP manual",()->form(WIFI,""));
-  btn("Bluetooth  ·  Teclado",this::bluetooth);
-  btn("Infravermelho  ·  Escolher marca",()->{
-   ConsumerIrManager ir=getSystemService(ConsumerIrManager.class);
-   if(ir==null||!ir.hasIrEmitter())toast("Este celular não possui emissor IR disponível.");
-   else brands();
-  });
-  text("Sem TV por perto?",16);btn("Testar demonstração",()->remote("demo"));
+  LinearLayout add=row();
+  button(add,"TV",true,()->connections.choose(false));
+  button(add,"Projetor",true,()->connections.choose(true));
+  btn("Testar demonstração",()->remote("demo"));
  }
  void removeProfiles(List<String> ids,boolean all){
-  new AlertDialog.Builder(this).setTitle(all?"Apagar todas as TVs?":"Apagar "+get(ids.get(0),"/name")+"?")
-   .setMessage("Os perfis selecionados, favoritos e chaves do Brisa serão apagados apenas deste celular. Nenhuma TV será alterada.")
-   .setNegativeButton("Cancelar",null).setPositiveButton(all?"Apagar todas":"Apagar",(d,w)->{
+  new AlertDialog.Builder(this).setTitle(all?"Apagar todos os aparelhos?":"Apagar "+get(ids.get(0),"/name")+"?")
+   .setMessage("Os perfis selecionados, favoritos e chaves do Brisa serão apagados apenas deste celular. Nenhum aparelho será alterado.")
+   .setNegativeButton("Cancelar",null).setPositiveButton(all?"Apagar todos":"Apagar",(d,w)->{
     stop();
     Set<String> removed=new HashSet<>();
     for(String id:ids){
      try{
-      if(WIFI.equals(get(id,"/type")))synchronized(Tv.class){Tv.store().deleteEntry(id);}
+      String kind=get(id,"/type");
+      if(WIFI.equals(kind))synchronized(Tv.class){Tv.store().deleteEntry(id);}
+      if(Samsung.TYPE.equals(kind)||Lg.TYPE.equals(kind))synchronized(TokenStore.class){Tv.store().deleteEntry(id);}
       removed.add(id);
      }catch(Exception ex){toast("Falha ao apagar a chave. Perfil mantido.");}
     }
@@ -146,21 +150,53 @@ public class Main extends Activity{
  public void onRequestPermissionsResult(int r,String[] p,int[] g){if(r==7&&permitted())bluetooth();else toast("Permissão necessária para Bluetooth.");}
  EditText field(String hint){EditText e=new EditText(this);e.setHint(hint);e.setSingleLine();page.addView(e);return e;}
  final Map<String,List<String[]>> catalog=new LinkedHashMap<>();
+ static String model(String[] item){return item[3].substring(item[3].lastIndexOf('/')+1).replace(".ir","").replace('_',' ');}
  void brands(){
-  stop();current="brands";screen("Infravermelho");
+  stop();current="brands";screen(projector?"Projetores · IR":"TVs · IR");
   catalog.clear();
-  try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("tvs.tsv"),"UTF-8"))){
+  ConsumerIrManager emitter=getSystemService(ConsumerIrManager.class);
+  if(emitter==null||!emitter.hasIrEmitter())text("Este celular não informa emissor IR. Você pode consultar os modelos.",15);
+  try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open(projector?"projectors-models.tsv":"tvs-models.tsv"),"UTF-8"))){
    String line;
    while((line=reader.readLine())!=null){
     String[] item=line.split("\t");
     catalog.computeIfAbsent(item[0],key->new ArrayList<>()).add(item);
    }
   }catch(Exception e){toast("Catálogo indisponível.");}
-  btn("Voltar para minhas TVs",this::home);
+  btn("Voltar",()->connections.choose(projector));
   btn("Códigos NEC manuais",()->form(IR,""));
-  List<String> first=Arrays.asList("TCL","LG","Samsung","Sony","Philips","Hisense");
-  for(String brand:first)if(catalog.containsKey(brand))button(row(),brand,brand.equals("TCL"),()->trial(brand,0));
-  for(String brand:catalog.keySet())if(!first.contains(brand))btn(brand,()->trial(brand,0));
+  List<String> first=projector?Arrays.asList("Magcubic","BrandUnknown","PVO","Artlii","Vamvo","Gaimoo","AuKing","Wanbo","Yoton","WiMiUS","Yaber","TOPTRO","Apeman","Anker"):Arrays.asList("TCL","LG","Samsung","Sony","Philips","Hisense");
+  List<String> order=new ArrayList<>(first);
+  for(String brand:catalog.keySet())if(!order.contains(brand))order.add(brand);
+  List<String[]> all=new ArrayList<>();Set<String> seen=new HashSet<>();
+  for(String brand:order)if(catalog.containsKey(brand))for(String[] it:catalog.get(brand))
+   if(seen.add(it[1].replace("NECext","NEC")+it[2]))all.add(it);
+  if(!all.isEmpty()){
+   catalog.put("Sem marca",all);
+   button(row(),"Sem marca · Testar famílias",true,()->trial("Sem marca",0));
+  }
+  EditText filter=field("Pesquisar marca ou modelo");
+  List<Button> options=new ArrayList<>();
+  for(String brand:order)if(catalog.containsKey(brand)){
+   List<String[]> items=catalog.get(brand);
+   Button b=button(row(),(brand.equals("BrandUnknown")?"Genéricos":brand)+" · "+items.size(),false,()->{
+    if(items.size()==1){trial(brand,0);return;}
+    String[] names=new String[items.size()];
+    for(int j=0;j<names.length;j++)names[j]=model(items.get(j))+" · "+items.get(j)[1];
+    new AlertDialog.Builder(this).setTitle(brand).setItems(names,(d,i)->trial(brand,i)).setNegativeButton("Cancelar",null).show();
+   });
+   StringBuilder terms=new StringBuilder(b.getText());
+   for(String[] it:items)terms.append(" ").append(model(it));
+   b.setTag(terms.toString().toLowerCase(Locale.ROOT));options.add(b);
+  }
+  filter.addTextChangedListener(new android.text.TextWatcher(){
+   public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+   public void afterTextChanged(android.text.Editable e){}
+   public void onTextChanged(CharSequence s,int start,int before,int count){
+    String q=s.toString().trim().toLowerCase(Locale.ROOT);
+    for(Button b:options)b.setVisibility(b.getTag().toString().contains(q)?View.VISIBLE:View.GONE);
+   }
+  });
  }
  String protocol(String id){return prefs.getString(id+"/protocol","NEC");}
  String carrier(String p){return p+"  ·  "+(Wire.frequency(p)/1000)+" kHz";}
@@ -185,29 +221,29 @@ public class Main extends Activity{
   List<String[]> list=catalog.get(brand);String[] item=list.get(pos);
   screen(brand+"  ·  "+(pos+1)+" de "+list.size());
   text(carrier(item[1])+"  ·  "+item[3].substring(item[3].lastIndexOf('/')+1).replace(".ir",""),16);
-  status=text("Aponte para a TV ligada e teste o volume.",16);
+  status=text("Aponte para o aparelho ligado. Teste uma tecla e confira a resposta.",16);
   LinearLayout l=row();
-  EditText name=new EditText(this);name.setSingleLine();name.setText(brand+" "+(pos+1));page.addView(name);
+  EditText name=new EditText(this);name.setSingleLine();name.setText(model(item));page.addView(name);
   Button save=button(row(),"Funcionou · salvar",true,()->{
-   String n=name.getText().toString().trim();if(n.isEmpty()){name.setError("Dê um nome à TV");return;}
+   String n=name.getText().toString().trim();if(n.isEmpty()){name.setError("Dê um nome ao aparelho");return;}
    String id=UUID.randomUUID().toString();
-   prefs.edit().putString(id+"/name",n).putString(id+"/type",IR).putString(id+"/protocol",item[1]).putString(id+"/data",item[2]).apply();
+   prefs.edit().putString(id+"/name",n).putBoolean(id+"/projector",projector).putString(id+"/type",IR).putString(id+"/protocol",item[1]).putString(id+"/data",item[2]).apply();
    remote(id);
   });
   save.setEnabled(false);save.setAlpha(.45f);
-  for(int i:new int[]{7,8})button(l,labels[i],false,()->{
+  for(int i:new int[]{7,8,0,4})if(!item[2].split(" ")[i].equals("-"))button(l,labels[i],false,()->{
    if(transmit(item[1],item[2],i)){save.setEnabled(true);save.setAlpha(1);}
   });
-  if(list.size()>1)btn("Próximo código",()->trial(brand,(pos+1)%list.size()));
-  btn("Trocar marca",this::brands);btn("Minhas TVs",this::home);
+  if(list.size()>1){btn("Próximo código",()->trial(brand,(pos+1)%list.size()));btn("Código anterior",()->trial(brand,(pos+list.size()-1)%list.size()));}
+  btn("Trocar marca",this::brands);btn("Meus aparelhos",this::home);
  }
  void form(String type,String mac){
-  current="form";screen(type);EditText name=field("Nome e local da TV");
-  if(type.equals(WIFI))text("Use a mesma rede da TV. Consulte o IP no roteador. O código será solicitado ao parear.",16);
+  current="form";screen(type);EditText name=field("Nome e local do aparelho");
+  if(type.equals(WIFI))text("Use a mesma rede do aparelho. Consulte o IP no roteador. O código será solicitado ao parear.",16);
   if(type.equals(IR))text("Códigos NEC de 32 bits em hexadecimal, na ordem de transmissão. Separe por espaços, use - para omitir. Ordem: cima, esquerda, OK, direita, baixo, voltar, início, vol−, vol+.",16);
   EditText input=type.equals(BT)?null:field(type.equals(IR)?"9 códigos NEC":"IPv4 privado");
   if(type.equals(WIFI)&&!mac.isEmpty()){input.setText(mac);name.setText("Android TV "+mac);}
-  if(type.equals(IR)){
+  if(type.equals(IR)&&!projector){
    btn("Preencher TCL · família 57E3",()->input.setText("57E39867 57E37887 57E354AB 57E3B44B 57E3CC33 57E36699 57E3C03F 57E308F7 57E3F00F"));
    btn("Preencher LG · família 20DF",()->input.setText("20DF02FD 20DFE01F 20DF22DD 20DF609F 20DF827D 20DF14EB 20DFC23D 20DFC03F 20DF40BF"));
   }
@@ -217,13 +253,20 @@ public class Main extends Activity{
     toast("Confira o nome e os dados do aparelho.");return;
    }
    String id=UUID.randomUUID().toString();
-   prefs.edit().putString(id+"/name",n).putString(id+"/type",type).putString(id+"/data",v).apply();select(id);
+   prefs.edit().putString(id+"/name",n).putBoolean(id+"/projector",projector).putString(id+"/type",type).putString(id+"/data",v).apply();select(id);
   });btn("Cancelar",this::home);
  }
  void select(String id){
-  stop();current=id;screen(get(id,"/name"));String t=get(id,"/type");
+  stop();projector=projector(id);current=id;screen(get(id,"/name"));String t=get(id,"/type");
   text(t.equals(IR)?carrier(protocol(id)):t+"  ·  "+get(id,"/data"),16);
-  text(t.equals(IR)?"Aponte para a TV. Sem confirmação de entrega.":t.equals(BT)?"Setas e Enter. Voltar, Início e volume variam conforme a TV.":"Setas, OK, Voltar e Início. Volume depende da saída de áudio.",16);
+  text(t.equals(PjLink.TYPE)?"Estado e áudio por PJLink.":t.equals(IR)?"Aponte para o aparelho. Sem confirmação de entrega.":t.equals(BT)?"Setas e Enter. Voltar, Início e volume variam conforme a TV.":"Setas, OK, Voltar e Início. Volume depende da saída de áudio.",16);
+  if(t.equals(IR)){
+   status=text("Teste opcional por toque.",15);
+   LinearLayout tests=row();
+   String data=get(id,"/data");
+   for(int i:new int[]{7,8,0,4})if(!data.split(" +")[i].equals("-"))button(tests,labels[i],false,()->transmit(protocol(id),data,i));
+  }
+  if(t.equals(Samsung.TYPE)||t.equals(Lg.TYPE))text("Experimental · Autorize na TV. Sem atalhos de aplicativos.",15);
   if(t.equals(WIFI)){
    EditText ip=field("IPv4");ip.setText(get(id,"/data"));
    btn("Atualizar IP mantendo vínculo",()->{
@@ -233,10 +276,12 @@ public class Main extends Activity{
   }
   button(row(),t.equals(WIFI)&&get(id,"/pin").isEmpty()?"Parear por código":"Usar controle",true,()->remote(id));
   btn("Apagar perfil",()->removeProfiles(Collections.singletonList(id),false));
-  btn("Minhas TVs",this::home);
+  btn("Meus aparelhos",this::home);
  }
+ Panel panel;
  Button favoriteButton;
  void refreshFavorite(String id){
+  if(panel!=null){panel.refresh();return;}
   String[] f=Wire.favorite(prefs.getAll(),id);
   favoriteButton.setText(f==null?"+ Favorito":f[0]);
  }
@@ -267,7 +312,7 @@ public class Main extends Activity{
  }
  void openApp(String id,String name,String link){
   if(id.equals("demo")){status.setText("Simulação  ·  "+name);return;}
-  if(!WIFI.equals(get(id,"/type"))){toast("Atalhos de apps exigem Wi-Fi compatível.");return;}
+  if(!WIFI.equals(get(id,"/type"))){toast("Atalhos exigem Android TV Remote compatível.");return;}
   Tv s=tv;
   if(s==null||!s.ready||s.closed){toast("Sem conexão ativa.");return;}
   if((s.w.features&Wire.APP_LINK)==0){toast("Esta TV não anunciou suporte a atalhos.");return;}
@@ -294,18 +339,22 @@ public class Main extends Activity{
  }
  void remote(String id){remote(id,get(id,"/data"));}
  void remote(String id,String data){
-  stop();current=id;boolean demo=id.equals("demo");String type=get(id,"/type");
+  stop();projector=projector(id);current=id;boolean demo=id.equals("demo");String type=get(id,"/type");
   screen(demo?"Demonstração":get(id,"/name"));
+  if(PjLink.TYPE.equals(type)){connections.pj(id);return;}
   status=text(demo?"Simulação local  ·  Toque nas teclas":"Conectando…",16);
+  try{panel=new Panel(this,id,type);}catch(Exception unavailable){
   shortcuts(id);
   for(int[] group:new int[][]{{0},{1,2,3},{4},{5,6},{7,8}}){
    LinearLayout l=row();for(int i:group)button(l,labels[i],i==2,()->press(id,i));
   }
   btn(type.equals(IR)?"Trocar TV":"Desconectar e voltar",this::home);
+  }
   if(demo)return;
+  if(Samsung.TYPE.equals(type)||Lg.TYPE.equals(type)){vendor=new Vendor(this,id,data,Samsung.TYPE.equals(type));vendor.start();return;}
   if(type.equals(IR)){
    prefs.edit().putString("lastIR",id).apply();
-   status.setText(carrier(protocol(id)));btn("Testar outros códigos",this::brands);return;
+   status.setText(carrier(protocol(id)));if(panel==null)btn("Testar outros códigos",this::brands);return;
   }
   if(type.equals(BT)){
    if(!permitted()){toast("Autorize Bluetooth em Adicionar aparelho.");home();return;}
@@ -332,7 +381,7 @@ public class Main extends Activity{
       String reason=session.failure(e);
       session.close();runOnUiThread(()->{if(tv==session){
        if(codeDialog!=null)codeDialog.dismiss();
-       status.setText(reason);btn("Voltar ao perfil",()->select(id));
+       status.setText(reason);if(panel==null)btn("Voltar ao perfil",()->select(id));
       }});
     }
    }).start();
@@ -344,7 +393,7 @@ public class Main extends Activity{
   EditText e=new EditText(this);e.setHint("6 caracteres · 0–9 e A–F");e.setSingleLine();
   e.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
   e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-  codeDialog=new AlertDialog.Builder(this).setTitle("Código exibido na TV").setView(e)
+  codeDialog=new AlertDialog.Builder(this).setTitle("Código exibido na tela").setView(e)
    .setPositiveButton("Confirmar",null)
    .setNegativeButton("Cancelar",(d,w)->home()).setOnCancelListener(d->home()).show();
   codeDialog.getButton(-1).setOnClickListener(v->{
@@ -362,13 +411,17 @@ public class Main extends Activity{
   try{
    if(get(id,"/type").equals(IR)){
     transmit(protocol(id),get(id,"/data"),i);
-   }else if(hid!=null)hid.press(k);
+   }else if(vendor!=null)vendor.press(i);
+   else if(hid!=null)hid.press(k);
    else if(tv!=null&&tv.ready){
     Tv s=tv;keys.execute(()->{try{s.press(k);}catch(Exception ex){s.close();}});
    }else toast("Sem conexão ativa.");
   }catch(Exception ex){toast("Não foi possível enviar a tecla.");}
  }
 }
+
+
+
 
 
 

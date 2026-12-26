@@ -11,3 +11,5 @@ research/
 *.log
 *.idsig
 local.properties
+node_modules/
+/BrisaControle.png

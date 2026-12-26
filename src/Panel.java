@@ -1,0 +1,74 @@
+package brisa.controle;
+import android.webkit.*;
+import android.widget.*;
+import android.app.AlertDialog;
+import android.text.*;
+import org.json.JSONArray;
+import java.io.*;
+
+final class Panel {
+ final Main host;
+ final String id,link;
+ final WebView web;
+ boolean ready;
+ Panel(Main a,String profile,String type)throws Exception{
+  host=a;id=profile;
+  link=id.equals("demo")?"Demo":Main.IR.equals(type)?"IR":Main.BT.equals(type)?"HID":"Wi-Fi";
+  StringBuilder content=new StringBuilder();
+  try(BufferedReader in=new BufferedReader(new InputStreamReader(a.getAssets().open("remote.html"),"UTF-8"))){
+   for(String s;(s=in.readLine())!=null;)content.append(s).append('\n');
+  }
+  web=new WebView(a);web.setBackgroundColor(0xff021119);
+  WebSettings config=web.getSettings();config.setAllowFileAccess(false);config.setAllowContentAccess(false);
+  config.setBlockNetworkLoads(true);config.setJavaScriptEnabled(true);config.setSaveFormData(false);
+  web.setWebViewClient(new WebViewClient(){
+   public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
+   public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}
+   public void onPageFinished(WebView v,String url){ready=true;refresh();}
+  });
+  web.addJavascriptInterface(this,"Brisa");
+  a.status.addTextChangedListener(new TextWatcher(){
+   public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+   public void onTextChanged(CharSequence s,int start,int before,int count){}
+   public void afterTextChanged(Editable e){refresh();}
+  });
+  a.setContentView(web);
+  web.loadDataWithBaseURL(null,content.toString(),"text/html","UTF-8",null);
+ }
+ void refresh(){
+  if(!ready||host.panel!=this)return;
+  String[] f=Wire.favorite(host.prefs.getAll(),id);
+  JSONArray args=new JSONArray().put(id.equals("demo")?"Demonstração":host.get(id,"/name")).put(link)
+    .put(host.status.getText().toString()).put(f==null?"":f[0]).put(host.prefs.getBoolean("touch",false));
+  web.evaluateJavascript("show.apply(null,"+args.toString()+")",null);
+ }
+ void close(){
+  ready=false;web.removeJavascriptInterface("Brisa");
+  if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);
+  web.destroy();
+ }
+ @JavascriptInterface public void send(String s){
+  host.runOnUiThread(()->{
+   if(host.panel!=this||s==null)return;
+   if(s.matches("[0-8]")){host.press(id,Integer.parseInt(s));return;}
+   switch(s){
+    case "home":host.home();break;
+    case "touch":case "ring":host.prefs.edit().putBoolean("touch",s.equals("touch")).apply();break;
+    case "net":host.openApp(id,"Netflix",Wire.NETFLIX);break;
+    case "prime":host.openApp(id,"Prime Video",Wire.PRIME);break;
+    case "yt":host.openApp(id,"YouTube",Wire.YOUTUBE);break;
+    case "edit":host.editFavorite(id);break;
+    case "fav":
+     String[] f=Wire.favorite(host.prefs.getAll(),id);
+     if(f==null)host.editFavorite(id);else host.openApp(id,f[0],f[1]);break;
+    case "more":
+     boolean demo=id.equals("demo"),ir=link.equals("IR");
+     String[] actions=demo?new String[]{"Editar favorito","Sair da demonstração"}:
+      new String[]{"Editar favorito","Desconectar e voltar",ir?"Testar outros códigos":"Voltar ao perfil"};
+     new AlertDialog.Builder(host).setTitle("Controle").setItems(actions,(dialog,i)->{
+      if(i==0)host.editFavorite(id);else if(i==1)host.home();else if(ir)host.brands();else host.select(id);
+     }).setNegativeButton("Cancelar",null).show();break;
+   }
+  });
+ }
+}

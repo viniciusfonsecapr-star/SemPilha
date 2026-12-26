@@ -22,14 +22,21 @@ if (!(Test-Path build/protobuf.jar)){Invoke-BuildTool curl.exe -fLsS https://rep
 if ((Get-FileHash build/protobuf.jar).Hash -ne "55B046D3213F1046A2172E28E32A2BC72BBD49AEBC66A4E44B99DB9FFF6DEF8E"){throw "protobuf"}
 $compiler=(Get-ChildItem "C:/Program Files/Eclipse Adoptium/jdk-17*/bin/javac.exe" -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
 if (!$compiler){$compiler="javac"}
-Invoke-BuildTool $compiler -encoding UTF-8 --release 8 -classpath "$jar;build/protobuf.jar" -d build/classes src/Main.java src/Search.java src/SearchTest.java src/Hid.java src/Tv.java src/Wire.java
+. ./deps.ps1
+$sources=(Get-ChildItem src/*.java).FullName
+Invoke-BuildTool $compiler -encoding UTF-8 --release 8 -classpath "$jar;build/protobuf.jar;$ws;$logapi" -d build/classes @sources
 Invoke-BuildTool jar cf build/code.jar -C build/classes .
-Invoke-BuildTool java "-XX:ActiveProcessorCount=3" -Xmx768m -cp "$Tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 28 --lib $jar --output build/dex build/code.jar build/protobuf.jar
-Invoke-BuildTool jar uf build/base.apk -C build/dex classes.dex
+if(!(Test-Path build/r8.jar)){Invoke-BuildTool curl.exe -fsSL https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.9.35/r8-8.9.35.jar -o build/r8.jar}
+if((Get-FileHash build/r8.jar).Hash -ne "204B2FC2B0F4E888DC0EF748B58090DEF1BF4185068D36ABBB94841DBC7107A8"){throw "D8"}
+Invoke-BuildTool java "-XX:ActiveProcessorCount=3" -Xmx768m -cp build/r8.jar com.android.tools.r8.D8 --min-api 28 --lib $jar --output build/dex build/code.jar build/protobuf.jar $ws $logapi
+Invoke-BuildTool jar uf build/base.apk -C build/dex classes.dex LICENSE-websocket LICENSE-slf4j LICENSE-IRDB LICENSE-protobuf LICENSE-androidtvremote2
 Invoke-BuildTool "$Tools/zipalign.exe" -f 4 build/base.apk build/aligned.apk
 if (!(Test-Path build/debug.jks)) {Invoke-BuildTool keytool -genkeypair -keystore build/debug.jks -storepass android -keypass android -alias debug -keyalg RSA -validity 3650 -dname 'CN=Brisa Debug'}
-Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" sign --ks build/debug.jks --ks-pass pass:android --out BrisaControle-debug.apk build/aligned.apk
-Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" verify --verbose BrisaControle-debug.apk
+Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" sign --ks build/debug.jks --ks-pass pass:android --out BrisaControle-0.5-teste.apk build/aligned.apk
+Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" verify --verbose BrisaControle-0.5-teste.apk
+
+
+
 
 
 
