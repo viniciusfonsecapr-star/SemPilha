@@ -1,0 +1,13 @@
+build/
+research/
+*.apk*
+
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env*
+*.log
+*.idsig
+local.properties
