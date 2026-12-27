@@ -36,7 +36,11 @@ public class Main extends Activity{
   else if(prefs.getBoolean("restoreIR",true)&&IR.equals(get(last,"/type")))remote(last);else home();
  }
  void discover(){
-  stop();current="search";screen(projector?"Buscar projetores":"Buscar TVs");
+  stop();current="search";
+  if(!(this instanceof SearchTest)&&showHub(projector?"findProjector":"findTV")){
+   search=new Search(this);search.start();return;
+  }
+  screen(projector?"Buscar projetores":"Buscar TVs");
   status=text("Procurando Android TV e Google TV por 15 segundos…",16);
   btn("Digitar IP manualmente",()->{stop();form(WIFI,"");});
   btn("Buscar novamente",this::discover);btn("Voltar",this::home);
@@ -89,12 +93,20 @@ public class Main extends Activity{
   toggle("Repetir ao segurar","repeat",true);
   text("Segure uma seta, Voltar ou volume. Solte para parar.",15);
   toggle("Reabrir último controle IR","restoreIR",true);
+  toggle("Modo gráfico simples","simple",false);
+  btn("Testar qualidade gráfica",this::graphicsTest);
   text("Atualizações",19);
-  Look.card(this,"Brisa Controle 0.9","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
+  Look.card(this,"Brisa Controle 0.10","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
   toggle("Verificar ao abrir","updates",true);
   button(row(),"Verificar agora",true,()->updates.check(true));
   btn("Versões e notas",()->updates.open(Channel.SITE));
   btn("Compartilhar aplicativo",this::share);
+ }
+ void graphicsTest(){
+  stop();current="graphics";screen("Teste gráfico");
+  status=text("Simulação local",15);
+  try{panel=new Panel(this,"demo","",true);}
+  catch(Exception e){settings();toast("Teste indisponível. Confira o WebView do Android.");}
  }
  void share(){
   startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Brisa Controle para Android · "+Channel.SITE+"latest"),"Compartilhar"));
@@ -142,7 +154,12 @@ public class Main extends Activity{
   redraw=false;
  }
  protected void onDestroy(){keys.shutdownNow();super.onDestroy();}
- public void onBackPressed(){if(current!=null)home();else super.onBackPressed();}
+ public void onBackPressed(){
+  if(panel!=null&&panel.menuOpen){panel.web.evaluateJavascript("closeOptions()",null);return;}
+  if("graphics".equals(current)){settings();return;}
+  if("search".equals(current)){connections.choose(projector);return;}
+  if(current!=null)home();else super.onBackPressed();
+ }
  void home(){
   stop();current=null;if(showHub("home"))return;
   listProfiles();
@@ -423,7 +440,6 @@ public class Main extends Activity{
    if(attempt>0&&pin==null)return;
    Tv session=new Tv(id,data,pin);tv=session;
    new Thread(()->{
-    long started=android.os.SystemClock.elapsedRealtime();
     try{
      if(session.pin==null){
       session.pair(()->runOnUiThread(()->ask(session)));
@@ -439,8 +455,7 @@ public class Main extends Activity{
       }}));
     }catch(Exception e){
       if(session.closed)return;
-      boolean established=session.ready;
-      int next=established&&android.os.SystemClock.elapsedRealtime()-started>30000?0:attempt;
+      int next=Wire.retryAttempt(attempt,session.readyAt,android.os.SystemClock.elapsedRealtime());
       int delay=Wire.retryDelay(next,session.pin!=null,session.mismatch,e);
       String reason=session.failure(e);
       session.close();runOnUiThread(()->{if(tv==session){
@@ -498,7 +513,7 @@ public class Main extends Activity{
    keys.execute(()->{
     try{
      s.writeText(value);
-     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto enviado. Confira a TV.");}});
+     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto e Enter enviados. Confira a TV.");}});
     }catch(Exception ex){
      s.failedWrite();
      runOnUiThread(()->{if(keyboardDialog==dialog){dialog.getButton(-1).setEnabled(true);input.setError("Confira a TV antes de repetir.");}});

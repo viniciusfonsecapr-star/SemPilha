@@ -120,6 +120,10 @@ class Wire { static boolean local(String ip){
  volatile int features;
  private int ime,field;
  private boolean hasIme,hasField;
+ void search(OutputStream out,String value)throws IOException{
+  send(out,text(value));
+  send(out,key(66)); // Android KEYCODE_ENTER
+ }
  synchronized byte[] text(String value)throws IOException{
   if((features&IME)==0||value.isEmpty()||value.length()>500)throw new IOException();
   int length=value.codePointCount(0,value.length());
@@ -140,6 +144,9 @@ class Wire { static boolean local(String ip){
    field=(int)parse((byte[])p.getOrDefault(2,new byte[0])).getOrDefault(1,0);
    hasField=type==22||field!=0;
   }
+ }
+ static int retryAttempt(int attempt,long readyAt,long now){
+  return readyAt>=0&&now-readyAt>=30000?0:attempt;
  }
  static int retryDelay(int attempt,boolean pinned,boolean mismatch,Exception e){
   if(!pinned||mismatch||attempt<0||attempt>=4||!(e instanceof IOException)

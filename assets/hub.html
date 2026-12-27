@@ -2,6 +2,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
 <title>Brisa Controle</title>
 <style>
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#03141e;color:#f4fbff;font:15px system-ui,sans-serif}
 main{max-width:600px;min-height:100vh;margin:auto;position:relative;padding:24px 5% 72px;isolation:isolate;background:radial-gradient(ellipse at 90% -12%,#12465a,transparent 55%),linear-gradient(#051c28,#02131c)}
@@ -41,6 +42,18 @@ h2{font-size:17px;letter-spacing:-.3px;margin:24px 0 12px}
 .hero{padding:19px;margin-top:22px}.hero b{color:#75ffdc;font-size:18px}.hero p{margin-top:8px}
 .cta{width:100%;font-weight:700;background:linear-gradient(135deg,#89ffda,#39d9bf);color:#03232b;border-radius:17px;min-height:53px;margin-top:5px}
 #wave{position:absolute;bottom:0;left:0;width:100%;height:76px;z-index:-1;stroke:none}
+.scan{display:flex;align-items:center;gap:10px;color:#9deedc;font-size:14px;margin:13px 0 21px}
+.scan svg{width:21px}
+.found{display:flex;align-items:center;gap:13px;text-align:left;width:100%;border:1px solid #335467;border-radius:20px;background:linear-gradient(125deg,#103342,#09202e);padding:16px 14px;margin:10px 0}
+.found span{flex:1;min-width:0;overflow-wrap:anywhere}
+.found b,.found em{display:block;font-style:normal}
+.found b{font-size:18px}.found em{color:#8debd6;font-size:12px;margin-top:6px}
+.found small{font-size:15px;letter-spacing:.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.found>svg{width:18px;color:#8ce7d1}
+.actions{border-top:1px solid #315261;margin-top:26px;padding-top:5px;display:flex;gap:8px}
+.actions button{flex:1;color:#89efd4;font-weight:600;font-size:14px}
+#results h2{margin:0 0 12px}
+.scanHead{margin-bottom:20px}
 </style>
 <main><header><div class="brand"><i></i>Brisa</div><div id="top"></div></header><div id="page"></div>
 <svg id="wave" viewBox="0 0 400 80" preserveAspectRatio="none"><defs><linearGradient id="wavefill"><stop stop-color="#08434b"/><stop offset=".65" stop-color="#31e0b6"/><stop offset="1" stop-color="#045462"/></linearGradient></defs><path d="M0 6Q165 105 400 30V80H0Z" fill="#126062"/><path d="M0 74C170 100 235 11 400 57V80H0Z" fill="url(#wavefill)"/></svg></main>
@@ -56,27 +69,55 @@ const paths={
 }
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
 const page=document.getElementById('page')
+function results(rows,state){
+ const list=document.getElementById('results')
+ if(!list)return
+ const count=rows.length
+ document.getElementById('progress').textContent=state==='running'?'Procurando na rede…':state==='error'?'Busca interrompida':'Busca concluída'
+ list.querySelector('h2').textContent=count===1?'1 aparelho encontrado':count+' aparelhos encontrados'
+ const empty=document.getElementById('none')
+ empty.hidden=count>0
+ empty.textContent=state==='running'?'A busca leva até 15 segundos.':state==='error'?'Falha na busca. Tente novamente ou digite o IP.':'Confira se os aparelhos estão ligados e na mesma rede Wi-Fi.'
+ for(const [name,ip,saved] of rows){
+  if(document.getElementById('ip'+ip))continue
+  const card=document.createElement('button')
+  card.id='ip'+ip;card.className='found'
+  card.innerHTML='<i class="icon">'+icon(list.dataset.kind)+'</i><span><b dir="auto"></b><small></small><em></em></span>'+icon('next')
+  card.querySelector('b').textContent=name
+  card.querySelector('small').textContent='IP '+ip
+  card.querySelector('em').textContent=saved?'IP salvo · '+saved:'Android TV Remote'
+  card.onclick=()=>{if(window.Hub)Hub.act('pick:'+ip)}
+  list.append(card)
+ }
+}
 function render(view,profiles=[],prefs={}){
  const home=view==='home',pj=view==='projector'
  document.getElementById('top').innerHTML='<button data-id="'+(home?'settings':'home')+'">'+icon(home?'settings':'home')+(home?'Ajustes':'Início')+'</button>'
  const route=(id,k,name,hint,primary=false)=>'<button class="route '+(primary?'primary':'')+'" data-id="'+id+'"><i class="icon">'+icon(k)+'</i><span><b>'+name+'</b><small>'+hint+'</small></span>'+icon('next')+'</button>'
  const link=(id,title)=>'<button class="link" data-id="'+id+'">'+title+'</button>'
  const toggle=(id,title,hint)=>'<button class="toggle" role="switch" aria-checked="'+!!prefs[id]+'" data-id="'+id+'"><span>'+title+'<small>'+hint+'</small></span><i></i></button>'
- if(home){
+ if(view.startsWith('find')){
+  const projector=view==='findProjector'
+  document.getElementById('top').innerHTML='<button data-id="back">‹ Voltar</button>'
+  page.innerHTML='<div class="scanHead"><h1>'+(projector?'Buscar projetores':'Buscar TVs')+'</h1><div class="scan">'+icon('wifi')+'<span id="progress" role="status"></span></div><p>Toque no aparelho para conectar. Se os nomes forem iguais, confira o IP nas configurações de rede do aparelho.</p></div><div id="results" data-kind="'+(projector?'projector':'tv')+'"><h2></h2><p id="none"></p></div><div class="actions"><button data-id="again">Buscar de novo</button><button data-id="ip">Digitar IP</button></div>'
+  results([],'running')
+ }else if(home){
   page.innerHTML='<h1>Meus aparelhos</h1><p>Escolha o controle que quer usar.</p><div id="list" style="margin-top:21px"></div><h2>Adicionar aparelho</h2><div class="pair"><button data-id="tv">'+icon('tv')+'TV</button><button data-id="projector">'+icon('projector')+'Projetor</button></div>'+route('demo','play','Experimentar o controle','Simule as teclas sem conectar.')
   const list=document.getElementById('list')
   if(!profiles.length)list.innerHTML='<div class="box hero"><b>Seu primeiro controle</b><p>Adicione uma TV ou um projetor. Você pode usar a rede Wi-Fi ou o emissor infravermelho do celular.</p></div>'
   profiles.forEach(([title,type,isProjector],i)=>{
    const row=document.createElement('div');row.className='line'
-   row.innerHTML='<button data-id="open'+i+'"><i class="icon">'+icon(isProjector?'projector':'tv')+'</i><span><b></b><small></small></span></button><button class="more" aria-label="Opções do aparelho" data-id="manage'+i+'">···</button>'
+   row.innerHTML='<button data-id="open'+i+'"><i class="icon">'+icon(isProjector?'projector':'tv')+'</i><span><b></b><small></small></span></button><button class="more" aria-label="Opções do aparelho" data-id="manage'+i+'">'+icon('settings')+'</button>'
    row.querySelector('b').textContent=title;row.querySelector('small').textContent=type;list.append(row)
   })
   if(profiles.length)page.insertAdjacentHTML('beforeend',link('manage','Gerenciar aparelhos'))
  }else if(view==='settings'){
-  page.innerHTML='<h1>Ajustes</h1><h2>Como você controla</h2><div class="box">'+toggle('touch','Abrir no modo Toque','Desative para começar pelo anel.')+toggle('repeat','Repetir ao segurar','Setas, volume, mídia e Voltar.')+toggle('restoreIR','Retomar infravermelho','Abrir o último perfil IR usado.')+'</div><h2>Atualizações</h2><div class="box">'+toggle('updates','Verificar ao abrir','Consultar o canal oficial no GitHub.')+'</div><button class="cta" data-id="check">Verificar agora</button>'+link('versions','Versões e notas')+link('share','Compartilhar o Brisa')+'<p style="text-align:center">Brisa Controle · 0.9</p>'
+  page.innerHTML='<h1>Ajustes</h1><h2>Como você controla</h2><div class="box">'+toggle('touch','Abrir no modo Toque','Desative para começar pelo anel.')+toggle('repeat','Repetir ao segurar','Setas, volume, mídia e Voltar.')+toggle('simple','Modo gráfico simples','Se aparecerem pontos coloridos, ative e reabra o controle.')+toggle('restoreIR','Retomar infravermelho','Abrir o último perfil IR usado.')+'</div><h2>Atualizações</h2><div class="box">'+toggle('updates','Verificar ao abrir','Consultar o canal oficial no GitHub.')+'</div><button class="cta" data-id="check">Verificar agora</button>'+link('versions','Versões e notas')+link('share','Compartilhar o Brisa')+'<p style="text-align:center">Brisa Controle · 0.10</p>'
  }else{
   page.innerHTML='<h1>Adicionar '+(pj?'projetor':'TV')+'</h1><p>Como você quer conectar?</p><h2>Conexões principais</h2>'+route('wifi','wifi','Buscar no Wi-Fi','Android TV ou Google TV na mesma rede.',true)+route('ir','ir','Infravermelho','Sem internet. Requer emissor no celular.')+route('ip','ip','Digitar IP','Android TV Remote por endereço.')+'<h2>Outras conexões</h2>'+route('bt','bt','Bluetooth','Usar como teclado já vinculado.')+(pj?route('pj','projector','PJLink','Projetores com IP e senha.'):route('sam','tv','Samsung Tizen','Experimental · autorização na TV.')+route('lg','tv','LG webOS','Experimental · autorização na TV.')+link('roku','Opções para Roku'))
  }
+ if(view==='settings')page.querySelector('.box').insertAdjacentHTML('afterend',link('graphics','Testar qualidade gráfica'))
+ if(home&&prefs.suggestSimple)page.querySelector('#list').insertAdjacentHTML('beforebegin',route('graphics','settings','Teste o modo simples','Há relatos de pontos coloridos neste modelo.'))
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
   let id=b.dataset.id
   if(b.getAttribute('role')==='switch'){prefs[id]=!prefs[id];b.setAttribute('aria-checked',String(prefs[id]));id+=':'+prefs[id]}

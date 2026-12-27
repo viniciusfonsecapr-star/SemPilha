@@ -20,6 +20,10 @@ final class Hub {
   }
   JSONObject prefs=new JSONObject();
   for(String k:new String[]{"touch","repeat","restoreIR","updates"})prefs.put(k,a.prefs.getBoolean(k,!k.equals("touch")));
+  prefs.put("simple",a.prefs.getBoolean("simple",false));
+  // Only include manufacturer/model pairs verified on affected hardware.
+  Set<String> confirmedModels=Collections.emptySet();
+  prefs.put("suggestSimple",!a.prefs.contains("simple")&&confirmedModels.contains(android.os.Build.MANUFACTURER+"/"+android.os.Build.MODEL));
   String args=new JSONArray().put(view).put(rows).put(prefs).toString();
   StringBuilder html=new StringBuilder();
   try(BufferedReader in=new BufferedReader(new InputStreamReader(a.getAssets().open("hub.html"),"UTF-8"))){
@@ -32,12 +36,31 @@ final class Hub {
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}
    public boolean shouldOverrideUrlLoading(WebView v,String url){return true;}
    public void onPageFinished(WebView v,String url){
-    if(a.hub==Hub.this)v.evaluateJavascript("render.apply(null,"+args+")",null);
+    if(a.hub==Hub.this){
+     v.evaluateJavascript("render.apply(null,"+args+")",null);
+     ready=true;results();
+    }
    }
   });
   web.addJavascriptInterface(this,"Hub");
   a.setContentView(web);
   web.loadDataWithBaseURL(null,html.toString(),"text/html","UTF-8",null);
+ }
+ boolean ready;
+ void results(){
+  if(!ready||a.hub!=this||a.search==null||!view.startsWith("find"))return;
+  JSONArray rows=new JSONArray();
+  Map<String,String> known=new HashMap<>();
+  for(String field:a.prefs.getAll().keySet())if(field.endsWith("/name")){
+   String id=field.split("/")[0];
+   if(Main.WIFI.equals(a.get(id,"/type"))&&a.projector(id)==a.projector&&!a.get(id,"/pin").isEmpty())
+    known.put(a.get(id,"/data"),a.get(id,"/name"));
+  }
+  for(Map.Entry<String,String> item:a.search.devices.entrySet()){
+   String ip=item.getKey();
+   rows.put(new JSONArray().put(item.getValue()).put(ip).put(known.getOrDefault(ip,"")));
+  }
+  web.evaluateJavascript("results("+rows+","+JSONObject.quote(a.search.state)+")",null);
  }
  void close(){
   web.removeJavascriptInterface("Hub");
@@ -49,7 +72,16 @@ final class Hub {
   a.runOnUiThread(()->{
    if(a.hub!=this||!a.foreground||!a.hasWindowFocus())return;
    if(id.equals("home")){a.home();return;}
-   if(view.equals("home")){
+   if(id.equals("graphics")&&(view.equals("settings")||view.equals("home"))){a.graphicsTest();return;}
+   if(view.startsWith("find")){
+    if(id.equals("again"))a.discover();
+    else if(id.equals("back"))a.connections.choose(a.projector);
+    else if(id.equals("ip")){a.stop();a.form(Main.WIFI,"");}
+    else if(id.startsWith("pick:")&&a.search!=null){
+     String ip=id.substring(5),name=a.search.devices.get(ip);
+     if(name!=null){a.stop();a.discovered(name,ip);}
+    }
+   }else if(view.equals("home")){
     switch(id){
      case "tv":a.connections.choose(false);return;
      case "projector":a.connections.choose(true);return;
@@ -67,7 +99,7 @@ final class Hub {
      }
     }
    }else if(view.equals("settings")){
-    if(id.matches("(touch|repeat|restoreIR|updates):(true|false)")){
+    if(id.matches("(touch|repeat|restoreIR|updates|simple):(true|false)")){
      String[] parts=id.split(":");a.prefs.edit().putBoolean(parts[0],Boolean.parseBoolean(parts[1])).apply();
     }else if(id.equals("check"))a.updates.check(true);
     else if(id.equals("versions"))a.updates.open(Channel.SITE);

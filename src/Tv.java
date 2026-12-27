@@ -15,6 +15,7 @@ class Tv extends X509ExtendedKeyManager implements X509TrustManager {
  volatile String pin;
  volatile SSLSocket socket;
  volatile boolean closed,ready;
+ volatile long readyAt=-1;
  volatile String stage="Chave do celular";
  volatile boolean mismatch;
  public String chooseEngineClientAlias(String[] k,Principal[] p,SSLEngine e){return id;}
@@ -104,7 +105,9 @@ class Tv extends X509ExtendedKeyManager implements X509TrustManager {
    stage="Ativação do controle";
    while(!closed){
     if(w.process(read(s.getInputStream()),s.getOutputStream())){
-     stage="Sessão do controle";s.setSoTimeout(65000);ready=true;onReady.run();
+     stage="Sessão do controle";s.setSoTimeout(65000);
+     if(readyAt<0)readyAt=android.os.SystemClock.elapsedRealtime();
+     ready=true;onReady.run();
     }
    }
   }
@@ -112,7 +115,7 @@ class Tv extends X509ExtendedKeyManager implements X509TrustManager {
  void press(int k)throws IOException{if(ready&&!closed)send(socket.getOutputStream(),key(k));}
  void writeText(String value)throws IOException{
   if(closed||!ready)throw new IOException();
-  send(socket.getOutputStream(),w.text(value));
+  w.search(socket.getOutputStream(),value);
  }
  void failedWrite(){
   ready=false;

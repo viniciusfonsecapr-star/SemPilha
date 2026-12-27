@@ -9,6 +9,8 @@ final class Search implements NsdManager.DiscoveryListener {
  final Handler main=new Handler();
  final Queue<NsdServiceInfo> pending=new ArrayDeque<>();
  final Set<String> found=new HashSet<>();
+ final Map<String,String> devices=new LinkedHashMap<>();
+ String state="running";
  boolean running=true,resolving;
  Search(Main host){this.host=host;nsd=host.getSystemService(NsdManager.class);}
  void start(){
@@ -25,6 +27,8 @@ final class Search implements NsdManager.DiscoveryListener {
  void finish(boolean error){
   if(!running)return;
   close();
+  state=error?"error":"done";
+  if(host.hub!=null){host.hub.results();return;}
   host.status.setText(error?"Falha na busca. Tente novamente ou digite o IP.":found.isEmpty()?
     "Nenhum aparelho encontrado. Confira a rede ou digite o IP.":"Busca concluída. Escolha um aparelho.");
   android.util.Log.i("BrisaBusca","total="+found.size()+" erro="+error);
@@ -49,7 +53,11 @@ final class Search implements NsdManager.DiscoveryListener {
       resolving=false;
       String ip=info.getHost()==null?"":info.getHost().getHostAddress();
       if(Wire.local(ip)&&found.add(ip)){
-       String name=info.getServiceName();
+       String raw=info.getServiceName();
+       String clean=raw==null?"":raw.replaceAll("[\\p{Cntrl}\\p{Cf}]"," ").trim();
+       String name=clean.isEmpty()?"Android TV":clean;
+       devices.put(ip,name);
+       if(host.hub!=null){host.hub.results();next();return;}
        host.btn(name+" · "+ip,()->{close();host.discovered(name,ip);});
        host.status.setText("Escolha o aparelho para conferir o IP.");
 
