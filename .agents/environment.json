@@ -1,5 +1,5 @@
 {
-  "install": "set -euo pipefail\nsed -i '/case \\$- in/,/esac/d' ~/.bashrc 2>/dev/null || true\nexport BUN_INSTALL=\"$HOME/.bun\"\nif [ ! -x \"$BUN_INSTALL/bin/bun\" ]; then\n  curl -fsSL https://bun.sh/install | BUN_INSTALL=\"$BUN_INSTALL\" bash\nfi\ngrep -qxF 'export BUN_INSTALL=\"$HOME/.bun\"' ~/.bashrc || echo 'export BUN_INSTALL=\"$HOME/.bun\"' >> ~/.bashrc\ngrep -qxF 'export PATH=\"$HOME/.bun/bin:$PATH\"' ~/.bashrc || echo 'export PATH=\"$HOME/.bun/bin:$PATH\"' >> ~/.bashrc\nexport PATH=\"$HOME/.bun/bin:$PATH\"\nbun install --frozen-lockfile",
+  "install": "bun install --frozen-lockfile",
   "terminals": [
     {
       "name": "Brisa Web",

@@ -1,38 +1,53 @@
-![Brisa Controle 0.9 com anel e teclado](docs/brisa.png)
+# Controle para TVs e projetores
 
-# Brisa Controle para Android
+A branch `main` reúne as duas versões. Para trabalhar em outra máquina, basta clonar o repositório uma vez. Os projetos têm dependências e processos de compilação separados.
 
-**[Baixar grátis o APK 0.9](https://github.com/viniciusfonsecapr-star/BrisaControle-APK/releases/download/v0.9/BrisaControle-9.apk)** · [Notas e atualizações](https://github.com/viniciusfonsecapr-star/BrisaControle-APK/releases/latest)
+| Projeto | Onde começar | O que oferece |
+| --- | --- | --- |
+| Web 0.9 | [src/App.tsx](src/App.tsx) | Interface no navegador, perfis locais e simulação de controle e pareamento. |
+| Android 0.10 | [Guia Android](android/README.md) | Aplicativo nativo para Android 9 ou superior, com Wi-Fi, infravermelho e Bluetooth conforme o hardware e o protocolo. |
 
-Use seu celular como controle de TV ou projetor. Navegue com o anel, deslize para escolher um filme ou digite o nome de uma série pelo celular. Salve um perfil para cada aparelho.
+## Obter a versão integrada
 
-**A versão 0.9 é gratuita e sem anúncios.** Estamos avaliando incluir publicidade em versões futuras para ajudar a manter o projeto.
+```sh
+git clone https://github.com/viniciusfonsecapr-star/BrisaControle.git
+cd BrisaControle
+```
 
-## Escolha como controlar
+Se já tiver uma cópia, salve mudanças locais antes de executar `git switch main` e `git pull --ff-only origin main`. Acesso ao repositório privado é necessário.
 
-| Anel | Toque | Teclado |
-|:---:|:---:|:---:|
-| ![Anel](docs/Brisa-Anel.png) | ![Toque](docs/Brisa-Toque.png) | ![Teclado](docs/Brisa-Teclado.png) |
+## Web
 
-Segure uma seta para navegar continuamente. Use os botões de mídia para retroceder, pausar ou avançar quando o aplicativo de vídeo permitir. Para escrever, selecione um campo de busca na TV compatível e toque em **Teclado** no Brisa.
+Com Bun instalado, execute na raiz do repositório.
 
-## Comece em três passos
+```sh
+bun install --frozen-lockfile
+bun run lint
+bun run build
+bun run dev
+```
 
-1. Instale o APK no Android 9 ou superior. Para atualizar, mantenha o Brisa instalado e confirme a atualização no Android.
-2. Em **Meus aparelhos**, escolha **TV** ou **Projetor**. Para explorar sem se conectar, toque em **Experimentar o controle**.
-3. Em Android TV ou Google TV compatível, use a mesma rede Wi-Fi e confirme o código mostrado na TV. Para usar sem internet, escolha **Infravermelho** se o celular tiver emissor e teste os códigos da marca.
+Acesse http://localhost:3000. A compilação gera `dist/`. O navegador simula funções do aparelho. Para testar comandos reais, use o aplicativo Android em um aparelho autorizado.
 
-| Meus aparelhos | Adicionar TV | Adicionar projetor | Ajustes |
-|:---:|:---:|:---:|:---:|
-| ![Perfis](docs/home.png) | ![TV](docs/tv.png) | ![Projetor](docs/projector.png) | ![Ajustes](docs/settings.png) |
+## Android
 
-As imagens são prévias com perfis fictícios. A disponibilidade dos botões depende do aparelho, da conexão e do aplicativo aberto na TV. Use apenas aparelhos autorizados. Evite digitar senhas.
+[APK 0.10 para testes privados](https://github.com/viniciusfonsecapr-star/BrisaControle/releases/tag/v0.10.0-teste) · [Canal público de downloads](https://github.com/viniciusfonsecapr-star/BrisaControle-APK/releases/latest)
 
-Em **Ajustes**, escolha o modo inicial, a repetição ao segurar e a verificação de atualizações. O Android pede sua confirmação antes de instalar uma versão nova.
+No Windows com PowerShell 7, JDK 17, Node.js e SDK Android 34, configure ANDROID_HOME e execute a partir da raiz.
 
+```powershell
+Set-Location android
+./test.ps1
+./build.ps1
+```
 
-## Para quem desenvolve
+O APK local fica em `android/BrisaControle-10.apk`. Uma compilação em outra máquina gera uma chave de teste diferente. Use o APK assinado da pré-versão para atualizar uma instalação existente sem desinstalar. Nunca envie chaves privadas ou dados de pareamento ao GitHub.
 
-A branch principal conserva o código 0.4. Para compilar os recursos atuais, selecione a branch de teste 0.9 antes de seguir o guia. O [código da versão 0.9](https://github.com/viniciusfonsecapr-star/BrisaControle/tree/teste/0.9) inclui o controle Android, o catálogo IR, os adaptadores de rede e os testes. A [referência 0.4](https://github.com/viniciusfonsecapr-star/BrisaControle/tree/v0.4.0) preserva a versão anterior. Consulte o [guia de compilação e compatibilidade](docs/guia.md) e a [revisão técnica](docs/revisao.md).
+Os testes de interface exigem Playwright e Chrome. Consulte o [guia do Android](android/README.md) para configurações, licenças e limites por plataforma. O modo gráfico simples e a recuperação do Wi-Fi precisam de validação nos aparelhos afetados.
 
-O canal público distribui APKs e notas. Chaves de assinatura e dados de usuários não fazem parte do projeto. Para relatar falhas, informe modelo, versão do app, conexão e etapa do erro. Não inclua códigos de pareamento, senhas ou registros pessoais.
+## Manutenção
+
+- O catálogo de TVs fica em [android/assets/tvs.tsv](android/assets/tvs.tsv). Mantenha [public/tvs.tsv](public/tvs.tsv) sincronizado ao alterar os perfis.
+- Os perfis de projetor ficam em [android/assets/projectors-models.tsv](android/assets/projectors-models.tsv).
+- As branches de teste preservam as versões anteriores. A branch principal já inclui o histórico Android até 0.10 e a configuração do ambiente web.
+- Ao relatar um problema, informe plataforma, modelo e etapa. Evite senhas, códigos e endereços pessoais.

@@ -1,0 +1,478 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Brisa Controle</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;color:#f4fbff;background:#021119;font:15px system-ui,sans-serif}
+main{position:relative;isolation:isolate;background:radial-gradient(ellipse at 65% -20%,#0c3e51,transparent 54%),linear-gradient(#031722,#001019 68%,#032835);width:100%;max-width:600px;margin:auto;min-height:100vh;padding:22px 5% 36px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;gap:12px}
+header,.apps,.aux,.mode,.sound,.brand{display:flex;align-items:center;justify-content:space-between}
+header,.apps{width:100%;gap:8px}
+.brand{font-size:12px;line-height:1.1}.brand b{display:block;font-size:21px;letter-spacing:-.8px}
+.brand i{display:block;width:4px;height:30px;transform:skew(-22deg);background:linear-gradient(#80ffe9,#16d4ca);border-radius:9px;margin:0 4px}.brand i+i{margin-left:0}.brand i:last-of-type{margin-right:13px}
+button,.sound,.mode{border:1px solid #3c5967;color:inherit;font:inherit;font-weight:600;background:linear-gradient(155deg,#213f50 0%,#0c2431 46%,#071924);box-shadow:inset 0 1px 1px #a8dbff47,0 5px 10px #0003;cursor:pointer;min-height:48px;border-radius:100px;touch-action:manipulation}
+button:active{filter:brightness(1.55);transform:scale(.97)}
+button:focus-visible{outline:3px solid #f6d785;outline-offset:2px}
+#device{max-width:49%;min-width:0;padding:0 14px;display:flex;align-items:center;gap:7px;font-size:14px}
+#name,#fav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#device:after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-top:-3px;flex:none}
+#link{color:#8bf9e1;border:1px solid #1a9f85;padding:7px 10px;border-radius:35px;font-weight:600;font-size:12px}
+#status{margin:0;color:#b7d5dc;text-align:center;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.apps button{flex:1;min-width:0;min-height:60px;height:clamp(60px,8.4vh,78px);border-radius:16px;padding:3px;display:grid;place-content:center;grid-template-columns:100%;justify-items:center}
+#net{color:#ff3345;font-size:17px;letter-spacing:-.7px;font-weight:800;background:linear-gradient(150deg,#192e3a,#060e18)}
+#prime{background:linear-gradient(155deg,#009fea,#024fae);border-color:#54c7ff;font-size:17px;line-height:.98;letter-spacing:-.4px}
+#yt{background:linear-gradient(#fff,#c7d9e8);border-color:white}
+#yt i{width:42px;height:30px;display:grid;place-items:center;background:#e60012;border-radius:9px}
+#yt i:before{content:"";border:7px solid transparent;border-left:12px solid white;margin-left:9px}
+#fav{font-size:12px}#fav span{max-width:100%}#fav b{font-size:24px;line-height:1.1}
+.mode{background:#031520;border:1px solid #214751;min-height:0}
+.mode button{width:96px;font-size:14px;min-height:48px;background:transparent;box-shadow:none;border:0;color:#b8d2d9}
+.mode button[aria-pressed=true]{color:#8cffdf;background:linear-gradient(#154549,#073335);box-shadow:inset 0 0 0 1px #28b69c}
+#pad{width:min(84vw,40vh,370px);min-width:min(226px,84vw);aspect-ratio:1;position:relative;border-radius:50%;border:2px solid #4cf2c6;box-shadow:0 0 26px #00ffc42b,inset 0 0 3px #000,inset 0 4px 11px #6dcdd552,inset 0 -5px 16px #0008;background:linear-gradient(158deg,#285160,#0c2330 35%,#04141d 68%,#0c2432)}
+#pad:before{content:"";position:absolute;inset:23%;border-radius:50%;background:linear-gradient(150deg,#193c4c,#03121c);border:4px solid #01111a;box-shadow:0 3px 10px #0005}
+#pad button{position:absolute;background:transparent;box-shadow:none;border:0;padding:0;display:grid;place-items:center}
+#pad .y{width:54%;height:30%;left:23%}
+#pad .x{height:54%;width:30%;top:23%}
+.down{bottom:0}.right{right:0}
+#pad i{display:block;background:#fff;width:25px;height:17px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.left i{transform:rotate(-90deg)}.right i{transform:rotate(90deg)}.down i{transform:rotate(180deg)}
+#pad #ok{inset:33%;width:34%;height:34%;font-size:clamp(23px,7vw,32px);letter-spacing:-1px;color:#032531;font-weight:750;background:linear-gradient(150deg,#adffe0,#5ef1be 50%,#0cc4b5);box-shadow:inset 0 2px 3px #fff9,0 2px 14px #00ffbb30}
+#pad.touch{border-radius:18%;background:radial-gradient(#3a998e60 1px,transparent 1.4px) 0 0/15px 15px,linear-gradient(145deg,#144452,#061c28);touch-action:none}
+#pad.touch:before{display:none}
+#pad.touch button{opacity:0;pointer-events:none}
+#pad.touch button:focus-visible{opacity:1}
+#pad.touch #swipe{display:flex}
+#swipe{display:none;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:14px;pointer-events:none;color:#abffe9;font-size:17px;font-weight:600;text-align:center}
+#swipe svg{width:67px;height:67px}
+.sound{width:min(83vw,355px);min-height:56px;border-color:#4ae1ce;box-shadow:inset 0 1px 9px #4cf5d336,0 5px 10px #00141d}
+.sound button{width:41%;min-height:54px;box-shadow:none;border:none;background:transparent;font-size:34px;line-height:1}
+svg{width:29px;height:29px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aux{width:min(81vw,327px);gap:15px;justify-content:space-around}
+.aux button{width:62px;height:62px;display:grid;place-items:center}
+.aux button:nth-child(2){border-color:#4bdbc6;width:72px;height:72px}
+.aux button:last-child,#keyboard{font-size:12px;line-height:1.2}
+#keyboard{gap:1px;align-content:center}
+#keyboard svg{width:26px;height:22px}
+.aux{width:min(91vw,355px);gap:5px}
+.aux button{flex-shrink:0}
+#wave{position:absolute;z-index:-1;bottom:0;width:100%;height:95px;left:0;stroke:none}
+[hidden]{display:none!important}
+@media(max-width:355px){#net,#prime{font-size:14px}main{padding-inline:3%}.brand b{font-size:17px}#device{max-width:43%}}
+@media(max-height:740px){main{gap:9px;padding-block:11px 20px}.aux button{width:54px;height:54px}.aux button:nth-child(2){width:60px;height:60px}#pad{width:min(35vh,80vw)}}
+main{padding-block:13px 26px;gap:8px}
+#power{display:grid;place-items:center;border-color:#874753;color:#ff9b9e;background:#311f2b;min-width:48px;width:48px}
+#power svg{width:24px;height:24px}
+#device{padding:0 10px;flex-shrink:1}
+#link{white-space:nowrap;padding-inline:7px}
+.media{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.media button{width:25%;height:49px;display:grid;place-items:center;border-radius:18px}
+.media button:nth-child(2){color:#7cffe1;border-color:#3a9b8a;background:linear-gradient(145deg,#16434d,#0a2333)}
+.media svg{width:25px;height:25px;stroke-width:1.7}
+.sound #mute{width:22%;border-left:1px solid #36616a;border-right:1px solid #36616a;border-radius:0;display:grid;place-items:center;color:#b5fff0}
+#pad{width:min(79vw,36vh,352px);min-width:202px}
+@media(max-height:740px){main{gap:5px;padding-block:8px 14px}#pad{width:min(33vh,75vw);min-width:184px}.apps button{height:52px;min-height:52px}.sound,.sound button{min-height:48px}}
+@media(max-width:355px){header{gap:5px}.brand i{height:24px;width:3px}.brand i:last-of-type{margin-right:8px}#device{font-size:12px;padding:0 6px}#link{font-size:11px}}
+.mode{width:min(100%,340px);padding:3px}.mode button,.mode #keyboard{flex:1;min-width:0;font-size:14px}
+.aux{width:min(88vw,352px);gap:12px}
+.aux button,.aux button:nth-child(2),.aux button:last-child{flex:1;height:62px;border-radius:20px;font-size:12px;align-content:center;gap:3px}
+.aux svg{width:24px;height:24px}.aux button:nth-child(2){color:#89ffde}
+#editor{width:100%;background:linear-gradient(145deg,#133747,#071d29);border:1px solid #35606e;border-radius:24px;padding:18px;box-shadow:0 12px 35px #0003}
+#editor label{font-size:19px;font-weight:650}
+#editor p{font-size:14px;line-height:1.45;color:#b8d5df;margin:8px 0 14px}
+#editor input{user-select:text;background:#031822;color:white;font:inherit;font-size:17px;width:100%;min-height:58px;border:1px solid #49dab9;border-radius:14px;padding:12px;outline-offset:3px;caret-color:#67ffdb}
+#editor input::placeholder{color:#a1b7c0}
+.tools{display:flex;align-items:center;gap:8px}.tools button{flex:1;font-size:14px;border-radius:14px}
+#sendText{background:#67f5ce;color:#032326;font-weight:bold}
+#count{color:#adc8d5;font-size:13px;flex:1}
+#suggestions{display:flex;overflow-x:auto;gap:6px;margin:8px 0;scrollbar-width:none}
+#suggestions button{background:#113641;color:#a0f8e4;box-shadow:none;white-space:nowrap;font-size:13px;padding:0 11px;border-color:#327079}
+#editor #eraseHint{margin:8px 0 12px;font-size:13px}
+#editor #count{float:right;font-size:12px;color:#a9cad4;margin-top:5px}
+@media(max-height:560px){#editor p,#editor #eraseHint{margin:4px 0;font-size:12px}#editor input{min-height:48px}#suggestions{margin:4px 0}}
+.typing .apps,.typing #media,.typing #pad,.typing .sound{display:none}
+.typing{justify-content:flex-start;gap:16px}.typing #editor{margin-block:auto}
+@media(max-height:560px){.typing header,.typing #status,.typing .aux{display:none}.typing{gap:6px;padding-block:6px}.typing #editor{padding:12px;margin:0}}
+.apps button{height:clamp(48px,6.5vh,58px);min-height:48px;border-radius:14px}
+#fav b{font-size:20px}
+#options{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:480px;max-height:92vh;padding:18px 20px 24px;border:1px solid #315360;border-radius:28px 28px 0 0;background:linear-gradient(165deg,#123544,#041823 65%);color:#efffff;overflow:auto;overscroll-behavior:contain}
+#options::backdrop{background:#000b;backdrop-filter:blur(4px)}
+#options h2{margin:0;font-size:22px;display:flex;justify-content:space-between;align-items:center}
+#options h3{margin:18px 0 8px;color:#80edd3;font-size:14px;font-weight:600}
+#options section{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+#options button{font-size:15px;min-height:50px;min-width:0;border-radius:15px;padding:8px;line-height:1.25}
+#options #dismiss{width:48px;min-height:48px;border-radius:50%;font-size:22px}
+#options .wide{grid-column:1/-1}
+#options #leave{width:100%;margin-top:18px;color:#ffb6b1;border-color:#74494c;background:#301f29}
+#options [data-act=retry]{color:#82ffdc;border-color:#2f978a}
+.aux,.media,.sound{width:min(90vw,354px);gap:10px}
+.media button{flex:1}
+.aux button,.aux button:nth-child(2),.aux button:last-child{border-radius:17px;height:56px}
+.aux button:last-child{border-color:#4c938d;background:#10333c}
+.sound{border-radius:18px}
+.sound button{flex:1}
+#options #repeatQuick{display:flex;align-items:center;justify-content:space-between;padding:8px 13px}
+#repeatQuick span{color:#90ebd4}
+
+#deck{display:flex;gap:clamp(5px,2vw,12px);align-items:center;width:100%;justify-content:center}
+.typing #deck,.typing #source{display:none}
+#deck #pad{min-width:0;flex:0 1 295px;aspect-ratio:1;min-height:0}
+#deck .sound,#channels{flex:0 0 clamp(50px,14vw,66px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:clamp(181px,55vw,268px);gap:0;border-radius:30px}
+#channels{background:linear-gradient(160deg,#193a4c,#092332);border:1px solid #54798d}
+#channels span,.sound small{font-size:12px;font-weight:600;color:#d4eaf2}
+#deck button[data-act="8"]{order:-1}
+#deck button[data-act="7"]{order:2}
+#channels button,#deck .sound button,#deck .sound #mute{display:grid;align-content:center;justify-items:center;gap:3px;flex:1;width:100%;padding:0;min-height:48px;color:white;line-height:1;font-size:30px;background:transparent;border:none;box-shadow:none}
+#deck .sound #mute{border-block:1px solid #34606d;color:#9cffe7}
+#deck .sound #mute svg{width:24px}
+#deck #pad #ok{font-size:clamp(18px,5vw,27px)}
+#deck #pad i{width:19px;height:13px}
+#deck #swipe{font-size:13px}
+#deck #swipe svg{width:45px;height:45px}
+.aux,.media{width:100%;gap:8px}
+.aux #source{color:#aeffe5}
+.aux button{min-width:0}
+#channels button:active,#deck .sound button:active{background:#1a525d}
+@media(max-width:355px){#deck{gap:5px}#deck #pad #ok{min-height:0}.aux{gap:5px}}
+main{justify-content:flex-start;padding-top:18px;gap:clamp(10px,1.8vh,18px)}
+header{gap:12px;min-height:58px}
+.brand div{font-size:12px;letter-spacing:.4px;color:#b5d6dd}
+.brand b{font-size:22px;font-weight:800;color:white}
+#device{flex:1;max-width:none;justify-content:space-between;border-radius:19px;min-height:58px;background:linear-gradient(120deg,#113846,#0b2634);border:1px solid #30626c;padding:7px 14px;text-align:left}
+#device>span{min-width:0}
+#name{display:block;font-size:15px;line-height:1.35}
+#link{padding:0;margin-top:3px;border:none;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#b4cfd7}
+#link:before{content:"";height:8px;width:8px;border-radius:50%;background:#8faebd}
+#link.live:before{background:#56f398;box-shadow:0 0 0 3px #45f49c1c}
+#link.live{color:#8df6bd}
+#power{border-radius:18px}
+#status{margin-block:-4px}
+#deck{margin-block:auto}
+@media(min-height:730px){main:not(.typing){gap:clamp(15px,3.2vh,34px)}#deck .sound,#channels{height:clamp(220px,32vh,290px)}}
+.media button,.aux button,.mode,.sound,#channels,#device,.apps button{box-shadow:inset 0 1px 0 #ceffff21,0 4px 8px #0003}
+.aux button,.aux button:nth-child(2),.aux button:last-child{font-size:13px;font-weight:650;height:62px;gap:4px}
+button{transition:background-color .12s,border-color .12s,box-shadow .12s}
+button:active{filter:none;transform:none}
+main button:active,#deck .sound button:active,#channels button:active,#pad button:active,#pad #ok:active,#options button:active{border-color:#71f8d9;box-shadow:inset 0 0 0 2px #75ffda99,inset 0 0 24px #35eac840;color:#93ffe6}
+#pad #ok:active{color:#032531;background:#47dcbd}
+#options::backdrop{background:#000b;backdrop-filter:none}
+#wave{display:none}
+#pad.touch{background:linear-gradient(155deg,#153f4c,#07202f)}
+@media(max-width:355px){header{gap:7px}.brand b{font-size:18px}.brand div{font-size:11px}#device{padding-inline:9px}#name{font-size:13px}#link{font-size:10px}.aux button,.aux button:last-child,.aux button:nth-child(2){font-size:12px}}
+@media(max-height:720px){main{gap:8px;padding-block:10px 15px}.aux button,.aux button:last-child,.aux button:nth-child(2){height:54px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.simple *,.simple *:before,.simple *:after{box-shadow:none!important;filter:none!important;transition:none!important}
+.simple main,.simple #options{background:#031824}
+.simple .aux button,.simple .media button,.simple .sound,.simple #channels,.simple #options button,.simple #device,.simple #pad,.simple #editor{background:#113244}
+.simple #pad:before{background:#052131}
+.simple #pad #ok,.simple .brand i{background:#6ceace}
+.simple button:active{outline:2px solid #91ffdb;outline-offset:-3px}
+.testing .mode,.testing header,.testing #status,.testing #favoriteOption,.testing #configure{display:none}
+#compare{width:100%;text-align:center;font-size:13px;line-height:1.45;color:#c7e2eb}
+#compare b{font-size:18px;color:white;display:block}
+#compare div{display:flex;gap:7px;margin-top:8px}
+#compare button{flex:1;border-radius:15px;font-size:14px}
+#compare [aria-pressed=true]{border-color:#70f7cf;color:#87fadc;background:#104445}
+#compare #applyGraphics{flex:1.6;background:#76efd1;color:#05202b}
+@media(max-height:720px){.testing main{gap:6px}.testing #compare div{margin-top:4px}}
+</style>
+<main>
+<section hidden id="compare"><b>Teste gráfico · Sem conexão</b>Abra e feche Mais. Compare a parte inferior.
+<div><button id="normal">Normal</button><button id="plain">Simples</button></div>
+<div><button id="cancelGraphics">Cancelar</button><button id="applyGraphics">Usar este modo</button></div></section>
+<header><div class="brand"><i></i><i></i><i></i><div><b>Brisa</b>Controle</div></div>
+<button id="device" aria-label="Trocar aparelho" data-act="home"><span><span id="name">Demonstração</span><span id="link">Demo</span></span></button>
+<button id="power" data-act="x1" aria-label="Energia"><svg viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg></button></header>
+<p id="status" role="status">Simulação local · Toque nas teclas</p>
+
+<div class="mode" role="group" aria-label="Navegação"><button id="ring" data-act="ring" aria-pressed="true">Anel</button><button id="touch" data-act="touch" aria-pressed="false">Toque</button><button id="keyboard" data-act="keyboard" aria-pressed="false">Teclado</button></div>
+<form id="editor" hidden autocomplete="off">
+<span id="count">0 / 500</span><label for="query">Escrever na TV</label>
+<p id="tip" role="status">Abra a busca na TV. Enviar também pressiona Enter. Evite senhas.</p>
+<input type="text" id="query" maxlength="500" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite ou cole o texto">
+<div id="suggestions" role="group" aria-label="Sugestões de busca"></div>
+<p id="eraseHint">Toque para apagar uma letra. Segure para continuar.</p>
+<div class="tools"><button type="button" id="erase" data-act="erase" aria-describedby="eraseHint">Apagar na TV</button><button id="sendText" type="submit">Enviar</button></div>
+</form>
+<div id="deck">
+<div class="sound"><button data-act="7" aria-label="Diminuir volume">−</button>
+<button id="mute" data-act="x0" aria-label="Ativar ou desativar mudo"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6M16 15l6-6"/></svg></button><button data-act="8" aria-label="Aumentar volume">+<small>VOL</small></button></div>
+<div id="pad">
+<div id="swipe"><svg viewBox="0 0 64 64"><circle cx="25" cy="20" r="16" opacity=".45"/><circle cx="25" cy="20" r="10"/><path d="M21 34V20a4 4 0 0 1 8 0v13-6a4 4 0 0 1 8 0v8-4a4 4 0 0 1 8 0v7-4a4 4 0 0 1 8 0v10l-5 14H25L10 41q-2-8 5-6l6 5z"/></svg>Deslize para navegar<br>Toque para OK</div>
+<button data-act="0" aria-label="Cima" class="y"><i></i></button>
+<button data-act="1" aria-label="Esquerda" class="x left"><i></i></button>
+<button data-act="2" aria-label="OK" id="ok">OK</button>
+<button data-act="3" aria-label="Direita" class="x right"><i></i></button>
+<button data-act="4" aria-label="Baixo" class="y down"><i></i></button>
+</div>
+<div id="channels">
+<button id="next" data-act="x7" aria-label="Próximo canal">+</button>
+<span>Canal</span>
+<button id="prev" data-act="x6" aria-label="Canal anterior">−</button>
+</div></div>
+<div class="aux">
+<button data-act="5" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg>Voltar</button>
+<button data-act="6" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h16V10"/></svg>Início</button>
+<button id="source" data-act="x5" aria-label="Entradas · Source"><svg viewBox="0 0 24 24"><path d="M10 4h11v16H10M2 12h13M10 7l5 5-5 5"/></svg>Entradas</button>
+<button data-act="more" aria-label="Opções do controle"><svg viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1" stroke-width="4"/></svg>Mais</button>
+</div>
+<div id="media" class="media">
+<button id="rew" data-act="x3" aria-label="Retroceder"><svg viewBox="0 0 24 24"><path d="M12 5 2 12l10 7zM22 5l-10 7 10 7z"/></svg></button>
+<button id="play" data-act="x2" aria-label="Reproduzir ou pausar"><svg viewBox="0 0 24 24"><path d="M3 4v16l10-8z" fill="currentColor"/><path d="M17 5v14M22 5v14" stroke-width="3"/></svg></button>
+<button id="ff" data-act="x4" aria-label="Avançar"><svg viewBox="0 0 24 24"><path d="m2 5 10 7-10 7zM12 5l10 7-10 7z"/></svg></button>
+</div>
+
+
+<div class="apps" id="apps">
+<button id="net" data-act="net">Netflix</button><button id="prime" data-act="prime">prime<br>video</button>
+<button id="yt" aria-label="YouTube" data-act="yt"><i></i></button>
+<button id="fav" data-act="fav"><b>＋</b><span>Favorito</span></button>
+</div>
+<svg id="wave" viewBox="0 0 400 100" preserveAspectRatio="none"><defs>
+<linearGradient id="a" x2=".5" y2="1"><stop stop-color="#1bf5d4"/><stop offset="1" stop-color="#018f98" stop-opacity=".1"/></linearGradient>
+<linearGradient id="b" x2=".9" y2=".5"><stop stop-color="#0a857a"/><stop offset=".47" stop-color="#35f4c4"/><stop offset="1" stop-color="#004145"/></linearGradient></defs>
+<path d="M0 3Q200 105 400 38V100H0Z" fill="url(#a)" opacity=".58"/>
+<path d="M0 96C150 126 225 12 400 66V100H0Z" fill="url(#b)"/></svg>
+</main>
+<dialog id="options" aria-labelledby="optTitle">
+<h2><span id="optTitle">Mais opções</span><button id="dismiss" aria-label="Fechar">×</button></h2>
+
+<h3>Personalização</h3><section><button id="repeatQuick" class="wide" role="switch" aria-checked="true">Repetir ao segurar <span id="repeatValue">Ativo</span></button><button data-act="edit" id="favoriteOption">Editar favorito</button><button data-act="settings" id="configure">Ajustes</button></section>
+<div id="connection"><h3>Aparelho</h3><section>
+<button data-act="profile" id="profile">Ver perfil</button><button id="retry" data-act="retry">Reconectar Wi-Fi</button><button id="codes" data-act="codes">Testar códigos</button></section></div>
+<button data-act="home" id="leave">Sair da demonstração</button></dialog>
+<script>
+const el=id=>document.getElementById(id),pad=el('pad')
+let typing=false
+function edit(on){
+ typing=on
+ document.querySelector('main').classList.toggle('typing',on)
+ el('editor').hidden=!on
+ el('keyboard').setAttribute('aria-pressed',String(on))
+ if(on){
+  el('ring').setAttribute('aria-pressed','false');el('touch').setAttribute('aria-pressed','false')
+  el('tip').textContent=el('link').textContent==='Demo'?'Simulação local. Nenhum texto sai do celular.':'Abra a busca na TV. Enviar também pressiona Enter. Evite senhas.'
+  updateDraft();el('query').focus()
+ }else el('query').blur()
+}
+const topics=['Filmes','Séries','Música','Planeta Terra','Planeta Azul','Planeta dos Macacos','Futebol','Notícias','Animação','Comédia','Documentários','Desenhos','Aventura','Ficção científica','Receitas','Natureza','Terror','Romance','Esportes','Ação']
+topics.push(...('Harry Potter|Harry Potter e a Pedra Filosofal|Harry Potter e a Câmara Secreta|O Senhor dos Anéis|O Hobbit|Os Anéis de Poder|Game of Thrones|A Casa do Dragão|Stranger Things|Wandinha|Round 6|Dark|The Last of Us|The Walking Dead|The Boys|The Office|The Witcher|The Mandalorian|Breaking Bad|Better Call Saul|Black Mirror|Bridgerton|Friends|Lost|Supernatural|Peaky Blinders|Vikings|Dexter|Grey’s Anatomy|House|Prison Break|La Casa de Papel|One Piece|Naruto|Dragon Ball|Dragon Ball Z|Demon Slayer|Pokémon|Avatar|Avatar: O Caminho da Água|Avatar: A Lenda de Aang|Star Wars|Star Trek|Jurassic Park|Jurassic World|Matrix|Interestelar|A Origem|Duna|Duna Parte Dois|Oppenheimer|Barbie|Titanic|Batman|Superman|Homem-Aranha|Homem de Ferro|Vingadores|Vingadores: Ultimato|Capitão América|Pantera Negra|Deadpool|Wolverine|John Wick|Missão Impossível|Velozes e Furiosos|Top Gun|Rocky|O Poderoso Chefão|O Iluminado|Invocação do Mal|O Exorcista|Pânico|A Freira|O Rei Leão|Frozen|Moana|Encanto|Toy Story|Shrek|Divertida Mente|Divertida Mente 2|Meu Malvado Favorito|Minions|Carros|Procurando Nemo|Bluey|Patrulha Canina|Galinha Pintadinha|Turma da Mônica|Chaves|Chapolin|O Auto da Compadecida|Cidade de Deus|Tropa de Elite|Central do Brasil|Ainda Estou Aqui|Minha Mãe É uma Peça|Todo Mundo Odeia o Chris|A Grande Família|Avenida Brasil|Vale Tudo|Pantanal|Novelas|Jornal Nacional|Globo Repórter|Fantástico|Brasileirão|Libertadores|Champions League|Copa do Mundo|Fórmula 1|Basquete|Vôlei|Futebol ao vivo|Melhores momentos|Música ao vivo|Música para dormir|Sertanejo|Pagode|Samba|Rock|Gospel|MPB|Jazz|Podcasts|Karaokê|Filmes de ação|Filmes de terror|Filmes de comédia|Filmes infantis|Filmes dublados|Séries brasileiras|Séries de suspense|Documentários de natureza|Receitas fáceis|Notícias de hoje').split('|'))
+const normalizeTerm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[-:’']/g,' ').replace(/\s+/g,' ').trim()
+const index=topics.map(title=>[title,normalizeTerm(title)])
+function nearPrefix(term,title){
+ if(term.length<4||term.length>40)return false
+ const limit=term.length<7?1:2
+ let row=Array.from({length:term.length+1},(_,i)=>i)
+ for(let i=1;i<=Math.min(title.length,term.length+limit);i++){
+  const prev=row;row=[i]
+  for(let j=1;j<=term.length;j++)row.push(Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(term[j-1]===title[i-1]?0:1)))
+  if(row[term.length]<=limit)return true
+ }
+ return false
+}
+function suggest(term){
+ const picks=[]
+ for(const [title,key] of index){
+  if(key===term)continue
+  const score=key.startsWith(term)?0:key.includes(' '+term)?1:key.includes(term)?2:nearPrefix(term,key)?3:4
+  if(score<4)picks.push({title,score})
+ }
+ return picks.sort((a,b)=>a.score-b.score).slice(0,5).map(p=>p.title)
+}
+function updateDraft(){
+ const input=el('query'),draft=input.value.length>0,term=normalizeTerm(input.value)
+ el('count').textContent=input.value.length+' / 500'
+ el('erase').textContent=draft?'Apagar aqui':'Apagar na TV'
+ el('eraseHint').textContent=(draft?'Só no rascunho. ':'Na TV. ')+(repeatEnabled?'Toque para apagar uma letra. Segure para continuar.':'Um toque apaga uma letra. Repetição desativada.')
+ const list=el('suggestions')
+ list.textContent=''
+ for(const topic of suggest(term)){
+  const chip=document.createElement('button');chip.type='button';chip.textContent=topic
+  chip.onclick=()=>{if(input.readOnly)return;input.value=topic;updateDraft();input.focus()}
+  list.appendChild(chip)
+ }
+ list.scrollLeft=0
+ if(!list.childElementCount)list.textContent='Sem sugestão local. Você pode enviar o que digitou.'
+}
+function eraseOnce(){
+ const q=el('query')
+ if(q.readOnly)return
+ if(!q.value){if(window.Brisa)Brisa.send('erase');return}
+ const end=q.selectionEnd
+ let start=q.selectionStart
+ if(start===end){
+  if(!end){release();return}
+  start=end-Array.from(q.value.slice(0,end)).pop().length
+ }
+ q.setRangeText('',start,end,'start')
+ if(!q.value)release()
+ updateDraft()
+}
+function clearDraft(){el('query').value='';updateDraft()}
+function sent(ok,notice){
+ el('sendText').disabled=false;el('query').readOnly=false
+ if(ok)clearDraft()
+ el('tip').textContent=notice
+}
+el('query').oninput=()=>{release();updateDraft()}
+el('editor').onsubmit=e=>{
+ e.preventDefault()
+ if(el('sendText').disabled)return
+ const value=el('query').value
+ if(!value.length)return sent(false,'Digite algo antes de enviar.')
+ release();el('sendText').disabled=true;el('query').readOnly=true
+ if(window.Brisa)Brisa.write(value)
+ else sent(true,'Simulação · Texto enviado')
+}
+function mode(t){
+ pad.classList.toggle('touch',t)
+ el('touch').setAttribute('aria-pressed',String(t))
+ el('ring').setAttribute('aria-pressed',String(!t))
+}
+let repeatEnabled=true
+function show(name,link,status,fav,t,repeat=true,flags=[],connected=false){
+ ;['mute','power','play','rew','ff'].forEach((id,i)=>el(id).hidden=!flags[i])
+ el('media').hidden=!flags.slice(2,5).some(Boolean)
+ const demo=link==='Demo',wifi=link==='Wi-Fi',ir=link==='IR'
+ el('channels').hidden=!flags[6]&&!flags[7]
+ ;['source','prev','next'].forEach((k,i)=>el(k).hidden=!flags[i+5])
+ el('connection').hidden=demo
+ el('retry').hidden=!wifi
+ el('codes').hidden=!ir
+ el('profile').classList.toggle('wide',!wifi&&!ir)
+ el('favoriteOption').hidden=!wifi&&!demo
+ el('leave').textContent=demo?'Sair da demonstração':ir?'Voltar aos aparelhos':'Desconectar e voltar'
+ el('configure').classList.toggle('wide',!wifi&&!demo)
+ el('apps').hidden=!wifi&&!demo
+ setRepeat(repeat)
+ el('keyboard').hidden=!['Demo','Wi-Fi'].includes(link)
+ const live=wifi&&connected
+ el('name').textContent=name;el('link').textContent=live?'Wi-Fi · Conectado':link
+ el('link').classList.toggle('live',live)
+ el('device').setAttribute('aria-label','Trocar aparelho · '+name+' · '+el('link').textContent)
+ el('status').textContent=status
+ el('status').hidden=live&&status.startsWith('Conectado')
+ el('fav').lastElementChild.textContent=fav||'Favorito'
+ el('fav').firstElementChild.textContent=fav?'☆':'＋'
+ if(!typing)mode(t)
+}
+function setRepeat(on){
+ repeatEnabled=on
+ el('repeatQuick').setAttribute('aria-checked',String(on))
+ el('repeatValue').textContent=on?'Ativo':'Desativado'
+ if(typing)updateDraft()
+}
+el('repeatQuick').onclick=()=>{
+ setRepeat(!repeatEnabled)
+ if(window.Brisa)Brisa.send(repeatEnabled?'repeatOn':'repeatOff')
+}
+const options=el('options')
+function closeOptions(){
+ if(!options.open)return
+ options.close()
+ if(window.Brisa)Brisa.send('closed')
+}
+el('dismiss').onclick=closeOptions
+options.oncancel=e=>{e.preventDefault();closeOptions()}
+options.onclick=e=>{if(e.target===options&&e.clientY<options.getBoundingClientRect().top)closeOptions()}
+let testing=false
+function graphicsTest(simple){
+ testing=true
+ document.documentElement.classList.add('testing')
+ show('Teste','Demo','Simulação','',false,true,Array(8).fill(true))
+ el('compare').hidden=false
+ el('leave').textContent='Cancelar teste'
+ function preview(on,notify){
+  document.documentElement.classList.toggle('simple',on)
+  el('plain').setAttribute('aria-pressed',String(on))
+  el('normal').setAttribute('aria-pressed',String(!on))
+  if(notify&&window.Brisa)Brisa.send(on?'previewSimple':'previewNormal')
+ }
+ preview(simple,false)
+ el('normal').onclick=()=>preview(false,true)
+ el('plain').onclick=()=>preview(true,true)
+ el('cancelGraphics').onclick=()=>window.Brisa&&Brisa.send('cancelGraphics')
+ el('applyGraphics').onclick=()=>window.Brisa&&Brisa.send('saveGraphics')
+}
+function action(s){
+ if(testing&&s!=='more'){
+  if(s==='home'&&window.Brisa)Brisa.send('cancelGraphics')
+  return
+ }
+ if(s==='erase'){eraseOnce();return}
+ if(s==='more'){
+  cancelAll();options.showModal();options.scrollTop=0
+  if(window.Brisa)Brisa.send('opened')
+  return
+ }
+ if(options.open)closeOptions()
+ if(s==='keyboard'){edit(true);return}
+ if(s==='ring'||s==='touch'){if(typing)edit(false);mode(s==='touch')}
+ if(window.Brisa)Brisa.send(s)
+ else if(!['ring','touch'].includes(s))el('status').textContent='Simulação · '+(['Cima','Esquerda','OK','Direita','Baixo','Voltar','Início','Vol −','Vol +'][s]||s)
+}
+let held=false,timer
+el('fav').onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;action('edit')},650)}
+for(const event of ['pointerup','pointercancel','pointerleave'])el('fav').addEventListener(event,()=>clearTimeout(timer))
+document.addEventListener('contextmenu',ev=>ev.preventDefault())
+document.querySelectorAll('button').forEach(b=>{if(b.dataset.act)b.onclick=()=>{if(b.id==='fav'&&held){held=false;return}action(b.dataset.act)}})
+function direction(x,y){
+ if(Math.max(Math.abs(x),Math.abs(y))<12)return '2'
+ if(Math.max(Math.abs(x),Math.abs(y))<24)return null
+ return Math.abs(x)>Math.abs(y)?(x>0?'3':'1'):(y>0?'4':'0')
+}
+let start
+let hold=null
+function release(){
+ if(hold)clearTimeout(hold.timer)
+ hold=null
+}
+function beginHold(key,id,repeat){
+ release()
+ if(!repeatEnabled)return
+ const state={key,id}
+ hold=state
+ function tick(){
+  if(hold!==state||document.hidden)return
+  repeat()
+  if(hold===state)state.timer=setTimeout(tick,key==='5'||key.startsWith('x')?365:175)
+ }
+ state.timer=setTimeout(tick,450)
+}
+document.querySelectorAll('button').forEach(b=>{
+ const key=b.dataset.act
+ if(!['0','1','3','4','5','7','8','x3','x4','x6','x7','erase'].includes(key))return
+ let repeated=false
+ b.style.touchAction='none'
+ if(key==='erase')b.onmousedown=e=>e.preventDefault()
+ b.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!repeatEnabled)return
+  repeated=false;b.setPointerCapture(e.pointerId)
+  beginHold(key,e.pointerId,()=>{repeated=true;action(key)})
+ }
+ b.onpointermove=e=>{
+  if(!hold||hold.id!==e.pointerId)return
+  const r=b.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){repeated=true;release()}
+ }
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(hold&&hold.id===e.pointerId)release()}
+ b.onclick=e=>{if(!repeated||e.detail===0)action(key);repeated=false}
+})
+function cancelAll(){release();start=null;clearTimeout(timer)}
+window.onblur=cancelAll
+window.onpagehide=cancelAll
+document.addEventListener('visibilitychange',cancelAll)
+pad.onpointerdown=e=>{if(!pad.classList.contains('touch')||!e.isPrimary)return;start=[e.clientX,e.clientY,e.pointerId];pad.setPointerCapture(e.pointerId)}
+pad.onpointermove=e=>{
+ if(!start||start[2]!==e.pointerId)return
+ const key=direction(e.clientX-start[0],e.clientY-start[1])
+ if(!key||key==='2'){release();return}
+ if(!hold||hold.key!==key)beginHold(key,e.pointerId,()=>{start[3]=true;action(key)})
+}
+pad.onpointercancel=pad.onlostpointercapture=e=>{if(start&&start[2]===e.pointerId)cancelAll()}
+pad.onpointerup=e=>{
+ if(!start||start[2]!==e.pointerId)return
+ const s=direction(e.clientX-start[0],e.clientY-start[1]), repeated=start[3];start=null;release()
+ if(!repeated&&s!==null)action(s)
+}
+mode(location.hash==='#touch')
+</script></html>
