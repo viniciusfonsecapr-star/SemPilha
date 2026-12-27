@@ -8,11 +8,29 @@ import java.io.*;
 
 final class Panel {
  final Main host;
- final String id,link;
+ final String id,link,extra;
+ boolean enabled(int i){
+  if(id.equals("demo"))return true;
+  if(link.equals("IR"))return !extra.split(" ")[i].equals("-");
+  return link.equals("Wi-Fi")&&host.tv!=null&&host.tv.ready&&(i!=1||(host.tv.w.features&32)!=0);
+ }
+ void extraKey(int i){
+  if(!enabled(i))return;
+  if(id.equals("demo")){host.status.setText("Simulação · "+ExtraKeys.names[i]);return;}
+  Runnable send=()->{
+   if(host.panel!=this||!enabled(i))return;
+   if(link.equals("IR"))host.transmit(host.protocol(id),extra,i,ExtraKeys.names[i]);
+   else host.sendKey(ExtraKeys.android[i]);
+  };
+  if(i==1)new AlertDialog.Builder(host).setTitle("Alternar energia?")
+   .setMessage("O aparelho pode desligar e perder a conexão. Para ligar novamente, pode ser necessário o botão físico.")
+   .setNegativeButton("Cancelar",null).setPositiveButton("Continuar",(d,w)->send.run()).show();
+  else send.run();
+ }
  final WebView web;
  boolean ready;
  Panel(Main a,String profile,String type)throws Exception{
-  host=a;id=profile;
+  host=a;id=profile;extra=ExtraKeys.lookup(a,id);
   link=id.equals("demo")?"Demo":Main.IR.equals(type)?"IR":Main.BT.equals(type)?"HID":Main.WIFI.equals(type)?"Wi-Fi":"WSS";
   StringBuilder content=new StringBuilder();
   try(BufferedReader in=new BufferedReader(new InputStreamReader(a.getAssets().open("remote.html"),"UTF-8"))){
@@ -41,6 +59,9 @@ final class Panel {
   JSONArray args=new JSONArray().put(id.equals("demo")?"Demonstração":host.get(id,"/name")).put(link)
     .put(host.status.getText().toString()).put(f==null?"":f[0]).put(host.prefs.getBoolean("touch",false))
     .put(host.prefs.getBoolean("repeat",true));
+  JSONArray flags=new JSONArray();
+  for(int i=0;i<8;i++)flags.put(enabled(i));
+  args.put(flags);
   web.evaluateJavascript("show.apply(null,"+args.toString()+")",null);
  }
  void close(){
@@ -52,6 +73,7 @@ final class Panel {
   host.runOnUiThread(()->{
    if(host.panel!=this||s==null||!host.foreground||!host.hasWindowFocus())return;
    if(s.matches("[0-8]")){host.press(id,Integer.parseInt(s));return;}
+   if(s.matches("x[0-7]")){extraKey(Integer.parseInt(s.substring(1)));return;}
    switch(s){
     case "home":host.home();break;
     case "keyboard":host.keyboard(id);break;
@@ -69,11 +91,18 @@ final class Panel {
      String[] actions=demo?new String[]{"Editar favorito","Sair da demonstração"}:wifi?
       new String[]{"Editar favorito","Desconectar e voltar","Voltar ao perfil","Reconectar Wi-Fi"}:
       new String[]{"Editar favorito","Desconectar e voltar",ir?"Testar outros códigos":"Voltar ao perfil"};
-     new AlertDialog.Builder(host).setTitle("Controle").setItems(actions,(dialog,i)->{
+     java.util.List<String> choices=new java.util.ArrayList<>(java.util.Arrays.asList(actions));
+     java.util.List<Integer> extras=new java.util.ArrayList<>();
+     for(int i=5;i<8;i++)if(enabled(i)){choices.add(ExtraKeys.names[i]);extras.add(i);}
+     choices.add("Ajustes");
+     new AlertDialog.Builder(host).setTitle("Controle").setItems(choices.toArray(new String[0]),(dialog,i)->{
+      if(i==choices.size()-1){host.settings();return;}
+      if(i>=actions.length){extraKey(extras.get(i-actions.length));return;}
       if(i==0)host.editFavorite(id);else if(i==1)host.home();else if(i==3)host.reconnect(id);else if(ir)host.brands();else host.select(id);
      }).setNegativeButton("Cancelar",null).show();break;
    }
   });
  }
 }
+
 

@@ -59,6 +59,19 @@ public class Integrations{
     if(row[3].startsWith("HY320"))ok(row[2].startsWith("- - - - - - - "));
    }
   }
+  int extended=0;
+  for(String line:Files.readAllLines(Paths.get("assets/extra.tsv"))){
+   String[] item=line.split("\t"),row=item[2].split(" ");
+   ok(row.length==8);
+   if(item[0].endsWith("TCL_43S446.ir"))ok(row[0].equals("00F3F0C0")&&row[1].equals("00F2A0D5"));
+   for(String value:row)if(!value.equals("-")){
+    int[] pulse=Wire.pulses(item[1],Long.parseLong(value,16));
+    ok(value.matches("[0-9A-F]{8}")&&pulse.length%2==1&&Arrays.stream(pulse).min().getAsInt()>0);
+   }
+   extended++;
+  }
+  ok(extended==386);
   System.out.println(n+" checks OK (PJLink, Samsung, LG, Roku policy, SSDP, IR)");
  }
 }
+

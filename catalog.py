@@ -2,7 +2,9 @@ import re,zipfile,pathlib
 z=zipfile.ZipFile("build/ir.zip")
 assert z.comment==b"677dcea60a8bcfb4071062bbb6bf518768505628"
 keys=["up arrowup dpadup","left arrowleft dpadleft","ok enter select center","right arrowright dpadright","down arrowdown dpaddown","back return","home","voldn voldown volumedown vol- volminus volume- v-","volup volumeup vol+ volplus volume+ v+"]
+extra=["mute volmute","power on/off poweron/off","playpause play/pause","rew rewind","ff fastforward","input source sources","chdown chdn channeldown ch-","chup channelup ch+"]
 profiles={}
+extras={}
 models={"TVs":[],"Projectors":[]}
 for path in sorted(z.namelist()):
  if not path.endswith(".ir") or path.split('/')[1] not in models:continue
@@ -11,7 +13,7 @@ for path in sorted(z.namelist()):
  rows={}
  for part in z.read(path).decode(errors="ignore").split('name: ')[1:]:
   name=re.sub(r'[_ ]','',part.splitlines()[0].lower())
-  slot=next((i for i,k in enumerate(keys) if name in k.split()),None)
+  slot=next((i for i,k in enumerate(keys+extra) if name in k.split()),None)
   if slot is None and category=="Projectors":slot={"exit":5,"esc":5,"escape":5,"upkey":0,"downkey":4}.get(name)
   if slot is None:continue
   d=dict(re.findall(r'^(protocol|address|command): (.+)$',part,re.M))
@@ -25,7 +27,7 @@ for path in sorted(z.namelist()):
    word=int(''.join('1' if v>1000 else '0' for v in spans[3:66:2]),2)
    if (word&255)^((word>>8)&255)!=255:continue
    p="NEC" if word>>24 ^ ((word>>16)&255)==255 else "NECext"
-   rows.setdefault(p,['-']*9)[slot]=f"{word:08X}"
+   rows.setdefault(p,['-']*17)[slot]=f"{word:08X}"
    continue
   a,c=[int.from_bytes(bytes.fromhex(d[k]),"little") for k in ("address","command")]
   p=d["protocol"].strip()
@@ -38,8 +40,10 @@ for path in sorted(z.namelist()):
   size={"RCA":24,"SIRC":12,"SIRC15":15,"SIRC20":20}.get(p,32)
   if bits>=1<<size:continue
   code=f"{int(format(bits,'0%db'%size)[::-1],2):08X}"
-  rows.setdefault(p,['-']*9)[slot]=code
- for p,row in rows.items():
+  rows.setdefault(p,['-']*17)[slot]=code
+ for p,full in rows.items():
+  row=full[:9]
+  extras[(path.split('/',1)[1],p)]=full[9:]
   if any(row[i]!='-' for i in (0,4,7,8)) and len(set(row)-{'-'})>=2:
    models[category].append((brand,p,row,path.split('/',1)[1]))
   if category!="TVs":continue
@@ -60,3 +64,10 @@ for cat,rows in models.items():
  with open("assets/"+cat.lower()+"-models.tsv","w",encoding="utf8") as f:
   for brand,p,row,path in rows:print(brand,p," ".join(row),path,sep="\t",file=f)
  print(cat,len(rows),len({x[0] for x in rows}),len({(x[1].replace("NECext","NEC"),tuple(x[2])) for x in rows}))
+
+with open("assets/extra.tsv","w",encoding="utf8") as f:
+ for cat,rows in models.items():
+  for brand,p,row,path in rows:
+   ext=extras.get((path,p),['-']*8)
+   if path=="HY300.ir":ext=extras[(gm[3],gm[1])][:2]+['-']*6
+   if not all(x=='-' for x in ext):print(path,p," ".join(ext),sep="\t",file=f)

@@ -84,7 +84,7 @@ public class Main extends Activity{
   text("Segure uma seta, Voltar ou volume. Solte para parar.",15);
   toggle("Reabrir último controle IR","restoreIR",true);
   text("Atualizações",19);
-  Look.card(this,"Brisa Controle 0.7","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
+  Look.card(this,"Brisa Controle 0.8","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
   toggle("Verificar ao abrir","updates",true);
   button(row(),"Verificar agora",true,()->updates.check(true));
   btn("Versões e notas",()->updates.open(Channel.SITE));
@@ -233,6 +233,9 @@ public class Main extends Activity{
  String protocol(String id){return prefs.getString(id+"/protocol","NEC");}
  String carrier(String p){return p+"  ·  "+(Wire.frequency(p)/1000)+" kHz";}
  boolean transmit(String p,String data,int i){
+  return transmit(p,data,i,labels[i]);
+ }
+ boolean transmit(String p,String data,int i,String label){
   try{
    ConsumerIrManager ir=getSystemService(ConsumerIrManager.class);
    if(ir==null||!ir.hasIrEmitter()){toast("Emissor IR indisponível.");return false;}
@@ -246,7 +249,7 @@ public class Main extends Activity{
     if(!supported){toast("Frequência não suportada pelo emissor.");return false;}
    }
    ir.transmit(hz,Wire.pulses(p,Long.parseLong(v,16)));
-   status.setText("IR enviado  ·  "+labels[i]+"  ·  Confira a TV");return true;
+   status.setText("IR enviado  ·  "+label+"  ·  Confira o aparelho");return true;
   }catch(Exception e){toast("Falha ao transmitir infravermelho.");return false;}
  }
  void trial(String brand,int pos){
@@ -259,7 +262,7 @@ public class Main extends Activity{
   Button save=button(row(),"Funcionou · salvar",true,()->{
    String n=name.getText().toString().trim();if(n.isEmpty()){name.setError("Dê um nome ao aparelho");return;}
    String id=UUID.randomUUID().toString();
-   prefs.edit().putString(id+"/name",n).putBoolean(id+"/projector",projector).putString(id+"/type",IR).putString(id+"/protocol",item[1]).putString(id+"/data",item[2]).apply();
+   prefs.edit().putString(id+"/name",n).putBoolean(id+"/projector",projector).putString(id+"/type",IR).putString(id+"/protocol",item[1]).putString(id+"/data",item[2]).putString(id+"/origin",item[3]).apply();
    remote(id);
   });
   save.setEnabled(false);save.setAlpha(.45f);
@@ -540,6 +543,7 @@ public class Main extends Activity{
   }catch(Exception ex){toast("Não foi possível enviar a tecla.");}
  }
 }
+
 
 
 
