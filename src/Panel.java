@@ -37,6 +37,7 @@ final class Panel {
    for(String s;(s=in.readLine())!=null;)content.append(s).append('\n');
   }
   web=new WebView(a);web.setBackgroundColor(0xff021119);
+  web.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
   WebSettings config=web.getSettings();config.setAllowFileAccess(false);config.setAllowContentAccess(false);
   config.setBlockNetworkLoads(true);config.setJavaScriptEnabled(true);config.setSaveFormData(false);
   web.setWebViewClient(new WebViewClient(){
@@ -69,6 +70,29 @@ final class Panel {
   if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);
   web.destroy();
  }
+ boolean writing;
+ void result(boolean success,String message){
+  if(host.panel!=this)return;
+  writing=false;
+  web.evaluateJavascript("sent("+success+","+org.json.JSONObject.quote(message)+")",null);
+ }
+ @JavascriptInterface public void write(String text){
+  host.runOnUiThread(()->{
+   if(host.panel!=this||writing)return;
+   if(!host.foreground||!host.hasWindowFocus()||text==null||text.isEmpty()||text.length()>500){
+    result(false,"Confira o texto antes de enviar.");return;
+   }
+   if(id.equals("demo")){result(true,"Simulação · Texto enviado");return;}
+   Tv s=host.tv;
+   if(!link.equals("Wi-Fi")||s==null||s.closed||!s.ready){result(false,"Sem conexão. Aguarde e tente novamente.");return;}
+   if((s.w.features&Wire.IME)==0){result(false,"A TV não anunciou suporte ao teclado.");return;}
+   writing=true;
+   host.keys.execute(()->{
+    try{s.writeText(text);host.runOnUiThread(()->result(true,"Texto enviado. Confira a TV."));}
+    catch(Exception ex){s.failedWrite();host.runOnUiThread(()->result(false,"Conexão interrompida. Confira a TV antes de repetir."));}
+   });
+  });
+ }
  @JavascriptInterface public void send(String s){
   host.runOnUiThread(()->{
    if(host.panel!=this||s==null||!host.foreground||!host.hasWindowFocus())return;
@@ -76,7 +100,10 @@ final class Panel {
    if(s.matches("x[0-7]")){extraKey(Integer.parseInt(s.substring(1)));return;}
    switch(s){
     case "home":host.home();break;
-    case "keyboard":host.keyboard(id);break;
+    case "erase":
+     if(id.equals("demo"))web.evaluateJavascript("document.getElementById('tip').textContent='Simulação · Apagar na TV'",null);
+     else if(link.equals("Wi-Fi"))host.sendKey(67);
+     break;
     case "touch":case "ring":host.prefs.edit().putBoolean("touch",s.equals("touch")).apply();break;
     case "net":host.openApp(id,"Netflix",Wire.NETFLIX);break;
     case "prime":host.openApp(id,"Prime Video",Wire.PRIME);break;

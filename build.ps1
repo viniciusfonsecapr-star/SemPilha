@@ -32,8 +32,8 @@ Invoke-BuildTool java "-XX:ActiveProcessorCount=3" -Xmx768m -cp build/r8.jar com
 Invoke-BuildTool jar uf build/base.apk -C build/dex classes.dex LICENSE-websocket LICENSE-slf4j LICENSE-IRDB LICENSE-protobuf LICENSE-androidtvremote2
 Invoke-BuildTool "$Tools/zipalign.exe" -f 4 build/base.apk build/aligned.apk
 if (!(Test-Path build/debug.jks)) {Invoke-BuildTool keytool -genkeypair -keystore build/debug.jks -storepass android -keypass android -alias debug -keyalg RSA -validity 3650 -dname 'CN=Brisa Debug'}
-Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" sign --ks build/debug.jks --ks-pass pass:android --out BrisaControle-8.apk build/aligned.apk
-Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" verify --verbose BrisaControle-8.apk
+Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" sign --ks build/debug.jks --ks-pass pass:android --out BrisaControle-9.apk build/aligned.apk
+Invoke-BuildTool java -jar "$Tools/lib/apksigner.jar" verify --verbose BrisaControle-9.apk
 
 
 

@@ -72,6 +72,22 @@ main{padding-block:13px 26px;gap:8px}
 #pad{width:min(79vw,36vh,352px);min-width:202px}
 @media(max-height:740px){main{gap:5px;padding-block:8px 14px}#pad{width:min(33vh,75vw);min-width:184px}.apps button{height:52px;min-height:52px}.sound,.sound button{min-height:48px}}
 @media(max-width:355px){header{gap:5px}.brand i{height:24px;width:3px}.brand i:last-of-type{margin-right:8px}#device{font-size:12px;padding:0 6px}#link{font-size:11px}}
+.mode{width:min(100%,340px);padding:3px}.mode button,.mode #keyboard{flex:1;min-width:0;font-size:14px}
+.aux{width:min(88vw,352px);gap:12px}
+.aux button,.aux button:nth-child(2),.aux button:last-child{flex:1;height:62px;border-radius:20px;font-size:12px;align-content:center;gap:3px}
+.aux svg{width:24px;height:24px}.aux button:nth-child(2){color:#89ffde}
+#editor{width:100%;background:linear-gradient(145deg,#133747,#071d29);border:1px solid #35606e;border-radius:24px;padding:18px;box-shadow:0 12px 35px #0003}
+#editor label{font-size:19px;font-weight:650}
+#editor p{font-size:14px;line-height:1.45;color:#b8d5df;margin:8px 0 14px}
+#editor input{user-select:text;background:#031822;color:white;font:inherit;font-size:17px;width:100%;min-height:58px;border:1px solid #49dab9;border-radius:14px;padding:12px;outline-offset:3px;caret-color:#67ffdb}
+#editor input::placeholder{color:#a1b7c0}
+.tools{display:flex;align-items:center;gap:8px}.tools button{flex:1;font-size:14px;border-radius:14px}
+#sendText{background:#67f5ce;color:#032326;font-weight:bold}
+#count{color:#adc8d5;font-size:13px;flex:1}
+#clearText{background:none;border:none;box-shadow:none;color:#8aefdc;font-size:14px}
+.typing .apps,.typing #media,.typing #pad,.typing .sound{display:none}
+.typing{justify-content:flex-start;gap:16px}.typing #editor{margin-block:auto}
+@media(max-height:560px){.typing header,.typing #status,.typing .aux{display:none}.typing{gap:6px;padding-block:6px}.typing #editor{padding:12px;margin:0}}
 </style>
 <main>
 <header><div class="brand"><i></i><i></i><i></i><div><b>Brisa</b>Controle</div></div>
@@ -83,7 +99,14 @@ main{padding-block:13px 26px;gap:8px}
 <button id="yt" aria-label="YouTube" data-act="yt"><i></i></button>
 <button id="fav" data-act="fav"><b>＋</b><span>Favorito</span></button>
 </div>
-<div class="mode" role="group" aria-label="Navegação"><button id="ring" data-act="ring" aria-pressed="true">Anel</button><button id="touch" data-act="touch" aria-pressed="false">Toque</button></div>
+<div class="mode" role="group" aria-label="Navegação"><button id="ring" data-act="ring" aria-pressed="true">Anel</button><button id="touch" data-act="touch" aria-pressed="false">Toque</button><button id="keyboard" data-act="keyboard" aria-pressed="false">Teclado</button></div>
+<form id="editor" hidden autocomplete="off">
+<label for="query">Escrever na TV</label>
+<p id="tip" role="status">Selecione um campo de busca na TV. Evite senhas.</p>
+<input type="text" id="query" maxlength="500" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Digite ou cole o texto">
+<div class="tools"><span id="count">0 / 500</span><button type="button" id="clearText">Limpar texto</button></div>
+<div class="tools"><button type="button" data-act="erase">Apagar na TV</button><button id="sendText" type="submit">Enviar</button></div>
+</form>
 <div id="pad">
 <div id="swipe"><svg viewBox="0 0 64 64"><circle cx="25" cy="20" r="16" opacity=".45"/><circle cx="25" cy="20" r="10"/><path d="M21 34V20a4 4 0 0 1 8 0v13-6a4 4 0 0 1 8 0v8-4a4 4 0 0 1 8 0v7-4a4 4 0 0 1 8 0v10l-5 14H25L10 41q-2-8 5-6l6 5z"/></svg>Deslize para navegar<br>Toque para OK</div>
 <button data-act="0" aria-label="Cima" class="y"><i></i></button>
@@ -100,10 +123,9 @@ main{padding-block:13px 26px;gap:8px}
 <div class="sound"><button data-act="7" aria-label="Diminuir volume">−</button>
 <button id="mute" data-act="x0" aria-label="Ativar ou desativar mudo"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6M16 15l6-6"/></svg></button><button data-act="8" aria-label="Aumentar volume">+</button></div>
 <div class="aux">
-<button data-act="5" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg></button>
-<button data-act="6" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h16V10"/></svg></button>
-<button id="keyboard" data-act="keyboard" aria-label="Teclado"><svg viewBox="0 0 26 22"><rect x="1" y="3" width="24" height="16" rx="3"/><path d="M6 8h.1M11 8h.1M16 8h.1M21 8h.1M6 11h.1M11 11h.1M16 11h.1M21 11h.1M8 15h10"/></svg>Teclado</button>
-<button data-act="more" aria-label="Opções do controle">Mais</button>
+<button data-act="5" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg>Voltar</button>
+<button data-act="6" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h16V10"/></svg>Início</button>
+<button data-act="more" aria-label="Opções do controle"><svg viewBox="0 0 24 24"><path d="M4 12h.1M12 12h.1M20 12h.1" stroke-width="4"/></svg>Mais</button>
 </div>
 <svg id="wave" viewBox="0 0 400 100" preserveAspectRatio="none"><defs>
 <linearGradient id="a" x2=".5" y2="1"><stop stop-color="#1bf5d4"/><stop offset="1" stop-color="#018f98" stop-opacity=".1"/></linearGradient>
@@ -113,6 +135,34 @@ main{padding-block:13px 26px;gap:8px}
 </main>
 <script>
 const el=id=>document.getElementById(id),pad=el('pad')
+let typing=false
+function edit(on){
+ typing=on
+ document.querySelector('main').classList.toggle('typing',on)
+ el('editor').hidden=!on
+ el('keyboard').setAttribute('aria-pressed',String(on))
+ if(on){
+  el('ring').setAttribute('aria-pressed','false');el('touch').setAttribute('aria-pressed','false')
+  el('tip').textContent=el('link').textContent==='Demo'?'Simulação local. Nenhum texto sai do celular.':'Selecione um campo de busca na TV. Evite senhas.'
+  el('query').focus()
+ }else el('query').blur()
+}
+function clearDraft(){el('query').value='';el('count').textContent='0 / 500'}
+function sent(ok,notice){
+ el('sendText').disabled=false;el('query').readOnly=false
+ if(ok)clearDraft()
+ el('tip').textContent=notice
+}
+el('query').oninput=()=>el('count').textContent=el('query').value.length+' / 500'
+el('editor').onsubmit=e=>{
+ e.preventDefault()
+ if(el('sendText').disabled)return
+ const value=el('query').value
+ if(!value.length)return sent(false,'Digite algo antes de enviar.')
+ el('sendText').disabled=true;el('query').readOnly=true
+ if(window.Brisa)Brisa.write(value)
+ else sent(true,'Simulação · Texto enviado')
+}
 function mode(t){
  pad.classList.toggle('touch',t)
  el('touch').setAttribute('aria-pressed',String(t))
@@ -127,10 +177,11 @@ function show(name,link,status,fav,t,repeat=true,flags=[]){
  el('name').textContent=name;el('link').textContent=link;el('status').textContent=status
  el('fav').lastElementChild.textContent=fav||'Favorito'
  el('fav').firstElementChild.textContent=fav?'☆':'＋'
- mode(t)
+ if(!typing)mode(t)
 }
 function action(s){
- if(s==='ring'||s==='touch')mode(s==='touch')
+ if(s==='keyboard'){edit(true);return}
+ if(s==='ring'||s==='touch'){if(typing)edit(false);mode(s==='touch')}
  if(window.Brisa)Brisa.send(s)
  else if(!['ring','touch'].includes(s))el('status').textContent='Simulação · '+(['Cima','Esquerda','OK','Direita','Baixo','Voltar','Início','Vol −','Vol +'][s]||s)
 }
@@ -138,7 +189,8 @@ let held=false,timer
 el('fav').onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;action('edit')},650)}
 for(const event of ['pointerup','pointercancel','pointerleave'])el('fav').addEventListener(event,()=>clearTimeout(timer))
 document.addEventListener('contextmenu',ev=>ev.preventDefault())
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.id==='fav'&&held){held=false;return}action(b.dataset.act)})
+document.querySelectorAll('button').forEach(b=>{if(b.dataset.act)b.onclick=()=>{if(b.id==='fav'&&held){held=false;return}action(b.dataset.act)}})
+el('clearText').onclick=()=>{if(!el('sendText').disabled){clearDraft();el('query').focus()}}
 function direction(x,y){
  if(Math.max(Math.abs(x),Math.abs(y))<12)return '2'
  if(Math.max(Math.abs(x),Math.abs(y))<24)return null

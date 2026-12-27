@@ -1,0 +1,86 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Brisa Controle</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#03141e;color:#f4fbff;font:15px system-ui,sans-serif}
+main{max-width:600px;min-height:100vh;margin:auto;position:relative;padding:24px 5% 72px;isolation:isolate;background:radial-gradient(ellipse at 90% -12%,#12465a,transparent 55%),linear-gradient(#051c28,#02131c)}
+button{color:inherit;font:inherit;cursor:pointer;min-height:48px;border:0;background:none;padding:0;touch-action:manipulation}
+button:active{filter:brightness(1.4)}button:focus-visible{outline:2px solid #89ffda}
+header,.brand,.line,.pair,.route,.toggle,.section{display:flex;align-items:center;gap:12px}
+header,.section{justify-content:space-between}
+.brand{font-size:23px;letter-spacing:-1px;font-weight:750}
+.brand i{width:4px;height:28px;transform:skew(-22deg);background:#65f5d0;border-radius:4px;box-shadow:8px 0 #65f5d0,16px 0 #65f5d0;margin:0 10px 0 7px}
+svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:25px;height:25px;flex:none}
+header button{border:1px solid #366073;border-radius:25px;padding:0 15px;color:#b6ffed;font-size:14px;background:#06232e;display:flex;align-items:center;gap:7px}
+header button svg{width:20px}
+h1{font-size:29px;letter-spacing:-1.1px;margin:26px 0 9px}
+p,small{color:#acc7d1;line-height:1.45;margin:0;font-size:14px;display:block}
+h2{font-size:17px;letter-spacing:-.3px;margin:24px 0 12px}
+.line,.route,.box,.pair button{border-radius:19px;border:1px solid #264958;background:linear-gradient(142deg,#123343,#081f2c);margin-bottom:10px}
+.line,.route{width:100%;padding:14px 13px;text-align:left}
+.route{min-height:78px}.route>span,.line>button:first-child,.toggle>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.line>button:first-child{display:flex;gap:13px;align-items:center;text-align:left}
+.line b,.route b{font-size:16px;font-weight:650;display:block;margin-bottom:3px}
+.icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:#14474e;color:#78f7d6;flex:none}
+.line:first-child,.route.primary{background:linear-gradient(130deg,#15464e,#092634);border-color:#31877d}
+.line:first-child .icon,.primary .icon{background:#73f4cd;color:#052730}
+.more{font-size:24px;width:48px;letter-spacing:1px}
+.pair button{flex:1;min-height:100px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-weight:600}
+.pair svg{width:34px;height:34px;color:#66efcf}
+.link{width:100%;color:#79f3d3;font-weight:600}
+.danger{color:#ffb2af}
+.box{padding:0 15px}
+.toggle{width:100%;min-height:72px;text-align:left;padding:13px 0;font-weight:550}
+.toggle small{font-weight:400;margin-top:3px;font-size:13px}
+.toggle+.toggle{border-top:1px solid #274551}
+.toggle i{border-radius:20px;background:#496471;padding:4px;width:43px;flex:none}
+.toggle i:before{content:"";display:block;width:17px;height:17px;background:#eee;border-radius:50%}
+.toggle[aria-checked=true] i{background:#65ebc8}
+.toggle[aria-checked=true] i:before{transform:translateX(18px);background:#042c33}
+.hero{padding:19px;margin-top:22px}.hero b{color:#75ffdc;font-size:18px}.hero p{margin-top:8px}
+.cta{width:100%;font-weight:700;background:linear-gradient(135deg,#89ffda,#39d9bf);color:#03232b;border-radius:17px;min-height:53px;margin-top:5px}
+#wave{position:absolute;bottom:0;left:0;width:100%;height:76px;z-index:-1;stroke:none}
+</style>
+<main><header><div class="brand"><i></i>Brisa</div><div id="top"></div></header><div id="page"></div>
+<svg id="wave" viewBox="0 0 400 80" preserveAspectRatio="none"><defs><linearGradient id="wavefill"><stop stop-color="#08434b"/><stop offset=".65" stop-color="#31e0b6"/><stop offset="1" stop-color="#045462"/></linearGradient></defs><path d="M0 6Q165 105 400 30V80H0Z" fill="#126062"/><path d="M0 74C170 100 235 11 400 57V80H0Z" fill="url(#wavefill)"/></svg></main>
+<script>
+const paths={
+ tv:'M2 4h20v13H2zM12 17v3M7 20h10',projector:'M2 6h20v12H2zM5 18v2M19 18v2M5 10h3m-3 4h3M19 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ settings:'M3 6h7m4 0h7M3 12h2m4 0h12M3 18h10m4 0h4M10 4h4v4h-4zM5 10h4v4H5zM13 16h4v4h-4z',
+ home:'M3 11 12 3l9 8M5 10v11h14V10',next:'m9 6 6 6-6 6',
+ wifi:'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1',
+ ir:'M8 11h8v11H8zM10 7q2-2 4 0M6 4q6-5 12 0M12 15h.1',
+ bt:'M5 6l13 12-6 4V2l6 4L5 18',ip:'M3 4h18v16H3zM7 8h.1M12 8h.1M17 8h.1M7 12h.1M12 12h.1M17 12h.1M10 16h4',
+ play:'M5 3l15 9-15 9z',plus:'M4 12h16M12 4v16'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+const page=document.getElementById('page')
+function render(view,profiles=[],prefs={}){
+ const home=view==='home',pj=view==='projector'
+ document.getElementById('top').innerHTML='<button data-id="'+(home?'settings':'home')+'">'+icon(home?'settings':'home')+(home?'Ajustes':'Início')+'</button>'
+ const route=(id,k,name,hint,primary=false)=>'<button class="route '+(primary?'primary':'')+'" data-id="'+id+'"><i class="icon">'+icon(k)+'</i><span><b>'+name+'</b><small>'+hint+'</small></span>'+icon('next')+'</button>'
+ const link=(id,title)=>'<button class="link" data-id="'+id+'">'+title+'</button>'
+ const toggle=(id,title,hint)=>'<button class="toggle" role="switch" aria-checked="'+!!prefs[id]+'" data-id="'+id+'"><span>'+title+'<small>'+hint+'</small></span><i></i></button>'
+ if(home){
+  page.innerHTML='<h1>Meus aparelhos</h1><p>Escolha o controle que quer usar.</p><div id="list" style="margin-top:21px"></div><h2>Adicionar aparelho</h2><div class="pair"><button data-id="tv">'+icon('tv')+'TV</button><button data-id="projector">'+icon('projector')+'Projetor</button></div>'+route('demo','play','Experimentar o controle','Simule as teclas sem conectar.')
+  const list=document.getElementById('list')
+  if(!profiles.length)list.innerHTML='<div class="box hero"><b>Seu primeiro controle</b><p>Adicione uma TV ou um projetor. Você pode usar a rede Wi-Fi ou o emissor infravermelho do celular.</p></div>'
+  profiles.forEach(([title,type,isProjector],i)=>{
+   const row=document.createElement('div');row.className='line'
+   row.innerHTML='<button data-id="open'+i+'"><i class="icon">'+icon(isProjector?'projector':'tv')+'</i><span><b></b><small></small></span></button><button class="more" aria-label="Opções do aparelho" data-id="manage'+i+'">···</button>'
+   row.querySelector('b').textContent=title;row.querySelector('small').textContent=type;list.append(row)
+  })
+  if(profiles.length)page.insertAdjacentHTML('beforeend',link('manage','Gerenciar aparelhos'))
+ }else if(view==='settings'){
+  page.innerHTML='<h1>Ajustes</h1><h2>Como você controla</h2><div class="box">'+toggle('touch','Abrir no modo Toque','Desative para começar pelo anel.')+toggle('repeat','Repetir ao segurar','Setas, volume, mídia e Voltar.')+toggle('restoreIR','Retomar infravermelho','Abrir o último perfil IR usado.')+'</div><h2>Atualizações</h2><div class="box">'+toggle('updates','Verificar ao abrir','Consultar o canal oficial no GitHub.')+'</div><button class="cta" data-id="check">Verificar agora</button>'+link('versions','Versões e notas')+link('share','Compartilhar o Brisa')+'<p style="text-align:center">Brisa Controle · 0.9</p>'
+ }else{
+  page.innerHTML='<h1>Adicionar '+(pj?'projetor':'TV')+'</h1><p>Como você quer conectar?</p><h2>Conexões principais</h2>'+route('wifi','wifi','Buscar no Wi-Fi','Android TV ou Google TV na mesma rede.',true)+route('ir','ir','Infravermelho','Sem internet. Requer emissor no celular.')+route('ip','ip','Digitar IP','Android TV Remote por endereço.')+'<h2>Outras conexões</h2>'+route('bt','bt','Bluetooth','Usar como teclado já vinculado.')+(pj?route('pj','projector','PJLink','Projetores com IP e senha.'):route('sam','tv','Samsung Tizen','Experimental · autorização na TV.')+route('lg','tv','LG webOS','Experimental · autorização na TV.')+link('roku','Opções para Roku'))
+ }
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
+  let id=b.dataset.id
+  if(b.getAttribute('role')==='switch'){prefs[id]=!prefs[id];b.setAttribute('aria-checked',String(prefs[id]));id+=':'+prefs[id]}
+  if(window.Hub)Hub.act(id)
+ })
+}
+</script></html>

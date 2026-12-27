@@ -70,25 +70,34 @@ public class Main extends Activity{
  }
  final Updates updates=new Updates(this);
  boolean foreground;
- void screen(String title){Look.screen(this,title);}
+ Hub hub;
+ boolean redraw;
+ boolean showHub(String view){
+  try{hub=new Hub(this,view);return true;}catch(Exception e){return false;}
+ }
+ void closeHub(){if(hub!=null){Hub old=hub;hub=null;old.close();}}
+ void screen(String title){closeHub();Look.screen(this,title);}
  void toggle(String title,String key,boolean initial){
   Switch v=new Switch(this);v.setText(title);v.setChecked(prefs.getBoolean(key,initial));v.setTextSize(16);
   v.setTextColor(Look.WHITE);v.setMinHeight(dp(58));v.setPadding(dp(8),0,dp(8),0);
   v.setOnCheckedChangeListener((b,on)->prefs.edit().putBoolean(key,on).apply());page.addView(v);
  }
  void settings(){
-  stop();current="settings";screen("Ajustes");
+  stop();current="settings";if(showHub("settings"))return;screen("Ajustes");
   text("Controle",19);
   toggle("Abrir em modo Toque","touch",false);
   toggle("Repetir ao segurar","repeat",true);
   text("Segure uma seta, Voltar ou volume. Solte para parar.",15);
   toggle("Reabrir último controle IR","restoreIR",true);
   text("Atualizações",19);
-  Look.card(this,"Brisa Controle 0.8","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
+  Look.card(this,"Brisa Controle 0.9","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
   toggle("Verificar ao abrir","updates",true);
   button(row(),"Verificar agora",true,()->updates.check(true));
   btn("Versões e notas",()->updates.open(Channel.SITE));
-  btn("Compartilhar aplicativo",()->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Brisa Controle para Android · "+Channel.SITE+"latest"),"Compartilhar")));
+  btn("Compartilhar aplicativo",this::share);
+ }
+ void share(){
+  startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Brisa Controle para Android · "+Channel.SITE+"latest"),"Compartilhar"));
  }
  TextView text(String s,int size){
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);
@@ -106,6 +115,7 @@ public class Main extends Activity{
  void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
  String get(String id,String field){return prefs.getString(id+field,"");}
  void stop(){
+  closeHub();
   retrying=false;
   if(keyboardDialog!=null){keyboardDialog.dismiss();keyboardDialog=null;}
   if(panel!=null){Panel previous=panel;panel=null;previous.close();}
@@ -121,18 +131,25 @@ public class Main extends Activity{
  protected void onStop(){
   foreground=false;
   if(tv!=null&&tv.pin!=null&&!tv.mismatch&&(!tv.closed||retrying))resumeProfile=tv.id;
-  stop();if(current!=null)home();super.onStop();
+  stop();redraw=true;super.onStop();
  }
  protected void onStart(){
   super.onStart();foreground=true;
   if(!(this instanceof SearchTest))updates.check(false);
   String id=resumeProfile;resumeProfile=null;
   if(id!=null&&WIFI.equals(get(id,"/type"))&&!get(id,"/pin").isEmpty())remote(id);
+  else if(redraw)home();
+  redraw=false;
  }
  protected void onDestroy(){keys.shutdownNow();super.onDestroy();}
  public void onBackPressed(){if(current!=null)home();else super.onBackPressed();}
  void home(){
-  stop();current=null;screen("Meus aparelhos");
+  stop();current=null;if(showHub("home"))return;
+  listProfiles();
+ }
+ void listProfiles(){
+  boolean managing=hub!=null;
+  stop();current=managing?"manage":null;screen("Meus aparelhos");
   List<String> saved=new ArrayList<>();
   for(String field:new TreeSet<>(prefs.getAll().keySet()))if(field.endsWith("/name")){
    String id=field.split("/")[0];saved.add(id);
@@ -304,8 +321,9 @@ public class Main extends Activity{
   if(t.equals(Samsung.TYPE)||t.equals(Lg.TYPE))text("Experimental · Autorize na TV. Sem atalhos de aplicativos.",15);
   if(t.equals(WIFI)){
    EditText ip=field("IPv4");ip.setText(get(id,"/data"));
-   btn("Atualizar IP mantendo vínculo",()->{
+   btn(get(id,"/pin").isEmpty()?"Atualizar IP":"Verificar e usar IP",()->{
     String v=ip.getText().toString().trim();if(!Wire.local(v)){toast("IPv4 privado inválido.");return;}
+    if(!get(id,"/pin").isEmpty()){remote(id,v);return;}
     prefs.edit().putString(id+"/data",v).apply();select(id);
    });
   }

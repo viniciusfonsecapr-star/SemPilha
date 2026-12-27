@@ -10,6 +10,7 @@ final class Connections {
  void close(){if(scan!=null)scan.close();if(session!=null)session.close();session=null;scan=null;}
  void choose(boolean projector){
   a.stop();a.current="add";a.projector=projector;
+  if(a.showHub(projector?"projector":"tv"))return;
   a.screen(projector?"Adicionar projetor":"Adicionar TV");
   Look.card(a,"Sem Wi-Fi","Use o emissor infravermelho do celular e escolha um modelo ou teste uma família de códigos.");
   a.button(a.row(),"Infravermelho · Offline",true,a::brands);
