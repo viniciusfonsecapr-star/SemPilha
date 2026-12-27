@@ -39,7 +39,8 @@ final class Panel {
   if(!ready||host.panel!=this)return;
   String[] f=Wire.favorite(host.prefs.getAll(),id);
   JSONArray args=new JSONArray().put(id.equals("demo")?"Demonstração":host.get(id,"/name")).put(link)
-    .put(host.status.getText().toString()).put(f==null?"":f[0]).put(host.prefs.getBoolean("touch",false));
+    .put(host.status.getText().toString()).put(f==null?"":f[0]).put(host.prefs.getBoolean("touch",false))
+    .put(host.prefs.getBoolean("repeat",true));
   web.evaluateJavascript("show.apply(null,"+args.toString()+")",null);
  }
  void close(){
@@ -49,7 +50,7 @@ final class Panel {
  }
  @JavascriptInterface public void send(String s){
   host.runOnUiThread(()->{
-   if(host.panel!=this||s==null)return;
+   if(host.panel!=this||s==null||!host.foreground||!host.hasWindowFocus())return;
    if(s.matches("[0-8]")){host.press(id,Integer.parseInt(s));return;}
    switch(s){
     case "home":host.home();break;

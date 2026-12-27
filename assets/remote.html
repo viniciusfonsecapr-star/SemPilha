@@ -99,7 +99,9 @@ function mode(t){
  el('touch').setAttribute('aria-pressed',String(t))
  el('ring').setAttribute('aria-pressed',String(!t))
 }
-function show(name,link,status,fav,t){
+let repeatEnabled=true
+function show(name,link,status,fav,t,repeat=true){
+ repeatEnabled=repeat
  el('keyboard').hidden=!['Demo','Wi-Fi'].includes(link)
  el('name').textContent=name;el('link').textContent=link;el('status').textContent=status
  el('fav').lastElementChild.textContent=fav||'Favorito'
@@ -122,12 +124,57 @@ function direction(x,y){
  return Math.abs(x)>Math.abs(y)?(x>0?'3':'1'):(y>0?'4':'0')
 }
 let start
+let hold=null
+function release(){
+ if(hold)clearTimeout(hold.timer)
+ hold=null
+}
+function beginHold(key,id,repeat){
+ release()
+ if(!repeatEnabled)return
+ const state={key,id}
+ hold=state
+ function tick(){
+  if(hold!==state||document.hidden)return
+  repeat()
+  if(hold===state)state.timer=setTimeout(tick,key==='5'?365:175)
+ }
+ state.timer=setTimeout(tick,450)
+}
+document.querySelectorAll('button').forEach(b=>{
+ const key=b.dataset.act
+ if(!['0','1','3','4','5','7','8'].includes(key))return
+ let repeated=false
+ b.style.touchAction='none'
+ b.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||!repeatEnabled)return
+  repeated=false;b.setPointerCapture(e.pointerId)
+  beginHold(key,e.pointerId,()=>{repeated=true;action(key)})
+ }
+ b.onpointermove=e=>{
+  if(!hold||hold.id!==e.pointerId)return
+  const r=b.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){repeated=true;release()}
+ }
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{if(hold&&hold.id===e.pointerId)release()}
+ b.onclick=e=>{if(!repeated||e.detail===0)action(key);repeated=false}
+})
+function cancelAll(){release();start=null;clearTimeout(timer)}
+window.onblur=cancelAll
+window.onpagehide=cancelAll
+document.addEventListener('visibilitychange',cancelAll)
 pad.onpointerdown=e=>{if(!pad.classList.contains('touch')||!e.isPrimary)return;start=[e.clientX,e.clientY,e.pointerId];pad.setPointerCapture(e.pointerId)}
-pad.onpointercancel=()=>start=null
+pad.onpointermove=e=>{
+ if(!start||start[2]!==e.pointerId)return
+ const key=direction(e.clientX-start[0],e.clientY-start[1])
+ if(!key||key==='2'){release();return}
+ if(!hold||hold.key!==key)beginHold(key,e.pointerId,()=>{start[3]=true;action(key)})
+}
+pad.onpointercancel=pad.onlostpointercapture=e=>{if(start&&start[2]===e.pointerId)cancelAll()}
 pad.onpointerup=e=>{
  if(!start||start[2]!==e.pointerId)return
- const s=direction(e.clientX-start[0],e.clientY-start[1]);start=null
- if(s!==null)action(s)
+ const s=direction(e.clientX-start[0],e.clientY-start[1]), repeated=start[3];start=null;release()
+ if(!repeated&&s!==null)action(s)
 }
 mode(location.hash==='#touch')
 </script></html>

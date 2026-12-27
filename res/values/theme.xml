@@ -1,0 +1,25 @@
+<resources>
+ <style name="Brisa" parent="android:style/Theme.Material.NoActionBar">
+  <item name="android:windowBackground">#031620</item>
+  <item name="android:statusBarColor">#041D2A</item>
+  <item name="android:navigationBarColor">#02141E</item>
+  <item name="android:colorAccent">#60F4CB</item>
+  <item name="android:colorControlActivated">#60F4CB</item>
+  <item name="android:alertDialogTheme">@style/BrisaDialog</item>
+  <item name="android:editTextStyle">@style/BrisaInput</item>
+  <item name="android:fontFamily">sans-serif</item>
+ </style>
+ <style name="BrisaDialog" parent="android:style/Theme.Material.Dialog.Alert">
+  <item name="android:colorAccent">#60F4CB</item>
+  <item name="android:windowBackground">@drawable/dialog</item>
+  <item name="android:editTextStyle">@style/BrisaInput</item>
+ </style>
+ <style name="BrisaInput" parent="android:style/Widget.Material.EditText">
+  <item name="android:textColorHint">#A3BAC7</item>
+  <item name="android:textColor">#F4FBFF</item>
+  <item name="android:textSize">16sp</item>
+  <item name="android:minHeight">54dp</item>
+  <item name="android:padding">14dp</item>
+  <item name="android:background">@drawable/entry</item>
+ </style>
+</resources>

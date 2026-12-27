@@ -33,7 +33,7 @@ public class Main extends Activity{
   if(this instanceof SearchTest && getIntent().getBooleanExtra("localTLS",false)){
    screen("Diagnóstico TLS local");new Thread(SearchTest::localTest).start();
   }else if(this instanceof SearchTest)discover();
-  else if(IR.equals(get(last,"/type")))remote(last);else home();
+  else if(prefs.getBoolean("restoreIR",true)&&IR.equals(get(last,"/type")))remote(last);else home();
  }
  void discover(){
   stop();current="search";screen(projector?"Buscar projetores":"Buscar TVs");
@@ -68,21 +68,38 @@ public class Main extends Activity{
   for(String id:known)btn(get(id,"/name")+" · "+get(id,"/data"),()->remote(id,ip));
   btn("Novo aparelho · Parear por código",fresh);btn("Voltar",this::home);
  }
- void screen(String title){
-  ScrollView scroll=new ScrollView(this);scroll.setBackgroundColor(0xff09090b);
-  page=new LinearLayout(this);page.setOrientation(1);page.setPadding(dp(18),dp(26),dp(18),dp(28));
-  scroll.addView(page);setContentView(scroll);text("BRISA    /    CONTROLE",13);text(title,28);
+ final Updates updates=new Updates(this);
+ boolean foreground;
+ void screen(String title){Look.screen(this,title);}
+ void toggle(String title,String key,boolean initial){
+  Switch v=new Switch(this);v.setText(title);v.setChecked(prefs.getBoolean(key,initial));v.setTextSize(16);
+  v.setTextColor(Look.WHITE);v.setMinHeight(dp(58));v.setPadding(dp(8),0,dp(8),0);
+  v.setOnCheckedChangeListener((b,on)->prefs.edit().putBoolean(key,on).apply());page.addView(v);
+ }
+ void settings(){
+  stop();current="settings";screen("Ajustes");
+  text("Controle",19);
+  toggle("Abrir em modo Toque","touch",false);
+  toggle("Repetir ao segurar","repeat",true);
+  text("Segure uma seta, Voltar ou volume. Solte para parar.",15);
+  toggle("Reabrir último controle IR","restoreIR",true);
+  text("Atualizações",19);
+  Look.card(this,"Brisa Controle 0.7","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
+  toggle("Verificar ao abrir","updates",true);
+  button(row(),"Verificar agora",true,()->updates.check(true));
+  btn("Versões e notas",()->updates.open(Channel.SITE));
+  btn("Compartilhar aplicativo",()->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Brisa Controle para Android · "+Channel.SITE+"latest"),"Compartilhar")));
  }
  TextView text(String s,int size){
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);
-  t.setTextColor(size>=20?0xfffafafa:0xffbcbcc9);t.setPadding(dp(6),dp(9),dp(6),dp(10));page.addView(t);return t;
+  t.setTextColor(size>=18?Look.WHITE:Look.LOW);t.setPadding(dp(6),dp(9),dp(6),dp(10));page.addView(t);return t;
  }
  LinearLayout row(){LinearLayout l=new LinearLayout(this);page.addView(l);return l;}
  Button button(LinearLayout l,String s,boolean primary,Runnable action){
-  Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(16);b.setTextColor(0xfffafafa);
-  GradientDrawable bg=new GradientDrawable();bg.setCornerRadius(dp(12));bg.setColor(primary?0xff7c3aed:0xff18181b);bg.setStroke(dp(1),0xff37373f);
+  Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(16);b.setTextColor(primary?Look.INK:s.startsWith("Apagar")?0xffffaaa8:Look.WHITE);b.setMinHeight(dp(54));b.setMinimumHeight(dp(54));b.setPadding(dp(10),dp(10),dp(10),dp(10));
+  GradientDrawable bg=primary?Look.fill(this,0xff89ffda,0xff34dec1,0xff8dfada,17):Look.fill(this,0xff173545,0xff09202d,0xff305264,17);
   b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x55ffffff),bg,null));
-  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(52),1);p.setMargins(dp(4),dp(4),dp(4),dp(4));
+  LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(4),dp(4),dp(4),dp(4));
   l.addView(b,p);b.setOnClickListener(v->action.run());return b;
  }
  void btn(String s,Runnable action){button(row(),s,false,action);}
@@ -102,11 +119,13 @@ public class Main extends Activity{
  boolean retrying;
  String resumeProfile;
  protected void onStop(){
+  foreground=false;
   if(tv!=null&&tv.pin!=null&&!tv.mismatch&&(!tv.closed||retrying))resumeProfile=tv.id;
   stop();if(current!=null)home();super.onStop();
  }
  protected void onStart(){
-  super.onStart();
+  super.onStart();foreground=true;
+  if(!(this instanceof SearchTest))updates.check(false);
   String id=resumeProfile;resumeProfile=null;
   if(id!=null&&WIFI.equals(get(id,"/type"))&&!get(id,"/pin").isEmpty())remote(id);
  }
@@ -117,17 +136,18 @@ public class Main extends Activity{
   List<String> saved=new ArrayList<>();
   for(String field:new TreeSet<>(prefs.getAll().keySet()))if(field.endsWith("/name")){
    String id=field.split("/")[0];saved.add(id);
-   text((projector(id)?"Projetor · ":"TV · ")+get(id,"/name"),18);
+   String type=get(id,"/type");
    LinearLayout line=row();
-   button(line,IR.equals(get(id,"/type"))?protocol(id):WIFI.equals(get(id,"/type"))?"Wi-Fi":get(id,"/type"),false,()->select(id));
-   button(line,"Apagar",false,()->removeProfiles(Collections.singletonList(id),false));
+   Button profile=button(line,get(id,"/name")+"\n"+(projector(id)?"Projetor":"TV")+" · "+(IR.equals(type)?protocol(id):WIFI.equals(type)?"Wi-Fi":type),false,()->select(id));profile.setGravity(android.view.Gravity.START|android.view.Gravity.CENTER_VERTICAL);
+   Button remove=button(line,"Apagar",false,()->removeProfiles(Collections.singletonList(id),false));remove.setTextSize(14);remove.setLayoutParams(new LinearLayout.LayoutParams(dp(84),-2));
   }
-  if(!saved.isEmpty())btn("Apagar todos",()->removeProfiles(saved,true));
+  if(saved.isEmpty())Look.card(this,"Seu primeiro controle","Escolha uma TV ou um projetor. Para explorar os botões sem conectar, abra a demonstração.");
   text("Adicionar aparelho",18);
   LinearLayout add=row();
   button(add,"TV",true,()->connections.choose(false));
   button(add,"Projetor",true,()->connections.choose(true));
   btn("Testar demonstração",()->remote("demo"));
+  if(!saved.isEmpty())btn("Apagar todos",()->removeProfiles(saved,true));
  }
  void removeProfiles(List<String> ids,boolean all){
   new AlertDialog.Builder(this).setTitle(all?"Apagar todos os aparelhos?":"Apagar "+get(ids.get(0),"/name")+"?")
@@ -160,7 +180,7 @@ public class Main extends Activity{
   btn("Voltar",this::home);
  }
  public void onRequestPermissionsResult(int r,String[] p,int[] g){if(r==7&&permitted())bluetooth();else toast("Permissão necessária para Bluetooth.");}
- EditText field(String hint){EditText e=new EditText(this);e.setHint(hint);e.setSingleLine();page.addView(e);return e;}
+ EditText field(String hint){EditText e=new EditText(this);e.setHint(hint);e.setSingleLine();LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2);params.setMargins(dp(4),dp(6),dp(4),dp(6));page.addView(e,params);return e;}
  final Map<String,List<String[]>> catalog=new LinkedHashMap<>();
  static String model(String[] item){return item[3].substring(item[3].lastIndexOf('/')+1).replace(".ir","").replace('_',' ');}
  void brands(){
@@ -359,7 +379,7 @@ public class Main extends Activity{
   shortcuts(id);
   if(demo||WIFI.equals(type))btn("Teclado",()->keyboard(id));
   for(int[] group:new int[][]{{0},{1,2,3},{4},{5,6},{7,8}}){
-   LinearLayout l=row();for(int i:group)button(l,labels[i],i==2,()->press(id,i));
+   LinearLayout l=row();for(int i:group){Button k=button(l,labels[i],i==2,()->press(id,i));if(i!=2&&i!=6)repeating(k);}
   }
   btn(type.equals(IR)?"Trocar TV":"Desconectar e voltar",this::home);
   }
@@ -441,6 +461,7 @@ public class Main extends Activity{
   dialog.setOnDismissListener(d->{input.setText("");if(keyboardDialog==dialog)keyboardDialog=null;});
   dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
   dialog.show();input.requestFocus();
+  repeating(dialog.getButton(-3));
   dialog.getButton(-3).setOnClickListener(v->{
    if(demo){status.setText("Simulação · Apagar");return;}
    sendKey(67);
@@ -466,6 +487,23 @@ public class Main extends Activity{
   input.setOnEditorActionListener((v,action,event)->{
    if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_SEND)return false;
    if(dialog.getButton(-1).isEnabled())dialog.getButton(-1).performClick();return true;
+  });
+ }
+ void repeating(Button key){
+  final Runnable pulse=new Runnable(){
+   public void run(){
+    if(foreground&&key.isPressed()&&key.isAttachedToWindow()){
+     key.performClick();key.postDelayed(this,190);
+    }
+   }
+  };
+  key.setOnLongClickListener(v->{
+   if(!prefs.getBoolean("repeat",true))return false;
+   key.removeCallbacks(pulse);pulse.run();return true;
+  });
+  key.setOnTouchListener((v,event)->{
+   if(event.getActionMasked()!=MotionEvent.ACTION_MOVE)key.removeCallbacks(pulse);
+   return false;
   });
  }
  void sendKey(int k){
@@ -502,6 +540,8 @@ public class Main extends Activity{
   }catch(Exception ex){toast("Não foi possível enviar a tecla.");}
  }
 }
+
+
 
 
 

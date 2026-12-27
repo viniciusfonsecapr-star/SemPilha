@@ -12,6 +12,14 @@ public class Integrations{
   return PjLink.exchange(new ByteArrayInputStream(input.getBytes(StandardCharsets.US_ASCII)),sent,"test",action);
  }
  public static void main(String[] args)throws Exception{
+  String asset=Channel.SITE+"download/v0.8/BrisaControle-8.apk";
+  String release=new JSONObject().put("tag_name","v0.8").put("draft",false).put("prerelease",false)
+   .put("assets",new JSONArray().put(new JSONObject().put("name","BrisaControle-8.apk")
+   .put("state","uploaded").put("browser_download_url",asset))).toString();
+  ok(Channel.parse(release).code==8&&Channel.parse(release).url.equals(asset));
+  for(String bad:new String[]{release.replace("github.com","example.org"),release.replace("false","true"),release.replace("uploaded","new"),release.replace("v0.8","../other")}){
+   try{Channel.parse(bad);throw new AssertionError();}catch(IllegalArgumentException expected){n++;}
+  }
   ByteArrayOutputStream sent=new ByteArrayOutputStream();
   ok(pj("PJLINK 0\r",sent,0).contains("autenticação")&&sent.size()==0);
   ok(pj("PJLINK 1 01234567\r%1POWR=1\r",sent,0).equals("Ligado"));

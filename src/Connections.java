@@ -11,11 +11,13 @@ final class Connections {
  void choose(boolean projector){
   a.stop();a.current="add";a.projector=projector;
   a.screen(projector?"Adicionar projetor":"Adicionar TV");
+  Look.card(a,"Sem Wi-Fi","Use o emissor infravermelho do celular e escolha um modelo ou teste uma família de códigos.");
   a.button(a.row(),"Infravermelho · Offline",true,a::brands);
   a.text("Android TV / Google TV",18);
   a.btn("Wi-Fi · Buscar aparelhos",a::discover);
   a.btn("Wi-Fi · IP manual",()->a.form(Main.WIFI,""));
   a.text("Espelhamento de tela ou Android comum não garantem controle remoto.",15);
+  a.text("Outras conexões",18);
   if(projector)a.btn("PJLink · IP e senha",()->manual(PjLink.TYPE));
   else{
    a.btn(Samsung.TYPE,()->manual(Samsung.TYPE));
@@ -79,3 +81,4 @@ final class Connections {
   a.btn("Voltar",a::home);
  }
 }
+
