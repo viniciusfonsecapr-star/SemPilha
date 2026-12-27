@@ -89,6 +89,8 @@ public class Main extends Activity{
  void toast(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
  String get(String id,String field){return prefs.getString(id+field,"");}
  void stop(){
+  retrying=false;
+  if(keyboardDialog!=null){keyboardDialog.dismiss();keyboardDialog=null;}
   if(panel!=null){Panel previous=panel;panel=null;previous.close();}
   connections.close();
   if(vendor!=null){vendor.close();vendor=null;}
@@ -97,7 +99,17 @@ public class Main extends Activity{
   if(tv!=null){tv.close();tv=null;}
   if(hid!=null){hid.close();hid=null;}
  }
- protected void onStop(){stop();if(current!=null)home();super.onStop();}
+ boolean retrying;
+ String resumeProfile;
+ protected void onStop(){
+  if(tv!=null&&tv.pin!=null&&!tv.mismatch&&(!tv.closed||retrying))resumeProfile=tv.id;
+  stop();if(current!=null)home();super.onStop();
+ }
+ protected void onStart(){
+  super.onStart();
+  String id=resumeProfile;resumeProfile=null;
+  if(id!=null&&WIFI.equals(get(id,"/type"))&&!get(id,"/pin").isEmpty())remote(id);
+ }
  protected void onDestroy(){keys.shutdownNow();super.onDestroy();}
  public void onBackPressed(){if(current!=null)home();else super.onBackPressed();}
  void home(){
@@ -320,7 +332,7 @@ public class Main extends Activity{
    try{
     s.launch(link);
     runOnUiThread(()->{if(tv==s)toast("Pedido enviado. Confira a TV.");});
-   }catch(Exception ex){s.close();runOnUiThread(()->{if(tv==s)toast("Não foi possível enviar o atalho.");});}
+   }catch(Exception ex){s.failedWrite();runOnUiThread(()->{if(tv==s)toast("Não foi possível enviar o atalho.");});}
   });
  }
  void shortcuts(String id){
@@ -345,6 +357,7 @@ public class Main extends Activity{
   status=text(demo?"Simulação local  ·  Toque nas teclas":"Conectando…",16);
   try{panel=new Panel(this,id,type);}catch(Exception unavailable){
   shortcuts(id);
+  if(demo||WIFI.equals(type))btn("Teclado",()->keyboard(id));
   for(int[] group:new int[][]{{0},{1,2,3},{4},{5,6},{7,8}}){
    LinearLayout l=row();for(int i:group)button(l,labels[i],i==2,()->press(id,i));
   }
@@ -360,9 +373,16 @@ public class Main extends Activity{
    if(!permitted()){toast("Autorize Bluetooth em Adicionar aparelho.");home();return;}
    try{hid=new Hid(this,data,status::setText);}catch(Exception e){status.setText("Verifique o Bluetooth e o vínculo.");}return;
   }
+  connectWifi(id,data,0);
+ }
+ void connectWifi(String id,String data,int attempt){
   try{
-   Tv session=new Tv(id,data,prefs.getString(id+"/pin",null));tv=session;
+   retrying=false;
+   String pin=prefs.getString(id+"/pin",null);
+   if(attempt>0&&pin==null)return;
+   Tv session=new Tv(id,data,pin);tv=session;
    new Thread(()->{
+    long started=android.os.SystemClock.elapsedRealtime();
     try{
      if(session.pin==null){
       session.pair(()->runOnUiThread(()->ask(session)));
@@ -378,16 +398,81 @@ public class Main extends Activity{
       }}));
     }catch(Exception e){
       if(session.closed)return;
+      boolean established=session.ready;
+      int next=established&&android.os.SystemClock.elapsedRealtime()-started>30000?0:attempt;
+      int delay=Wire.retryDelay(next,session.pin!=null,session.mismatch,e);
       String reason=session.failure(e);
       session.close();runOnUiThread(()->{if(tv==session){
        if(codeDialog!=null)codeDialog.dismiss();
+       if(delay>=0){
+        retrying=true;
+        status.setText("Wi-Fi interrompido · Reconectando "+(next+1)+"/4…");
+        new Handler(Looper.getMainLooper()).postDelayed(()->{
+         if(tv==session&&id.equals(current))connectWifi(id,data,next+1);
+        },delay);
+        return;
+       }
        status.setText(reason);if(panel==null)btn("Voltar ao perfil",()->select(id));
       }});
     }
    }).start();
   }catch(Exception e){status.setText("Não foi possível abrir o armazenamento de chaves.");}
  }
- AlertDialog codeDialog;
+ AlertDialog codeDialog,keyboardDialog;
+ void reconnect(String id){
+  if(!WIFI.equals(get(id,"/type"))||get(id,"/pin").isEmpty()){toast("Conclua o pareamento primeiro.");return;}
+  if(tv!=null&&tv.mismatch){toast("Confira a identidade da TV no perfil.");return;}
+  remote(id);
+ }
+ void keyboard(String id){
+  if(keyboardDialog!=null)return;
+  boolean demo="demo".equals(id);
+  if(!demo&&!WIFI.equals(get(id,"/type"))){toast("Teclado disponível no Android TV por Wi-Fi.");return;}
+  EditText input=new EditText(this);
+  input.setSingleLine();input.setHint("Digite ou cole o texto");
+  input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+  input.setSaveEnabled(false);
+  input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEND|android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Teclado")
+   .setMessage(demo?"Simulação local. Nenhum texto sai do celular.":"Selecione o campo de busca na TV antes de enviar. Evite senhas. Alguns apps não aceitam texto remoto.")
+   .setView(input).setPositiveButton("Enviar",null).setNegativeButton("Fechar",null)
+   .setNeutralButton("Apagar na TV",null).create();
+  keyboardDialog=dialog;
+  dialog.setOnDismissListener(d->{input.setText("");if(keyboardDialog==dialog)keyboardDialog=null;});
+  dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+  dialog.show();input.requestFocus();
+  dialog.getButton(-3).setOnClickListener(v->{
+   if(demo){status.setText("Simulação · Apagar");return;}
+   sendKey(67);
+  });
+  dialog.getButton(-1).setOnClickListener(v->{
+   String value=input.getText().toString();
+   if(value.isEmpty()||value.length()>500){input.setError("Use de 1 a 500 caracteres.");return;}
+   if(demo){status.setText("Simulação · Texto enviado");dialog.dismiss();return;}
+   Tv s=tv;
+   if(s==null||s.closed||!s.ready){input.setError("Sem conexão. Aguarde e envie novamente.");return;}
+   if((s.w.features&Wire.IME)==0){input.setError("A TV não anunciou suporte a texto.");return;}
+   dialog.getButton(-1).setEnabled(false);
+   keys.execute(()->{
+    try{
+     s.writeText(value);
+     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto enviado. Confira a TV.");}});
+    }catch(Exception ex){
+     s.failedWrite();
+     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.getButton(-1).setEnabled(true);input.setError("Confira a TV antes de repetir.");}});
+    }
+   });
+  });
+  input.setOnEditorActionListener((v,action,event)->{
+   if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_SEND)return false;
+   if(dialog.getButton(-1).isEnabled())dialog.getButton(-1).performClick();return true;
+  });
+ }
+ void sendKey(int k){
+  Tv s=tv;
+  if(s==null||!s.ready||s.closed){toast("Sem conexão ativa.");return;}
+  keys.execute(()->{try{s.press(k);}catch(Exception ex){s.failedWrite();}});
+ }
  void ask(Tv session){
   if(tv!=session||session.closed)return;
   EditText e=new EditText(this);e.setHint("6 caracteres · 0–9 e A–F");e.setSingleLine();
@@ -413,12 +498,11 @@ public class Main extends Activity{
     transmit(protocol(id),get(id,"/data"),i);
    }else if(vendor!=null)vendor.press(i);
    else if(hid!=null)hid.press(k);
-   else if(tv!=null&&tv.ready){
-    Tv s=tv;keys.execute(()->{try{s.press(k);}catch(Exception ex){s.close();}});
-   }else toast("Sem conexão ativa.");
+   else sendKey(k);
   }catch(Exception ex){toast("Não foi possível enviar a tecla.");}
  }
 }
+
 
 
 

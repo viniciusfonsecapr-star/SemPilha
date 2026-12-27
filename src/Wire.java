@@ -116,16 +116,46 @@ class Wire { static boolean local(String ip){
   if((features&APP_LINK)==0||!(NETFLIX.equals(link)||validLink(link)))throw new IOException();
   return msg(90,msg(1,link));
  }
+ static final int IME=4;
  volatile int features;
+ private int ime,field;
+ private boolean hasIme,hasField;
+ synchronized byte[] text(String value)throws IOException{
+  if((features&IME)==0||value.isEmpty()||value.length()>500)throw new IOException();
+  int length=value.codePointCount(0,value.length());
+  return msg(21,msg(1,ime,2,field,3,msg(1,1,2,msg(1,length,2,length,3,value))));
+ }
+ private synchronized void focus(int type,byte[] data)throws IOException{
+  Map<Integer,Object> p=parse(data);
+  if(type==21){
+   if(!hasIme)ime=(int)p.getOrDefault(1,0);
+   if(!hasField)field=(int)p.getOrDefault(2,0);
+   return;
+  }
+  if(type==20){
+   ime=(int)parse((byte[])p.getOrDefault(1,new byte[0])).getOrDefault(1,0);
+   hasIme=ime!=0;
+  }
+  if(type==20||p.containsKey(2)){
+   field=(int)parse((byte[])p.getOrDefault(2,new byte[0])).getOrDefault(1,0);
+   hasField=type==22||field!=0;
+  }
+ }
+ static int retryDelay(int attempt,boolean pinned,boolean mismatch,Exception e){
+  if(!pinned||mismatch||attempt<0||attempt>=4||!(e instanceof IOException)
+     ||e instanceof javax.net.ssl.SSLHandshakeException)return -1;
+  return 1000<<attempt;
+ }
  boolean process(Map<Integer,Object> m,OutputStream out)throws IOException{
   if(m.containsKey(1)){
-   features=(115|APP_LINK) & (int)parse((byte[])m.get(1)).get(1);
+   features=(115|APP_LINK|IME) & (int)parse((byte[])m.get(1)).get(1);
    if((features&2)==0)throw new IOException();
    send(out,msg(1,msg(1,features,2,msg(3,1,4,"1",5,"atvremote",6,"1.0.0"))));
   }else if(m.containsKey(2)&&features!=0){
    send(out,msg(2,msg(1,features)));return true;
   }else if(m.containsKey(8))send(out,msg(9,msg(1,parse((byte[])m.get(8)).getOrDefault(1,0))));
   else if(m.containsKey(3))throw new IOException();
+  else for(int type:new int[]{20,21,22})if(m.get(type) instanceof byte[])focus(type,(byte[])m.get(type));
   return false;
  }
  static int frequency(String protocol){return protocol.startsWith("SIRC")?40000:38000;}

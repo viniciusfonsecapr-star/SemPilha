@@ -1,8 +1,14 @@
-# Brisa Controle 0.5 · Teste
+# Brisa Controle 0.6 · Teste
 
 Aplicativo Android 9+ para TV e projetor. Use somente em aparelhos autorizados. Esta versão de teste tem o mesmo identificador e certificado do APK 0.4. Instalá-la sobre a anterior atualiza o aplicativo. O nome diferente do arquivo não cria uma segunda instalação. Não há garantia de reversão sem perda de dados. Para experimentar, prefira outro celular.
 
-**Versão confirmada em aparelho real** — na [0.4](https://github.com/viniciusfonsecapr-star/BrisaControle/releases/tag/v0.4.0), o usuário confirmou IR, pareamento Android TV, volume, reconexão e atalhos na TCL UnionTV. A versão 0.5 foi verificada localmente com testes, sem instalação em celular e sem operar TVs ou projetores.
+**Versão confirmada em aparelho real** — na [0.4](https://github.com/viniciusfonsecapr-star/BrisaControle/releases/tag/v0.4.0), o usuário confirmou IR, pareamento Android TV, volume, reconexão e atalhos na TCL UnionTV. A versão 0.6 foi verificada localmente com testes, sem instalação em celular e sem operar TVs ou projetores.
+
+## Wi-Fi e teclado na versão 0.6
+
+Após uma queda do Android TV Remote, o Brisa tenta reconectar ao perfil autenticado com intervalos de 1, 2, 4 e 8 segundos. O tempo de abertura da conexão é adicional. A troca de perfil cancela novas tentativas. Não há reenvio automático de comandos. Ao voltar do segundo plano, a sessão Wi-Fi pode ser retomada se o Android manteve a tela do app em memória. Em Mais, escolha Reconectar Wi-Fi para uma nova tentativa manual. Se o endereço mudou, use a busca e confirme o perfil.
+
+Selecione um campo de busca na TV e toque em Teclado no celular. Digite ou cole até 500 caracteres e toque em Enviar. Apagar na TV remove um caractere no campo selecionado. Evite dados sensíveis. O aplicativo não salva nem registra o texto digitado. O envio depende do recurso IME do Android TV Remote e do aplicativo aberto. Em demonstração não há envio. IR, Bluetooth, LG, Samsung e PJLink não usam esse teclado.
 
 ## Anel e Toque
 
@@ -61,8 +67,9 @@ PowerShell 7 em Windows, JDK 17, SDK Android 34, Build Tools 34 e Node.js. Confi
     ./build.ps1
     ./test.ps1
 
-O build baixa dependências ausentes em build/ e verifica SHA-256. Usa aapt2, javac, D8, zipalign e apksigner. Saída BrisaControle-0.5-teste.apk. O debug local usa build/debug.jks. A chave privada não é publicada. Compilar em outra máquina gera uma chave diferente. Em produção use assinatura própria protegida.
+O build baixa dependências ausentes em build/ e verifica SHA-256. Usa aapt2, javac, D8, zipalign e apksigner. Saída BrisaControle-0.6-teste.apk. O debug local usa build/debug.jks. A chave privada não é publicada. Compilar em outra máquina gera uma chave diferente. Em produção use assinatura própria protegida.
 
 Testes de protocolo em memória cobrem pareamento, rejeição, identidade, favoritos, exclusão, tempos IR, mensagens LG e Samsung, restrição do canal LG, leitura SSDP e respostas PJLink. Os gestos usam DOM simulado. Não representam homologação física. Para as prévias, instale Playwright localmente com `npm install --no-save --package-lock=false playwright` e use `./preview.ps1` com Chrome disponível. O navegador carrega o HTML offline.
 
 Dependências redistribuídas no APK com avisos na raiz incluem [Protobuf Java Lite](https://github.com/protocolbuffers/protobuf) BSD, [Java-WebSocket](https://github.com/TooTallNate/Java-WebSocket) MIT e [SLF4J](https://www.slf4j.org/license.html) MIT. JSON-java é usado só nos testes JVM. Nenhum arquivo de chave, credencial de usuário, captura de rede ou instalação de SDK é necessário no repositório.
+

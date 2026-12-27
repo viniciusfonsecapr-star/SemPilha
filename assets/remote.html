@@ -50,7 +50,11 @@ svg{width:29px;height:29px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 .aux{width:min(81vw,327px);gap:15px;justify-content:space-around}
 .aux button{width:62px;height:62px;display:grid;place-items:center}
 .aux button:nth-child(2){border-color:#4bdbc6;width:72px;height:72px}
-.aux button:last-child{font-size:12px;line-height:1.2}
+.aux button:last-child,#keyboard{font-size:12px;line-height:1.2}
+#keyboard{gap:1px;align-content:center}
+#keyboard svg{width:26px;height:22px}
+.aux{width:min(91vw,355px);gap:5px}
+.aux button{flex-shrink:0}
 #wave{position:absolute;z-index:-1;bottom:0;width:100%;height:95px;left:0;stroke:none}
 [hidden]{display:none!important}
 @media(max-width:355px){#net,#prime{font-size:14px}main{padding-inline:3%}.brand b{font-size:17px}#device{max-width:43%}}
@@ -79,6 +83,7 @@ svg{width:29px;height:29px;stroke:currentColor;fill:none;stroke-width:2;stroke-l
 <div class="aux">
 <button data-act="5" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2"/></svg></button>
 <button data-act="6" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M4 10v11h16V10"/></svg></button>
+<button id="keyboard" data-act="keyboard" aria-label="Teclado"><svg viewBox="0 0 26 22"><rect x="1" y="3" width="24" height="16" rx="3"/><path d="M6 8h.1M11 8h.1M16 8h.1M21 8h.1M6 11h.1M11 11h.1M16 11h.1M21 11h.1M8 15h10"/></svg>Teclado</button>
 <button data-act="more" aria-label="Opções do controle">Mais</button>
 </div>
 <svg id="wave" viewBox="0 0 400 100" preserveAspectRatio="none"><defs>
@@ -95,6 +100,7 @@ function mode(t){
  el('ring').setAttribute('aria-pressed',String(!t))
 }
 function show(name,link,status,fav,t){
+ el('keyboard').hidden=!['Demo','Wi-Fi'].includes(link)
  el('name').textContent=name;el('link').textContent=link;el('status').textContent=status
  el('fav').lastElementChild.textContent=fav||'Favorito'
  el('fav').firstElementChild.textContent=fav?'☆':'＋'

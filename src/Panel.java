@@ -13,7 +13,7 @@ final class Panel {
  boolean ready;
  Panel(Main a,String profile,String type)throws Exception{
   host=a;id=profile;
-  link=id.equals("demo")?"Demo":Main.IR.equals(type)?"IR":Main.BT.equals(type)?"HID":"Wi-Fi";
+  link=id.equals("demo")?"Demo":Main.IR.equals(type)?"IR":Main.BT.equals(type)?"HID":Main.WIFI.equals(type)?"Wi-Fi":"WSS";
   StringBuilder content=new StringBuilder();
   try(BufferedReader in=new BufferedReader(new InputStreamReader(a.getAssets().open("remote.html"),"UTF-8"))){
    for(String s;(s=in.readLine())!=null;)content.append(s).append('\n');
@@ -53,6 +53,7 @@ final class Panel {
    if(s.matches("[0-8]")){host.press(id,Integer.parseInt(s));return;}
    switch(s){
     case "home":host.home();break;
+    case "keyboard":host.keyboard(id);break;
     case "touch":case "ring":host.prefs.edit().putBoolean("touch",s.equals("touch")).apply();break;
     case "net":host.openApp(id,"Netflix",Wire.NETFLIX);break;
     case "prime":host.openApp(id,"Prime Video",Wire.PRIME);break;
@@ -63,12 +64,15 @@ final class Panel {
      if(f==null)host.editFavorite(id);else host.openApp(id,f[0],f[1]);break;
     case "more":
      boolean demo=id.equals("demo"),ir=link.equals("IR");
-     String[] actions=demo?new String[]{"Editar favorito","Sair da demonstração"}:
+     boolean wifi=Main.WIFI.equals(host.get(id,"/type"));
+     String[] actions=demo?new String[]{"Editar favorito","Sair da demonstração"}:wifi?
+      new String[]{"Editar favorito","Desconectar e voltar","Voltar ao perfil","Reconectar Wi-Fi"}:
       new String[]{"Editar favorito","Desconectar e voltar",ir?"Testar outros códigos":"Voltar ao perfil"};
      new AlertDialog.Builder(host).setTitle("Controle").setItems(actions,(dialog,i)->{
-      if(i==0)host.editFavorite(id);else if(i==1)host.home();else if(ir)host.brands();else host.select(id);
+      if(i==0)host.editFavorite(id);else if(i==1)host.home();else if(i==3)host.reconnect(id);else if(ir)host.brands();else host.select(id);
      }).setNegativeButton("Cancelar",null).show();break;
    }
   });
  }
 }
+

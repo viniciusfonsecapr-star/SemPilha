@@ -51,7 +51,25 @@ public class Test {
   reject(()->w.launch(NETFLIX));
   app.reset();
   w.process(parse(msg(1,msg(1,1023))),app);
-  ok(w.features==627);
+  ok(w.features==631);
+  Wire imeTest=new Wire();
+  reject(()->imeTest.text("a"));
+  imeTest.process(parse(msg(1,msg(1,7))),app);
+  reject(()->imeTest.text(""));
+  imeTest.process(parse(msg(21,msg(1,7,2,8))),app);
+  byte[] expected={(byte)170,1,21,8,7,16,8,26,15,8,1,18,11,8,3,16,3,26,5,97,(byte)195,(byte)167,(byte)195,(byte)163};
+  ok(Arrays.equals(imeTest.text("açã"),expected));
+  imeTest.process(parse(msg(20,msg(1,msg(1,9),2,msg(1,10)))),app);
+  imeTest.process(parse(msg(22,msg(2,msg(1,11)))),app);
+  imeTest.process(parse(msg(21,msg(1,1,2,2))),app);
+  Map<Integer,Object> counters=parse((byte[])parse(imeTest.text("oi")).get(21));
+  ok(counters.get(1).equals(9)&&counters.get(2).equals(11));
+  ok(retryDelay(0,true,false,new EOFException())==1000);
+  ok(retryDelay(3,true,false,new java.net.SocketTimeoutException())==8000);
+  ok(retryDelay(4,true,false,new IOException())<0);
+  ok(retryDelay(0,false,false,new IOException())<0);
+  ok(retryDelay(0,true,true,new IOException())<0);
+  ok(retryDelay(0,true,false,new javax.net.ssl.SSLHandshakeException("test"))<0);
   ok(Arrays.equals(w.launch(NETFLIX),new byte[]{(byte)210,5,12,10,10,110,101,116,102,108,105,120,58,47,47}));
   for(String link:new String[]{PRIME,YOUTUBE,"https://www.disneyplus.com"}){
    byte[] inner=(byte[])parse(w.launch(link)).get(90);
