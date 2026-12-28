@@ -1,6 +1,6 @@
-# Configurar Pagamentos e Anúncios — SemPilha
+# Configurar Pagamentos e Anúncios — SemPilha Controle de TV
 
-Este guia documenta a arquitetura real de monetização do **SemPilha** (Web + Android), os recursos provisionados no **Stripe Sandbox** e no **Supabase**, os pontos exatos para trocar IDs de teste de anúncios pelos IDs de produção e o roteiro de **Go-Live**.
+Este guia documenta a arquitetura real de monetização do **SemPilha Controle de TV** (Web + Android), os recursos provisionados no **Stripe Sandbox** e no **Supabase**, os pontos exatos para trocar IDs de teste de anúncios pelos IDs de produção e o roteiro de **Go-Live**.
 
 > [!CAUTION]
 > **Nunca** grave segredos (signing secret de webhook do Stripe, chaves secretas de API de teste/produção do Stripe, chave privada ECDSA PKCS#8 ou JWT de `service_role`) no repositório, em documentação ou em logs. Todos os segredos de backend residem exclusivamente em `sempilha_private.secrets` no Supabase.
@@ -73,11 +73,17 @@ sequenceDiagram
 | --- | --- |
 | Conta (`stripe_context`) | `acct_1UrEbRA5zJMr0OTU` |
 | Produto | `prod_VtOxAc9erHHqd6` (`SemPilha Premium`, `tax_code: "txcd_10103100"`) |
-| Preço | `price_1UrcA8A5zJMr0OTUJITfLM7t` (`brl`, `unit_amount: 499` → `R$ 4,99/mês`, `tax_behavior: "inclusive"`) |
 | Webhook | `we_1UrcA8A5zJMr0OTUNYdToPFX` (`https://grfolmnvxacyjvnuywzs.supabase.co/functions/v1/sempilha-billing/webhook`) |
-| Payment Link ID | `plink_1UrcHvA5zJMr0OTUDWaAEp67` |
-| Payment Link URL | `https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200` |
 | Redirecionamento pós-checkout | `https://grfolmnvxacyjvnuywzs.supabase.co/functions/v1/sempilha-billing/success?session_id={CHECKOUT_SESSION_ID}` |
+
+#### Planos recorrentes provisionados (`tax_behavior: "inclusive"`, sem `automatic_tax`)
+
+| Plano | Ciclo | Preço ID | Payment Link ID | Valor Total | Equiv./mês | Desconto | URL Checkout (Sandbox) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Mensal** | 1 mês | `price_1UrcA8A5zJMr0OTUJITfLM7t` | `plink_1UrcHvA5zJMr0OTUDWaAEp67` | `R$ 4,99` | `R$ 4,99/mês` | — | `https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200` |
+| **Trimestral** | 3 meses | `price_1Urkt8A5zJMr0OTUTAmcgkdK` | `plink_1UrktiA5zJMr0OTUMGnr7XnA` | `R$ 12,90` | `R$ 4,30/mês` | **-14%** (R$ 2,07) | `https://buy.stripe.com/test_5kQ9AS6QDbly7ml6sqcV201` |
+| **Semestral** | 6 meses | `price_1Urkt8A5zJMr0OTUSE70MWUr` | `plink_1UrktjA5zJMr0OTU8EbZVv8x` | `R$ 22,90` | `R$ 3,82/mês` | **-24%** (R$ 7,04) | `https://buy.stripe.com/test_4gMdR8a2P89m365cQOcV202` |
+| **Anual** ⭐ | 12 meses | `price_1Urkt9A5zJMr0OTUXP1WEdcz` | `plink_1UrktkA5zJMr0OTU967r0HsS` | `R$ 39,90` | `R$ 3,33/mês` | **-33%** (R$ 19,98) | `https://buy.stripe.com/test_8x25kC5Mz9dq7ml6sqcV203` |
 
 ### Supabase (`grfolmnvxacyjvnuywzs`)
 

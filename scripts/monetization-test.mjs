@@ -9,7 +9,9 @@ const {
   TRIAL_DURATION_MS,
   REFRESH_WINDOW_MS,
   DEFAULT_BILLING_CONFIG,
+  DEFAULT_BILLING_PLANS,
   DEFAULT_AD_CONFIG,
+  computePlanDiscount,
   evaluateMonetization,
   verifyLicenseToken,
   shouldRefreshLicense,
@@ -197,6 +199,21 @@ const T0 = Date.UTC(2026, 11, 1, 12, 0, 0);
   );
   ok(DEFAULT_AD_CONFIG.provider === 'house', 'ad provider falls back to house without env');
   ok(DEFAULT_AD_CONFIG.houseBody.includes('R$ 4,99/mês'), 'ad houseBody references R$ 4,99/mês');
+  ok(Array.isArray(DEFAULT_BILLING_PLANS) && DEFAULT_BILLING_PLANS.length === 4, '4 billing plans');
+  const q = computePlanDiscount(1290, 3, 499);
+  const s = computePlanDiscount(2290, 6, 499);
+  const a = computePlanDiscount(3990, 12, 499);
+  ok(q.savingsCents === 207 && q.discountPercent === 14, 'quarterly discount math');
+  ok(s.savingsCents === 704 && s.discountPercent === 24, 'semiannual discount math');
+  ok(a.savingsCents === 1998 && a.discountPercent === 33, 'annual discount math');
+  ok(
+    DEFAULT_BILLING_PLANS.every((p) => p.checkoutUrl.startsWith('https://buy.stripe.com/')),
+    'all 4 plans have Stripe checkout URLs',
+  );
+  ok(
+    DEFAULT_BILLING_PLANS.find((p) => p.id === 'annual')?.recommended === true,
+    'annual plan marked recommended',
+  );
 }
 
 console.log(`Monetization Web OK: ${checks} checks passed`);

@@ -107,21 +107,48 @@ public class Main extends Activity{
  }
  void openPremiumDialog(){
   Monetization.Status st=monetization();
-  String statusMsg="PREMIUM_ACTIVE".equals(st.tier)
+  boolean isPremium="PREMIUM_ACTIVE".equals(st.tier);
+  String statusMsg=isPremium
    ?(st.simulated?"SemPilha Premium Ativo (Simulação)":"SemPilha Premium Ativo · Sem anúncios")
    :"TRIAL_ACTIVE".equals(st.tier)
     ?"Período grátis sem anúncios: "+st.daysRemaining+" dia(s) restante(s)."
     :"Período de 7 dias encerrado · Anúncios discretos ativos.";
   LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(8),dp(20),0);
-  TextView info=new TextView(this);info.setText(statusMsg+"\n\n100% dos recursos continuam grátis. O SemPilha Premium ("+Monetization.PRICE_LABEL+") remove todos os anúncios enquanto a assinatura estiver ativa. Após assinar, o app ativa automaticamente — ou cole um código SP1.");
-  info.setTextColor(Look.LOW);info.setTextSize(14);box.addView(info);
-  EditText code=new EditText(this);code.setSingleLine();code.setHint("Código de licença SP1...");
+  TextView info=new TextView(this);info.setText(statusMsg+"\n\n100% dos recursos continuam grátis. Remova todos os anúncios escolhendo seu plano abaixo:");
+  info.setTextColor(Look.LOW);info.setTextSize(13);box.addView(info);
+  final int[] selectedIndex={3};
+  if(!isPremium){
+   RadioGroup rg=new RadioGroup(this);
+   rg.setOrientation(1);
+   LinearLayout.LayoutParams rglp=new LinearLayout.LayoutParams(-1,-2);rglp.setMargins(0,dp(8),0,0);
+   for(int i=0;i<Monetization.PLANS.length;i++){
+    Monetization.Plan plan=Monetization.PLANS[i];
+    RadioButton rb=new RadioButton(this);
+    rb.setId(1000+i);
+    rb.setTextColor(Look.WHITE);
+    rb.setTextSize(13);
+    rb.setPadding(dp(6),dp(6),dp(6),dp(6));
+    String label=plan.title+" — "+plan.priceLabel+" ("+plan.monthlyEquivLabel+")"
+     +(plan.discountPercent>0?"\n"+plan.badge+" · "+plan.savingsLabel:"\n"+plan.savingsLabel);
+    rb.setText(label);
+    rg.addView(rb);
+   }
+   rg.check(1000+selectedIndex[0]);
+   rg.setOnCheckedChangeListener((group,checkedId)->{
+    int idx=checkedId-1000;
+    if(idx>=0&&idx<Monetization.PLANS.length)selectedIndex[0]=idx;
+   });
+   box.addView(rg,rglp);
+  }
+  EditText code=new EditText(this);code.setSingleLine();code.setHint("Já assinou? Cole o código SP1...");
   code.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(12),0,0);box.addView(code,lp);
-  AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle("SemPilha Premium").setView(box)
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(10),0,0);box.addView(code,lp);
+  ScrollView sc=new ScrollView(this);sc.addView(box);
+  AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle("SemPilha Controle de TV · Premium").setView(sc)
    .setPositiveButton("Ativar código",null).setNegativeButton("Fechar",null);
-  if(!"PREMIUM_ACTIVE".equals(st.tier))b.setNeutralButton("Assinar ("+Monetization.PRICE_LABEL+")",(d,w)->{
-   if(Monetization.CHECKOUT_URL!=null&&Monetization.CHECKOUT_URL.startsWith("https://"))updates.open(Monetization.CHECKOUT_URL);
+  if(!isPremium)b.setNeutralButton("Assinar plano",(d,w)->{
+   Monetization.Plan chosen=Monetization.PLANS[selectedIndex[0]];
+   if(chosen.checkoutUrl!=null&&chosen.checkoutUrl.startsWith("https://"))updates.open(chosen.checkoutUrl);
    else toast("Checkout Stripe em configuração. Tente novamente em instantes.");
   });
   else if(!prefs.getString("monetization/token","").isEmpty())b.setNeutralButton("Remover licença",(d,w)->{
@@ -176,7 +203,7 @@ public class Main extends Activity{
   catch(Exception e){settings();toast("Teste indisponível. Confira o WebView do Android.");}
  }
  void share(){
-  startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"SemPilha — Controle para TVs e projetores · "+Channel.SITE+"latest"),"Compartilhar"));
+  startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"SemPilha Controle de TV — Controle para TVs e projetores · "+Channel.SITE+"latest"),"Compartilhar"));
  }
  TextView text(String s,int size){
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);

@@ -179,6 +179,9 @@ public class Test {
   ok("R$ 4,99/mês".equals(Monetization.PRICE_LABEL));
   ok(Monetization.CHECKOUT_URL.startsWith("https://buy.stripe.com/"));
   ok(Monetization.VERIFY_BASE_URL.contains("sempilha-billing"));
+  ok(Monetization.PLANS.length==4);
+  ok(Monetization.PLANS[0].discountPercent==0&&Monetization.PLANS[1].discountPercent==14&&Monetization.PLANS[2].discountPercent==24&&Monetization.PLANS[3].discountPercent==33);
+  for(Monetization.Plan pl:Monetization.PLANS)ok(pl.checkoutUrl.startsWith("https://buy.stripe.com/"));
   // Channel accepts both BrisaControle-N.apk and SemPilha-N.apk
   Channel cOld=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v0.10\",\"assets\":[{\"name\":\"BrisaControle-10.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/SemPilha/releases/download/v0.10/BrisaControle-10.apk\"}]}");
   Channel cNew=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v1.0\",\"assets\":[{\"name\":\"SemPilha-11.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/SemPilha/releases/download/v1.0/SemPilha-11.apk\"}]}");

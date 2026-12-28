@@ -25,6 +25,31 @@ final class Monetization {
  static final String VERIFY_BASE_URL="https://grfolmnvxacyjvnuywzs.supabase.co/functions/v1/sempilha-billing";
  static final String PRICE_LABEL="R$ 4,99/mês";
 
+ static final class Plan {
+  final String id,title,priceLabel,monthlyEquivLabel,savingsLabel,checkoutUrl,badge;
+  final int months,priceCents,discountPercent;
+  Plan(String id,String title,int months,int priceCents,String priceLabel,String monthlyEquivLabel,String savingsLabel,String checkoutUrl,String badge){
+   this.id=id;this.title=title;this.months=months;this.priceCents=priceCents;
+   this.priceLabel=priceLabel;this.monthlyEquivLabel=monthlyEquivLabel;this.savingsLabel=savingsLabel;
+   this.discountPercent=discountPercent(priceCents,months,499);
+   this.checkoutUrl=checkoutUrl;this.badge=badge;
+  }
+ }
+
+ static int discountPercent(int priceCents,int months,int monthlyBaseCents){
+  if(months<=0||monthlyBaseCents<=0)return 0;
+  int baseTotal=monthlyBaseCents*months;
+  int savings=Math.max(0,baseTotal-priceCents);
+  return savings>0?Math.round((savings*100f)/baseTotal):0;
+ }
+
+ static final Plan[] PLANS=new Plan[]{
+  new Plan("monthly","Mensal (1 mês)",1,499,"R$ 4,99","R$ 4,99/mês","Sem fidelidade","https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200","1 mês"),
+  new Plan("quarterly","Trimestral (3 meses)",3,1290,"R$ 12,90","R$ 4,30/mês","Economize R$ 2,07","https://buy.stripe.com/test_5kQ9AS6QDbly7ml6sqcV201","-14%"),
+  new Plan("semiannual","Semestral (6 meses)",6,2290,"R$ 22,90","R$ 3,82/mês","Economize R$ 7,04","https://buy.stripe.com/test_4gMdR8a2P89m365cQOcV202","-24%"),
+  new Plan("annual","Anual (12 meses)",12,3990,"R$ 39,90","R$ 3,33/mês","Economize R$ 19,98","https://buy.stripe.com/test_8x25kC5Mz9dq7ml6sqcV203","Melhor valor · -33%")
+ };
+
  static final class Status {
   final String tier;
   final boolean showAds;

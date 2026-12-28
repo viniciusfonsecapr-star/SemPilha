@@ -55,14 +55,83 @@ export interface AdProviderConfig {
   houseCta: string;
 }
 
+export type BillingPlanId = 'monthly' | 'quarterly' | 'semiannual' | 'annual';
+
+export interface BillingPlan {
+  id: BillingPlanId;
+  months: number;
+  title: string;
+  priceCents: number;
+  priceLabel: string;
+  monthlyEquivalentLabel: string;
+  savingsCents: number;
+  savingsLabel: string;
+  discountPercent: number;
+  badge: string;
+  checkoutUrl: string;
+  recommended?: boolean;
+}
+
 export interface BillingProviderConfig {
   provider: 'external_link' | 'stripe' | 'mercadopago' | 'play_billing';
-  /** URL de checkout HTTPS (ex.: Stripe Payment Link ou checkout Pix/Cartão Mercado Pago). */
+  /** URL de checkout HTTPS padrão (mensal). */
   checkoutUrl: string;
   /** Endpoint opcional HTTPS para validação/revogação online de licença. */
   verifyEndpoint?: string;
   priceLabel: string;
   planLabel: string;
+  /** Lista de planos recorrentes (1, 3, 6 e 12 meses) com descontos progressivos. */
+  plans: BillingPlan[];
+}
+
+export function computePlanDiscount(
+  priceCents: number,
+  months: number,
+  monthlyBaseCents: number = 499,
+): { monthlyEquivalentCents: number; savingsCents: number; discountPercent: number } {
+  if (months <= 0 || monthlyBaseCents <= 0) {
+    return { monthlyEquivalentCents: priceCents, savingsCents: 0, discountPercent: 0 };
+  }
+  const baseTotal = monthlyBaseCents * months;
+  const savingsCents = Math.max(0, baseTotal - priceCents);
+  const discountPercent =
+    savingsCents > 0 ? Math.round((savingsCents / baseTotal) * 100) : 0;
+  const monthlyEquivalentCents = Math.round(priceCents / months);
+  return { monthlyEquivalentCents, savingsCents, discountPercent };
+}
+
+function formatBrl(cents: number): string {
+  return `R$ ${(cents / 100).toFixed(2).replace('.', ',')}`;
+}
+
+function makePlan(
+  id: BillingPlanId,
+  months: number,
+  title: string,
+  priceCents: number,
+  checkoutUrl: string,
+  badge: string,
+  recommended: boolean = false,
+): BillingPlan {
+  const { monthlyEquivalentCents, savingsCents, discountPercent } = computePlanDiscount(
+    priceCents,
+    months,
+    499,
+  );
+  return {
+    id,
+    months,
+    title,
+    priceCents,
+    priceLabel: formatBrl(priceCents),
+    monthlyEquivalentLabel: `${formatBrl(monthlyEquivalentCents)}/mês`,
+    savingsCents,
+    savingsLabel: savingsCents > 0 ? `Economize ${formatBrl(savingsCents)}` : 'Sem fidelidade',
+    discountPercent,
+    badge,
+    checkoutUrl,
+    recommended,
+  };
 }
 
 const ADSENSE_CLIENT = ENV.VITE_ADSENSE_CLIENT?.trim() || '';
@@ -81,19 +150,56 @@ export const DEFAULT_AD_CONFIG: AdProviderConfig = {
   houseCta: 'Remover anúncios',
 };
 
+const MONTHLY_URL =
+  ENV.VITE_STRIPE_CHECKOUT_URL_MONTHLY?.trim() ||
+  ENV.VITE_STRIPE_CHECKOUT_URL?.trim() ||
+  'https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200';
+
+export const DEFAULT_BILLING_PLANS: BillingPlan[] = [
+  makePlan('monthly', 1, 'Mensal', 499, MONTHLY_URL, '1 mês'),
+  makePlan(
+    'quarterly',
+    3,
+    'Trimestral',
+    1290,
+    ENV.VITE_STRIPE_CHECKOUT_URL_QUARTERLY?.trim() ||
+      'https://buy.stripe.com/test_5kQ9AS6QDbly7ml6sqcV201',
+    '-14%',
+  ),
+  makePlan(
+    'semiannual',
+    6,
+    'Semestral',
+    2290,
+    ENV.VITE_STRIPE_CHECKOUT_URL_SEMIANNUAL?.trim() ||
+      'https://buy.stripe.com/test_4gMdR8a2P89m365cQOcV202',
+    '-24%',
+  ),
+  makePlan(
+    'annual',
+    12,
+    'Anual',
+    3990,
+    ENV.VITE_STRIPE_CHECKOUT_URL_ANNUAL?.trim() ||
+      'https://buy.stripe.com/test_8x25kC5Mz9dq7ml6sqcV203',
+    'Melhor valor · -33%',
+    true,
+  ),
+];
+
 /**
- * Configuração padrão de pagamento — assinatura mensal via Stripe + Supabase Edge Function.
+ * Configuração padrão de pagamento — assinaturas recorrentes (1, 3, 6 e 12 meses)
+ * via Stripe + Supabase Edge Function.
  */
 export const DEFAULT_BILLING_CONFIG: BillingProviderConfig = {
   provider: 'stripe',
-  checkoutUrl:
-    ENV.VITE_STRIPE_CHECKOUT_URL?.trim() ||
-    'https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200',
+  checkoutUrl: MONTHLY_URL,
   verifyEndpoint:
     ENV.VITE_BILLING_ENDPOINT?.trim() ||
     'https://grfolmnvxacyjvnuywzs.supabase.co/functions/v1/sempilha-billing',
   priceLabel: 'R$ 4,99/mês',
-  planLabel: 'Assinatura mensal · Cancele quando quiser',
+  planLabel: 'A partir de R$ 3,33/mês · Cancele quando quiser',
+  plans: DEFAULT_BILLING_PLANS,
 };
 
 const STORAGE_KEY = 'sempilha.monetization.v1';

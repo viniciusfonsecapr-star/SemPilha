@@ -2,7 +2,7 @@
 
 ![SemPilha — Controle de TV · Android TV, Smart TVs e Projetores](docs/banner-hero-sempilha.jpg)
 
-# SemPilha — Controle de TV (Código-Fonte Android + Web)
+# SemPilha Controle de TV (Código-Fonte Android + Web)
 
 A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Android ou navegador em um controle remoto completo para **TVs e projetores**, com **Wi-Fi, infravermelho (IR) e Bluetooth**, navegação por **gestos**, **teclado integrado** e **7 dias grátis sem anúncios** (seguidos de versão gratuita com anúncios discretos ou assinatura **SemPilha Premium** por **R$ 4,99/mês** sem anúncios).
 
@@ -44,7 +44,12 @@ A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Andro
 
 1. **Período inicial (7 dias):** 100% dos recursos e zero anúncios a partir do primeiro uso, com proteção anti-rollback do relógio (`effectiveNow` / `maxSeenAt`).
 2. **Versão gratuita (pós-7 dias):** exibe um banner discreto acima da barra de 4 abas em **Aparelhos**, **Controle** e **Teclado** (nunca em **Gestos** e nunca durante o teste gráfico). Na Web usa Google AdSense quando `VITE_ADSENSE_CLIENT` e `VITE_ADSENSE_SLOT` estão configurados (senão banner *house*); no Android usa **Google AdMob** (`play-services-ads:23.6.0`).
-3. **SemPilha Premium (`R$ 4,99/mês`):** assinatura mensal via **Stripe** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` assinados via ECDSA P-256 com tolerância de 3 dias, renovação automática mensal (`/refresh`) e ativação no Android via deep link `sempilha://premium?token=...`.
+3. **SemPilha Controle de TV Premium (4 planos recorrentes):**
+   - **Mensal (1 mês):** `R$ 4,99` (`R$ 4,99/mês`)
+   - **Trimestral (3 meses):** `R$ 12,90` (`R$ 4,30/mês` · **-14%**, economia de `R$ 2,07`)
+   - **Semestral (6 meses):** `R$ 22,90` (`R$ 3,82/mês` · **-24%**, economia de `R$ 7,04`)
+   - **Anual (12 meses):** `R$ 39,90` (`R$ 3,33/mês` · **-33%**, economia de `R$ 19,98`)
+   - Processado via **Stripe** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` ECDSA P-256 com tolerância de 3 dias e renovação automática conforme `current_period_end`.
 4. **Hardening de produção:** o seletor de simulação QA fica habilitado **somente** em builds de desenvolvimento (`BuildConfig.DEBUG` no Android e `import.meta.env.DEV` / `!PROD` na Web).
    - **Documentação completa (Stripe Sandbox, Go-Live e IDs de produção):** [Configurar Pagamentos e Anúncios](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md).
 

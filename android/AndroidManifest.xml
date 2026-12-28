@@ -7,7 +7,7 @@
 <uses-permission android:name="android.permission.TRANSMIT_IR"/>
 <uses-feature android:name="android.hardware.consumerir" android:required="false"/>
 <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
-<application android:label="SemPilha" android:theme="@style/Brisa" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
+<application android:label="SemPilha Controle de TV" android:theme="@style/Brisa" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
 <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
 <activity android:name=".Main" android:exported="true" android:launchMode="singleTask">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
