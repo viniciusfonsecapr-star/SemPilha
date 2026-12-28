@@ -1,21 +1,32 @@
-![SemPilha — Controle para TVs e projetores](docs/banner-play-store.jpg)
+<div align="center">
 
-# SemPilha — Controle Remoto para TVs e Projetores
+![SemPilha — Controle de TV · Android TV, Smart TVs e Projetores](docs/banner-hero-sempilha.jpg)
 
-A pilha acabou bem na hora do filme? Esqueça isso. O **SemPilha** transforma seu celular Android ou navegador em um controle remoto completo para **TVs e projetores**, com **Wi-Fi, infravermelho (IR) e Bluetooth**, navegação por **gestos**, **teclado integrado** e **7 dias grátis sem anúncios** (seguidos de versão gratuita com anúncios discretos ou assinatura **SemPilha Premium** por **R$ 4,99/mês** sem anúncios).
+# SemPilha — Controle de TV (Código-Fonte Android + Web)
 
-> **Compatibilidade:** o APK Android mantém `package="brisa.controle"` (`applicationId = "brisa.controle"`) para atualizar instalações anteriores do Brisa Controle preservando pareamentos TLS/Wi-Fi salvos na TV.
+A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Android ou navegador em um controle remoto completo para **TVs e projetores**, com **Wi-Fi, infravermelho (IR) e Bluetooth**, navegação por **gestos**, **teclado integrado** e **7 dias grátis sem anúncios** (seguidos de versão gratuita com anúncios discretos ou assinatura **SemPilha Premium** por **R$ 4,99/mês** sem anúncios).
+
+**[Baixar APK mais recente (`SemPilha-10.apk`)](https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk)** · **[Repositório público de downloads (`SemPilha`)](https://github.com/viniciusfonsecapr-star/SemPilha)**
+
+</div>
+
+> **Compatibilidade:** o APK Android mantém `package="brisa.controle"` (`applicationId = "brisa.controle"`) e a mesma assinatura **v3** para atualizar instalações anteriores do *Brisa Controle* preservando pareamentos TLS/Wi-Fi salvos na TV.
+
+![Tudo em 4 abas rápidas](docs/banner-funcoes.jpg)
 
 | Controle | Gestos | Teclado | Aparelhos |
 | :---: | :---: | :---: | :---: |
 | ![Controle](docs/preview-controle.jpg) | ![Gestos](docs/preview-gestos.jpg) | ![Teclado](docs/preview-teclado.jpg) | ![Aparelhos](docs/preview-aparelhos.jpg) |
 
+![Múltiplas Conexões e Dois Temas Luminosos](docs/banner-conexoes-temas.jpg)
+
 ## Frentes do repositório (`main`)
 
 | Projeto | Onde começar | O que oferece |
 | --- | --- | --- |
-| Web 1.0 | [src/App.tsx](src/App.tsx) | Interface React/Vite no navegador com 4 abas, teclado QWERTY virtual, Tema Fósforo Ciano, Modo OLED, Modo Fácil, QR Code, AdSense opcional e checkout Stripe + Supabase. |
-| Android 0.10 | [Guia Android](android/README.md) | Aplicativo nativo Android 9+ compilado via **Gradle** com **Google AdMob**, Wi-Fi (Android TV / Google TV TLS, Samsung Tizen, LG webOS, PJLink), IR offline (297 TVs + 100 projetores) e Bluetooth HID. |
+| **Web 1.0** | [src/App.tsx](src/App.tsx) | Interface React/Vite no navegador com 4 abas, teclado QWERTY virtual, Tema Fósforo Ciano, Modo OLED, Modo Fácil, QR Code, AdSense opcional e checkout Stripe + Supabase. |
+| **Android 0.10** | [Guia Android](android/README.md) | Aplicativo nativo Android 9+ compilado via **Gradle** (`9.4.1` / AGP `9.2.1`) com **Google AdMob**, Wi-Fi (Android TV / Google TV TLS, Samsung Tizen, LG webOS, PJLink), IR offline (297 TVs + 100 projetores) e Bluetooth HID. |
+| **Billing Backend** | [supabase/functions/sempilha-billing/index.ts](supabase/functions/sempilha-billing/index.ts) | Código de referência da Edge Function (sem segredos) para webhooks Stripe, emissão e renovação de tokens `SP1` ECDSA P-256 e página `/success`. |
 
 ## Paleta Oficial
 
@@ -32,11 +43,9 @@ A pilha acabou bem na hora do filme? Esqueça isso. O **SemPilha** transforma se
 ## Monetização: 7 dias sem anúncios + SemPilha Premium (`R$ 4,99/mês`)
 
 1. **Período inicial (7 dias):** 100% dos recursos e zero anúncios a partir do primeiro uso, com proteção anti-rollback do relógio (`effectiveNow` / `maxSeenAt`).
-2. **Versão gratuita (pós-7 dias):** exibe um banner discreto acima da barra de 4 abas em **Aparelhos**, **Controle** e **Teclado** (nunca em **Gestos** e nunca durante o teste gráfico). Na Web usa Google AdSense quando `VITE_ADSENSE_CLIENT` e `VITE_ADSENSE_SLOT` estão configurados (senão banner *house*); no Android usa **Google AdMob** (`play-services-ads`).
-3. **SemPilha Premium (`R$ 4,99/mês`):** assinatura mensal via **Stripe** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` assinados via ECDSA P-256 com tolerância de 3 dias, renovação automática mensal (`/refresh`) e ativação no Android via deep link `sempilha://premium?token=...`:
-   - **Web:** variáveis em `.env` (veja `.env.example`: `VITE_STRIPE_CHECKOUT_URL`, `VITE_BILLING_ENDPOINT`, `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT`) e [src/lib/monetization.ts](src/lib/monetization.ts).
-   - **Android:** [android/src/Monetization.java](android/src/Monetization.java), `android/src/BillingSync.java` e `android/src/AdController.java`.
-   - **Simulação de QA:** em **Ajustes**, use o seletor **Auto 7d / Trial / Pós-7d / Premium** para testar todos os estados imediatamente.
+2. **Versão gratuita (pós-7 dias):** exibe um banner discreto acima da barra de 4 abas em **Aparelhos**, **Controle** e **Teclado** (nunca em **Gestos** e nunca durante o teste gráfico). Na Web usa Google AdSense quando `VITE_ADSENSE_CLIENT` e `VITE_ADSENSE_SLOT` estão configurados (senão banner *house*); no Android usa **Google AdMob** (`play-services-ads:23.6.0`).
+3. **SemPilha Premium (`R$ 4,99/mês`):** assinatura mensal via **Stripe** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` assinados via ECDSA P-256 com tolerância de 3 dias, renovação automática mensal (`/refresh`) e ativação no Android via deep link `sempilha://premium?token=...`.
+4. **Hardening de produção:** o seletor de simulação QA fica habilitado **somente** em builds de desenvolvimento (`BuildConfig.DEBUG` no Android e `import.meta.env.DEV` / `!PROD` na Web).
    - **Documentação completa (Stripe Sandbox, Go-Live e IDs de produção):** [Configurar Pagamentos e Anúncios](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md).
 
 ## Como rodar e testar
@@ -56,9 +65,10 @@ Set-Location android
 .\test.ps1
 node design-test.cjs
 node media-test.cjs
-.\build.ps1   # executa .\gradlew.bat assembleRelease --no-daemon e verifica o APK
+.\build.ps1   # executa gradlew assembleRelease + zipalign + apksigner (v1+v2+v3)
 ```
 
-## Manutenção
+## Manutenção e Referências
 - Mantenha `android/assets/tvs.tsv` sincronizado byte a byte com `public/tvs.tsv`.
-- Veja [Configurar Pagamentos e Anúncios](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md), [ASO e Paleta](docs/aso-e-paleta.md), [Tema Fósforo Ciano](docs/tema-ciano.jpg) e a [Especificação de Design](docs/superpowers/specs/2026-12-27-sempilha-rebrand-monetizacao-design.md).
+- O canal de atualização (`android/src/Channel.java`) aponta para `viniciusfonsecapr-star/SemPilha` e aceita assets `SemPilha-N.apk` e `BrisaControle-N.apk`.
+- Veja [Configurar Pagamentos e Anúncios](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md), [ASO e Paleta](docs/aso-e-paleta.md), [QR Code de download](docs/qr-download-v010.png) e a [Especificação de Design](docs/superpowers/specs/2026-12-27-sempilha-rebrand-monetizacao-design.md).

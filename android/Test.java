@@ -173,8 +173,8 @@ public class Test {
   ok(Monetization.CHECKOUT_URL.startsWith("https://buy.stripe.com/"));
   ok(Monetization.VERIFY_BASE_URL.contains("sempilha-billing"));
   // Channel accepts both BrisaControle-N.apk and SemPilha-N.apk
-  Channel cOld=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v0.10\",\"assets\":[{\"name\":\"BrisaControle-10.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/BrisaControle-APK/releases/download/v0.10/BrisaControle-10.apk\"}]}");
-  Channel cNew=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v1.0\",\"assets\":[{\"name\":\"SemPilha-11.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/BrisaControle-APK/releases/download/v1.0/SemPilha-11.apk\"}]}");
+  Channel cOld=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v0.10\",\"assets\":[{\"name\":\"BrisaControle-10.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/SemPilha/releases/download/v0.10/BrisaControle-10.apk\"}]}");
+  Channel cNew=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v1.0\",\"assets\":[{\"name\":\"SemPilha-11.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/SemPilha/releases/download/v1.0/SemPilha-11.apk\"}]}");
   ok(cOld.code==10&&cNew.code==11);
   System.out.println(count+" checks OK + 3 pairing frames + "+profiles+" IR profiles");
  }
