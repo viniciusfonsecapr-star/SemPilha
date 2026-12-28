@@ -15,7 +15,7 @@ final class Channel {
   JSONArray assets=r.getJSONArray("assets");
   for(int i=0;i<assets.length();i++){
    JSONObject a=assets.getJSONObject(i);String name=a.getString("name");
-   if(!name.matches("BrisaControle-[1-9][0-9]{0,8}\\.apk"))continue;
+   if(!name.matches("(SemPilha|BrisaControle)-[1-9][0-9]{0,8}\\.apk"))continue;
    String url=SITE+"download/"+tag+"/"+name;
    if(url.equals(a.getString("browser_download_url"))&&"uploaded".equals(a.getString("state")))
     return new Channel(Integer.parseInt(name.substring(name.indexOf('-')+1,name.indexOf('.'))),tag,url);

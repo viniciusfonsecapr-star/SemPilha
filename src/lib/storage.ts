@@ -33,6 +33,7 @@ export interface AppSettings {
   oledMode: boolean;
   easyMode: boolean;
   haptics: boolean;
+  cyanTheme: boolean;
 }
 
 const STORAGE_KEYS = {
@@ -51,6 +52,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   oledMode: false,
   easyMode: false,
   haptics: true,
+  cyanTheme: false,
 };
 
 export function normalizeFavorites(profile: Partial<DeviceProfile>): FavoriteApp[] {
@@ -157,12 +159,12 @@ export function createProfileId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return crypto.randomUUID();
   }
-  return `brisa-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `sempilha-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
 export function exportProfilePayload(profile: DeviceProfile): string {
   return JSON.stringify({
-    app: 'Brisa Controle',
+    app: 'SemPilha',
     version: 1,
     profiles: [
       {
@@ -181,7 +183,7 @@ export function exportProfilePayload(profile: DeviceProfile): string {
 export function exportAllProfilesPayload(profiles: DeviceProfile[]): string {
   return JSON.stringify(
     {
-      app: 'Brisa Controle',
+      app: 'SemPilha',
       version: 1,
       profiles: profiles.map((p) => ({
         name: p.name,

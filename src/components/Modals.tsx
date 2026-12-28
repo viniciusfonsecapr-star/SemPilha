@@ -34,11 +34,11 @@ export function FavoriteModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-[#74e0c6]/30 bg-[#081f27] p-5 shadow-2xl">
+      <div className="w-full max-w-sm rounded-3xl border border-[#74e0c6]/30 bg-[#161b1f] p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#f3fbf9]">Aplicativo favorito</h2>
-            <p className="text-[13px] text-[#9eb9b5] mt-1">
+            <h2 className="text-lg font-bold text-[#ffffff]">Aplicativo favorito</h2>
+            <p className="text-[13px] text-[#94a3b8] mt-1">
               Use um link HTTPS que a TV reconheça.
             </p>
           </div>
@@ -46,7 +46,7 @@ export function FavoriteModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="p-1.5 rounded-full text-[#9eb9b5] hover:bg-white/5 cursor-pointer"
+            className="p-1.5 rounded-full text-[#94a3b8] hover:bg-white/5 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -62,7 +62,7 @@ export function FavoriteModal({
             }}
             placeholder="Nome do aplicativo"
             maxLength={24}
-            className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#04141a] px-3.5 py-2.5 text-[15px] text-[#f3fbf9] placeholder:text-[#6f8f8b] focus:border-[#65f2c6] focus:outline-none"
+            className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#121619] px-3.5 py-2.5 text-[15px] text-[#ffffff] placeholder:text-[#6f8f8b] focus:border-[#4ade80] focus:outline-none"
           />
           <input
             type="url"
@@ -72,7 +72,7 @@ export function FavoriteModal({
               setError('');
             }}
             placeholder="https://www.exemplo.com"
-            className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#04141a] px-3.5 py-2.5 text-[15px] text-[#f3fbf9] placeholder:text-[#6f8f8b] focus:border-[#65f2c6] focus:outline-none"
+            className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#121619] px-3.5 py-2.5 text-[15px] text-[#ffffff] placeholder:text-[#6f8f8b] focus:border-[#4ade80] focus:outline-none"
           />
           <button
             type="button"
@@ -81,7 +81,7 @@ export function FavoriteModal({
               setLink(APP_SHORTCUTS.DISNEY_PLUS);
               setError('');
             }}
-            className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#0e2d38] px-3.5 py-2 text-[13px] font-medium text-[#d4ece8] hover:border-[#65f2c6]/50 cursor-pointer"
+            className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#232a2f] px-3.5 py-2 text-[13px] font-medium text-[#d4ece8] hover:border-[#4ade80]/50 cursor-pointer"
           >
             Preencher Disney+
           </button>
@@ -101,14 +101,14 @@ export function FavoriteModal({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#74e0c6]/20 bg-[#0d2831] px-3.5 py-2.5 text-[14px] font-medium text-[#d4ece8] cursor-pointer"
+            className="flex-1 rounded-xl border border-[#74e0c6]/20 bg-[#232a2f] px-3.5 py-2.5 text-[14px] font-medium text-[#d4ece8] cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={submit}
-            className="flex-1 rounded-xl bg-[#65f2c6] px-3.5 py-2.5 text-[14px] font-bold text-[#052226] cursor-pointer"
+            className="flex-1 rounded-xl bg-[#4ade80] px-3.5 py-2.5 text-[14px] font-bold text-[#09130d] cursor-pointer"
           >
             Salvar
           </button>
@@ -141,9 +141,9 @@ export function PairingModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-[#74e0c6]/30 bg-[#081f27] p-5 shadow-2xl">
-        <h2 className="text-lg font-bold text-[#f3fbf9]">Código exibido na TV</h2>
-        <p className="text-[13px] text-[#9eb9b5] mt-1">
+      <div className="w-full max-w-sm rounded-3xl border border-[#74e0c6]/30 bg-[#161b1f] p-5 shadow-2xl">
+        <h2 className="text-lg font-bold text-[#ffffff]">Código exibido na TV</h2>
+        <p className="text-[13px] text-[#94a3b8] mt-1">
           Valide o código hexadecimal de 6 dígitos para {deviceName}. No navegador, o vínculo TLS é simulado localmente.
         </p>
         <input
@@ -156,21 +156,21 @@ export function PairingModal({
           placeholder="6 caracteres · 0–9 e A–F"
           maxLength={6}
           autoComplete="off"
-          className="mt-4 w-full rounded-xl border border-[#74e0c6]/25 bg-[#04141a] px-3.5 py-3 text-center text-xl font-mono tracking-[0.25em] text-[#65f2c6] placeholder:text-[#6f8f8b] placeholder:text-sm placeholder:tracking-normal focus:border-[#65f2c6] focus:outline-none"
+          className="mt-4 w-full rounded-xl border border-[#74e0c6]/25 bg-[#121619] px-3.5 py-3 text-center text-xl font-mono tracking-[0.25em] text-[#4ade80] placeholder:text-[#6f8f8b] placeholder:text-sm placeholder:tracking-normal focus:border-[#4ade80] focus:outline-none"
         />
         {error && <p className="mt-2 text-[13px] text-[#ff9398]">{error}</p>}
         <div className="mt-5 flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#74e0c6]/20 bg-[#0d2831] px-4 py-2.5 text-[14px] font-medium text-[#d4ece8] cursor-pointer"
+            className="flex-1 rounded-xl border border-[#74e0c6]/20 bg-[#232a2f] px-4 py-2.5 text-[14px] font-medium text-[#d4ece8] cursor-pointer"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="flex-1 rounded-xl bg-[#65f2c6] px-4 py-2.5 text-[14px] font-bold text-[#052226] cursor-pointer"
+            className="flex-1 rounded-xl bg-[#4ade80] px-4 py-2.5 text-[14px] font-bold text-[#09130d] cursor-pointer"
           >
             Confirmar
           </button>
@@ -197,14 +197,14 @@ export function ConfirmModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-[#74e0c6]/30 bg-[#081f27] p-5 shadow-2xl">
-        <h2 className="text-lg font-bold text-[#f3fbf9]">{title}</h2>
-        <p className="text-[14px] leading-relaxed text-[#9eb9b5] mt-2">{message}</p>
+      <div className="w-full max-w-sm rounded-3xl border border-[#74e0c6]/30 bg-[#161b1f] p-5 shadow-2xl">
+        <h2 className="text-lg font-bold text-[#ffffff]">{title}</h2>
+        <p className="text-[14px] leading-relaxed text-[#94a3b8] mt-2">{message}</p>
         <div className="mt-5 flex gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-[#74e0c6]/20 bg-[#0d2831] px-4 py-2.5 text-[14px] font-medium text-[#d4ece8] cursor-pointer"
+            className="flex-1 rounded-xl border border-[#74e0c6]/20 bg-[#232a2f] px-4 py-2.5 text-[14px] font-medium text-[#d4ece8] cursor-pointer"
           >
             Cancelar
           </button>
@@ -214,7 +214,7 @@ export function ConfirmModal({
             className={`flex-1 rounded-xl px-4 py-2.5 text-[14px] font-bold cursor-pointer ${
               danger
                 ? 'bg-[#e35d67] text-white'
-                : 'bg-[#65f2c6] text-[#052226]'
+                : 'bg-[#4ade80] text-[#09130d]'
             }`}
           >
             {confirmLabel}

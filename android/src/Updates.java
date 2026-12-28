@@ -20,7 +20,7 @@ final class Updates {
  static Channel load()throws Exception{
   HttpsURLConnection h=(HttpsURLConnection)new URL(Channel.API).openConnection();
   h.setInstanceFollowRedirects(false);h.setConnectTimeout(5500);h.setReadTimeout(6000);
-  h.setRequestProperty("User-Agent","BrisaControle-Android");
+  h.setRequestProperty("User-Agent","SemPilha-Android");
   try(InputStream in=h.getInputStream()){
    if(h.getResponseCode()!=200)throw new IOException();
    ByteArrayOutputStream data=new ByteArrayOutputStream();
@@ -53,7 +53,7 @@ final class Updates {
     }
     if(!manual&&(!a.hasWindowFocus()||a.keyboardDialog!=null||a.codeDialog!=null))return;
     a.prefs.edit().putLong("checked",System.currentTimeMillis()).apply();
-    new AlertDialog.Builder(a).setTitle("Brisa "+c.tag+" disponível")
+    new AlertDialog.Builder(a).setTitle("SemPilha "+c.tag+" disponível")
       .setMessage("Baixe o APK oficial e abra o arquivo para confirmar a atualização no Android. Não desinstale a versão atual.")
       .setNegativeButton("Depois",null).setNeutralButton("Novidades",(d,w)->open(Channel.SITE+"tag/"+c.tag))
       .setPositiveButton("Baixar",(d,w)->open(c.url)).show();

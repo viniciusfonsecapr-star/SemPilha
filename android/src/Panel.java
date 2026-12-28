@@ -28,9 +28,12 @@ final class Panel {
   else send.run();
  }
  final WebView web;
+ final AdController ads;
  final boolean testing;
  boolean previewSimple;
  boolean ready;
+ boolean currentTouch;
+ boolean initializedMode;
  Panel(Main a,String profile,String type)throws Exception{
   this(a,profile,type,false);
  }
@@ -42,12 +45,15 @@ final class Panel {
   try(BufferedReader in=new BufferedReader(new InputStreamReader(a.getAssets().open("remote.html"),"UTF-8"))){
    for(String s;(s=in.readLine())!=null;)content.append(s).append('\n');
   }
-  web=new WebView(a);web.setBackgroundColor(0xff021119);
+  web=new WebView(a);web.setBackgroundColor(0xff121619);
+  int htmlIdx=content.indexOf("<html");
+  StringBuilder extraClasses=new StringBuilder();
   if(a.prefs.getBoolean("simple",false)){
    web.setLayerType(android.view.View.LAYER_TYPE_SOFTWARE,null);
-   int html=content.indexOf("<html");
-   if(html>=0)content.insert(html+5," class=\"simple\"");
+   extraClasses.append(" simple");
   }
+  if(a.prefs.getBoolean("cyan",false))extraClasses.append(" cyan");
+  if(htmlIdx>=0&&extraClasses.length()>0)content.insert(htmlIdx+5," class=\""+extraClasses.toString().trim()+"\"");
   web.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
   WebSettings config=web.getSettings();config.setAllowFileAccess(false);config.setAllowContentAccess(false);
   config.setBlockNetworkLoads(true);config.setJavaScriptEnabled(true);config.setSaveFormData(false);
@@ -61,27 +67,39 @@ final class Panel {
    }
   });
   web.addJavascriptInterface(this,"Brisa");
+  currentTouch=a.pendingTab!=null?"touch".equals(a.pendingTab):a.prefs.getBoolean("touch",false);
+  ads=new AdController(a,web,test||currentTouch);
   a.status.addTextChangedListener(new TextWatcher(){
    public void beforeTextChanged(CharSequence s,int start,int count,int after){}
    public void onTextChanged(CharSequence s,int start,int before,int count){}
    public void afterTextChanged(Editable e){refresh();}
   });
-  a.setContentView(web);
+  a.setContentView(ads.container);
   web.loadDataWithBaseURL(null,content.toString(),"text/html","UTF-8",null);
  }
  void refresh(){
   if(!ready||host.panel!=this)return;
   String[] f=Wire.favorite(host.prefs.getAll(),id);
+  String initialTab=host.pendingTab;host.pendingTab=null;
+  if(!initializedMode||initialTab!=null){
+   currentTouch=initialTab!=null?"touch".equals(initialTab):host.prefs.getBoolean("touch",false);
+   initializedMode=true;
+  }
+  boolean initialTouch=currentTouch;
   JSONArray args=new JSONArray().put(id.equals("demo")?"Demonstração":host.get(id,"/name")).put(link)
-    .put(host.status.getText().toString()).put(f==null?"":f[0]).put(host.prefs.getBoolean("touch",false))
+    .put(host.status.getText().toString()).put(f==null?"":f[0]).put(initialTouch)
     .put(host.prefs.getBoolean("repeat",true));
   JSONArray flags=new JSONArray();
   for(int i=0;i<8;i++)flags.put(enabled(i));
   args.put(flags).put(link.equals("Wi-Fi")&&host.tv!=null&&host.tv.ready&&!host.tv.closed);
+  args.put(host.monetization().toJson());
   web.evaluateJavascript("show.apply(null,"+args.toString()+")",null);
+  if("keyboard".equals(initialTab))web.evaluateJavascript("if(typeof edit==='function')edit(true)",null);
+  ads.setSuppressed(testing||("keyboard".equals(initialTab)?false:currentTouch));
+  ads.refresh();
  }
  void close(){
-  ready=false;web.removeJavascriptInterface("Brisa");
+  ready=false;ads.close();web.removeJavascriptInterface("Brisa");
   if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);
   web.destroy();
  }
@@ -131,6 +149,7 @@ final class Panel {
    if(s.matches("x[0-7]")){extraKey(Integer.parseInt(s.substring(1)));return;}
    switch(s){
     case "home":host.home();break;
+    case "premium":host.openPremiumDialog();break;
     case "erase":
      if(id.equals("demo"))web.evaluateJavascript("document.getElementById('tip').textContent='Simulação · Apagar na TV'",null);
      else if(link.equals("Wi-Fi")){
@@ -143,7 +162,11 @@ final class Panel {
       });
      }
      break;
-    case "touch":case "ring":host.prefs.edit().putBoolean("touch",s.equals("touch")).apply();break;
+    case "touch":case "ring":
+     currentTouch=s.equals("touch");
+     host.prefs.edit().putBoolean("touch",currentTouch).apply();
+     ads.setSuppressed(testing||currentTouch);
+     break;
     case "net":host.openApp(id,"Netflix",Wire.NETFLIX);break;
     case "prime":host.openApp(id,"Prime Video",Wire.PRIME);break;
     case "yt":host.openApp(id,"YouTube",Wire.YOUTUBE);break;

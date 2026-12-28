@@ -1,16 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --brisa-bg-deep: #031015;
-  --brisa-bg-mid: #062129;
-  --brisa-surface: rgba(11, 31, 39, 0.88);
-  --brisa-surface-strong: rgba(15, 42, 52, 0.94);
-  --brisa-border: rgba(116, 224, 198, 0.22);
-  --brisa-border-strong: rgba(101, 242, 198, 0.62);
-  --brisa-mint: #65f2c6;
-  --brisa-mint-2: #32d9ab;
-  --brisa-text: #f3fbf9;
-  --brisa-muted: #9eb9b5;
+  --sp-bg: #121619;
+  --sp-bg-deep: #0d1114;
+  --sp-surface: #1d2327;
+  --sp-surface-dock: #161b1f;
+  --sp-surface-elevated: #232a2f;
+  --sp-border: #2b343a;
+  --sp-accent: #4ade80;
+  --sp-accent-glow: #5ceb95;
+  --sp-accent-dim: rgba(74, 222, 128, 0.14);
+  --sp-accent-ring: rgba(74, 222, 128, 0.42);
+  --sp-cyan: #38bdf8;
+  --sp-cyan-dim: rgba(56, 189, 248, 0.14);
+  --sp-ink: #09130d;
+  --sp-text: #ffffff;
+  --sp-muted: #94a3b8;
+}
+
+body.sempilha-cyan {
+  --sp-accent: #38bdf8;
+  --sp-accent-glow: #7dd3fc;
+  --sp-accent-dim: rgba(56, 189, 248, 0.14);
+  --sp-accent-ring: rgba(56, 189, 248, 0.45);
+  --sp-ink: #06131c;
 }
 
 * {
@@ -24,80 +37,133 @@ body,
   min-height: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--brisa-bg-deep);
-  color: var(--brisa-text);
+  background-color: var(--sp-bg);
+  color: var(--sp-text);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
   background-image:
-    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(16, 98, 108, 0.42), transparent 70%),
-    radial-gradient(ellipse 70% 45% at 85% 95%, rgba(27, 165, 134, 0.2), transparent 65%),
-    linear-gradient(180deg, #031015 0%, #051b22 52%, #031116 100%);
+    radial-gradient(ellipse 85% 42% at 50% -6%, var(--sp-accent-dim), transparent 68%),
+    linear-gradient(180deg, #121619 0%, #101417 55%, #0e1215 100%);
   background-attachment: fixed;
 }
 
-.brisa-ring-glow {
+.sp-card {
+  background: linear-gradient(155deg, #21282d 0%, #1a2024 100%);
+  border: 1px solid var(--sp-border);
+}
+
+.sp-btn-key {
+  background: linear-gradient(160deg, #252d32 0%, #1a2024 100%);
+  border: 1px solid var(--sp-border);
   box-shadow:
-    0 0 0 1px rgba(101, 242, 198, 0.7),
-    0 0 28px rgba(50, 217, 171, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 6px 14px rgba(0, 0, 0, 0.35);
 }
 
-.brisa-ok-glow {
-  background: linear-gradient(145deg, #86f9d6 0%, #52eab9 55%, #2ecfa0 100%);
+.sp-btn-key:active {
+  border-color: var(--sp-accent);
   box-shadow:
-    0 8px 28px rgba(50, 217, 171, 0.35),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    0 0 0 2px var(--sp-accent-dim),
+    inset 0 0 16px var(--sp-accent-dim);
 }
 
-.brisa-touchpad-grid {
-  background-image: radial-gradient(rgba(101, 242, 198, 0.18) 1px, transparent 1px);
-  background-size: 20px 20px;
+.sp-dpad-outer {
+  background: radial-gradient(circle at 30% 25%, #2a3238 0%, #1c2226 56%, #14191c 100%);
+  border: 2.5px solid var(--sp-accent);
+  box-shadow:
+    0 0 26px var(--sp-accent-ring),
+    inset 0 2px 10px rgba(255, 255, 255, 0.06),
+    inset 0 -8px 20px rgba(0, 0, 0, 0.48);
 }
 
-.brisa-wave-bg {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 110px;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.9;
+.sp-dpad-inner {
+  background: radial-gradient(circle at 35% 30%, #262e34 0%, #191f23 70%);
+  border: 2.5px solid var(--sp-accent);
+  box-shadow:
+    0 0 18px var(--sp-accent-ring),
+    0 6px 16px rgba(0, 0, 0, 0.5),
+    inset 0 1px 2px rgba(255, 255, 255, 0.08);
 }
 
-.brisa-scrollbar::-webkit-scrollbar {
+.sp-power-glow {
+  background: radial-gradient(circle at 35% 30%, var(--sp-accent-glow) 0%, var(--sp-accent) 78%);
+  color: var(--sp-ink);
+  box-shadow:
+    0 0 18px var(--sp-accent-ring),
+    inset 0 1px 2px rgba(255, 255, 255, 0.45);
+}
+
+.sp-touchpad {
+  background-color: #181d21;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1.3px, transparent 1.3px);
+  background-size: 16px 16px;
+  border: 2.5px solid var(--sp-accent);
+  box-shadow:
+    0 0 0 4px rgba(74, 222, 128, 0.12),
+    0 0 28px var(--sp-accent-dim),
+    inset 0 0 36px rgba(0, 0, 0, 0.35);
+}
+
+body.sempilha-cyan .sp-touchpad {
+  box-shadow:
+    0 0 0 4px rgba(56, 189, 248, 0.12),
+    0 0 28px var(--sp-accent-dim),
+    inset 0 0 36px rgba(0, 0, 0, 0.35);
+}
+
+.sp-touch-orb {
+  background: radial-gradient(circle at 35% 35%, var(--sp-accent-glow), var(--sp-accent));
+  box-shadow:
+    0 0 0 12px var(--sp-accent-dim),
+    0 0 0 26px rgba(74, 222, 128, 0.06),
+    0 0 24px var(--sp-accent-ring);
+}
+
+body.sempilha-cyan .sp-touch-orb {
+  box-shadow:
+    0 0 0 12px var(--sp-accent-dim),
+    0 0 0 26px rgba(56, 189, 248, 0.06),
+    0 0 24px var(--sp-accent-ring);
+}
+
+.sp-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.brisa-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(101, 242, 198, 0.22);
+.sp-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 9999px;
 }
 
-.brisa-no-scrollbar::-webkit-scrollbar {
+.sp-no-scrollbar::-webkit-scrollbar {
   display: none;
 }
 
-.brisa-no-scrollbar {
+.sp-no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-.brisa-oled-body {
+.sempilha-oled-body {
   background-color: #000000 !important;
   background-image: none !important;
 }
 
-.brisa-oled-ring {
-  box-shadow:
-    0 0 0 1px rgba(60, 178, 146, 0.55),
-    0 0 22px rgba(45, 168, 136, 0.14);
+.sempilha-oled-ring {
+  border: 2px solid rgba(74, 222, 128, 0.48);
+  box-shadow: 0 0 18px rgba(74, 222, 128, 0.12);
 }
 
-.brisa-oled-ok {
-  background: #53b89a;
-  box-shadow: 0 0 18px rgba(45, 168, 136, 0.22);
+.sempilha-oled-ok {
+  background: #2f855a;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.18);
+}
+
+.sp-dock {
+  background: rgba(22, 27, 31, 0.96);
+  border-top: 1px solid var(--sp-border);
+  backdrop-filter: blur(12px);
 }

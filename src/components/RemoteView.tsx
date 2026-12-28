@@ -1,26 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   FastForward,
-  Hand,
   Home,
-  Minus,
+  Keyboard,
+  Menu,
   Moon,
-  MoreHorizontal,
   Play,
   Plus,
   Power,
   QrCode,
   Rewind,
+  Send,
+  Sparkles,
   Timer,
   Undo2,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import type { MonetizationSnapshot } from '../lib/monetization';
 import type { AppSettings, DeviceProfile, FavoriteApp, RemoteMode } from '../lib/storage';
 import {
   APP_SHORTCUTS,
@@ -34,9 +36,31 @@ import {
   KEY_CODES,
   KEY_NAMES,
 } from '../lib/wire';
-import { BrisaLogo, HoldButton } from './BrisaChrome';
+import { AdBannerSlot } from './AdBannerSlot';
+import { HoldButton, SemPilhaLogo } from './BrisaChrome';
 import { IrPulseChart } from './IrPulseChart';
 import { ConfirmModal, FavoriteModal, PairingModal } from './Modals';
+import { VirtualKeyboard } from './VirtualKeyboard';
+
+const SEARCH_TOPICS = [
+  'YouTube', 'Netflix', 'Filmes', 'Séries', 'Música', 'Planeta Terra', 'Planeta Azul',
+  'Futebol', 'Notícias', 'Animação', 'Comédia', 'Documentários', 'Desenhos', 'Aventura',
+  'Harry Potter', 'O Senhor dos Anéis', 'Game of Thrones', 'Stranger Things', 'Wandinha',
+  'Round 6', 'Dark', 'The Last of Us', 'Breaking Bad', 'One Piece', 'Naruto', 'Dragon Ball',
+  'Star Wars', 'Interestelar', 'Duna', 'Oppenheimer', 'Barbie', 'Batman', 'Homem-Aranha',
+  'Vingadores', 'Frozen', 'Moana', 'Divertida Mente', 'Chaves', 'Cidade de Deus',
+  'Brasileirão', 'Fórmula 1', 'Sertanejo', 'Rock', 'Gospel', 'MPB', 'Podcasts', 'Karaokê',
+];
+
+function normalizeTerm(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[-:’']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function formatCountdown(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60);
@@ -50,6 +74,9 @@ export function RemoteView({
   profiles,
   favorites,
   settings,
+  mode,
+  onChangeMode,
+  monetization,
   sleepSecondsLeft,
   initialVolume = 12,
   initialStatus,
@@ -58,6 +85,8 @@ export function RemoteView({
   onToggleEasy,
   onSelectDevice,
   onGoHome,
+  onOpenSettings,
+  onOpenPremium,
   onSaveFavorite,
   onRemoveFavorite,
   onUpdateIp,
@@ -71,6 +100,9 @@ export function RemoteView({
   profiles: DeviceProfile[];
   favorites: FavoriteApp[];
   settings: AppSettings;
+  mode: RemoteMode;
+  onChangeMode: (next: RemoteMode) => void;
+  monetization: MonetizationSnapshot;
   sleepSecondsLeft: number | null;
   initialVolume?: number;
   initialStatus?: string;
@@ -79,6 +111,8 @@ export function RemoteView({
   onToggleEasy: () => void;
   onSelectDevice: (id: string) => void;
   onGoHome: () => void;
+  onOpenSettings: () => void;
+  onOpenPremium: () => void;
   onSaveFavorite: (fav: FavoriteApp, editIndex: number | null) => void;
   onRemoveFavorite: (index: number) => void;
   onUpdateIp: (ip: string) => void;
@@ -87,8 +121,8 @@ export function RemoteView({
   onOpenIrBrands: () => void;
   onShareProfile: () => void;
 }) {
-  const [mode, setMode] = useState<RemoteMode>(settings.startInTouch ? 'toque' : 'anel');
   const [volume, setVolume] = useState(initialVolume);
+  const [channel, setChannel] = useState(4);
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [activeHdmi, setActiveHdmi] = useState<string>('HDMI 1');
@@ -109,6 +143,7 @@ export function RemoteView({
   });
   const [lastIrPulse, setLastIrPulse] = useState<{ hex: string; label: string } | null>(null);
   const [draftText, setDraftText] = useState('');
+  const [useSystemKeyboard, setUseSystemKeyboard] = useState(false);
   const [showDeviceMenu, setShowDeviceMenu] = useState(false);
   const [showMoreSheet, setShowMoreSheet] = useState(false);
   const [favModal, setFavModal] = useState<{ index: number | null } | null>(null);
@@ -122,6 +157,7 @@ export function RemoteView({
 
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const gestureHintTimer = useRef<number | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setIpDraft(profile?.data ?? '');
@@ -146,6 +182,16 @@ export function RemoteView({
 
   const oled = settings.oledMode;
   const easy = settings.easyMode;
+  const imeSupported = isDemo || profile?.type === 'WIFI';
+
+  const suggestions = useMemo(() => {
+    const q = normalizeTerm(draftText);
+    if (!q) return ['YouTube', 'Netflix', 'Filmes', 'Séries', 'Planeta Terra'];
+    return SEARCH_TOPICS.filter((t) => {
+      const norm = normalizeTerm(t);
+      return norm !== q && norm.includes(q);
+    }).slice(0, 5);
+  }, [draftText]);
 
   const vibrate = useCallback(() => {
     if (settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -177,6 +223,14 @@ export function RemoteView({
           if (isDemo) setStatus(`Simulação · Vol − · Volume ${next}`);
           return next;
         });
+      } else if (code === 166) {
+        setChannel((c) => c + 1);
+        setStatus(`Canal + · Canal ${channel + 1}`);
+        return;
+      } else if (code === 167) {
+        setChannel((c) => Math.max(1, c - 1));
+        setStatus(`Canal − · Canal ${Math.max(1, channel - 1)}`);
+        return;
       } else if (code === EXTRA_KEY_CODES.MUTE) {
         setMuted((prev) => {
           const next = !prev;
@@ -197,9 +251,7 @@ export function RemoteView({
       const name = labelOverride ?? (keyIndex >= 0 ? KEY_NAMES[keyIndex] : `Tecla ${code}`);
 
       if (isDemo) {
-        if (code !== 24 && code !== 25) {
-          setStatus(`Simulação · ${name}`);
-        }
+        if (code !== 24 && code !== 25) setStatus(`Simulação · ${name}`);
         return;
       }
 
@@ -234,10 +286,9 @@ export function RemoteView({
         setStatus(`Wi-Fi · ${name} (keycode ${code})`);
       }
     },
-    [isDemo, profile, volume, vibrate],
+    [isDemo, profile, volume, channel, vibrate],
   );
 
-  // Desktop keyboard support
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -317,10 +368,38 @@ export function RemoteView({
     setStatus(`APP_LINK · ${name} (${link})`);
   };
 
+  const handleSendText = () => {
+    const clean = draftText.trim();
+    if (!clean) {
+      setStatus('Digite algo antes de enviar.');
+      return;
+    }
+    vibrate();
+    if (isDemo) {
+      setStatus(`Simulação · Texto e Enter enviados (${clean.length} carac.)`);
+    } else if (profile?.type === 'WIFI' && profile.pin) {
+      setStatus(`IME · Texto enviado (${clean.length} carac.)`);
+    } else {
+      setStatus('Teclado requer Android TV Remote via Wi-Fi.');
+    }
+    setDraftText('');
+  };
+
+  const handlePaste = async () => {
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (clip) setDraftText((prev) => (prev + clip).slice(0, 500));
+    } catch {
+      inputRef.current?.focus();
+      setUseSystemKeyboard(true);
+      setStatus('Use Ctrl+V ou segure no campo para colar.');
+    }
+  };
+
   const triggerGestureHint = (label: string) => {
     setGestureHint(label);
     if (gestureHintTimer.current !== null) window.clearTimeout(gestureHintTimer.current);
-    gestureHintTimer.current = window.setTimeout(() => setGestureHint(null), 500);
+    gestureHintTimer.current = window.setTimeout(() => setGestureHint(null), 550);
   };
 
   const badgeLabel = isDemo
@@ -328,126 +407,98 @@ export function RemoteView({
     : profile?.type === 'IR'
       ? 'IR'
       : profile?.type === 'BT'
-        ? 'BT'
+        ? 'Bluetooth'
         : 'Wi-Fi';
 
-  const deviceTitle = isDemo ? 'Demonstração' : profile?.name ?? 'Controle';
+  const deviceTitle = isDemo ? 'Demonstração' : profile?.name ?? 'TV Sala';
+  const showConnectedDot = isDemo || (profile?.type === 'WIFI' && Boolean(profile.pin));
 
   // --- MODO FÁCIL (ACESSIBILIDADE) ---
   if (easy) {
     return (
-      <div className="relative flex flex-col min-h-[calc(100vh-24px)] justify-between gap-4 pb-4">
+      <div className="relative flex flex-col min-h-[calc(100vh-88px)] justify-between gap-4 pb-6">
         <header className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <button
-              type="button"
-              onClick={onGoHome}
-              aria-label="Voltar para Meus aparelhos"
-              className="cursor-pointer shrink-0"
-            >
-              <BrisaLogo compact />
+          <div className="flex items-center gap-2 min-w-0">
+            <button type="button" onClick={onGoHome} className="cursor-pointer shrink-0">
+              <SemPilhaLogo compact />
             </button>
-            <div className="text-[22px] font-extrabold text-[#65f2c6] truncate">
+            <span className="text-[18px] font-extrabold text-[var(--sp-accent)] truncate">
               Modo Fácil
-            </div>
+            </span>
           </div>
-
           <button
             type="button"
             onClick={() => setShowPowerModal(true)}
-            className="rounded-full bg-[#e53945] px-5 py-2.5 text-[16px] font-bold text-white shadow-lg active:scale-95 transition cursor-pointer shrink-0"
+            className="rounded-full bg-[#e53945] px-5 py-2.5 text-[15px] font-bold text-white shadow-lg cursor-pointer shrink-0"
           >
             Energia
           </button>
         </header>
 
-        <div className="text-center text-[14px] font-medium text-[#b6cfcb]">
+        <div className="text-center text-[13px] text-[var(--sp-muted)]">
           {deviceTitle} · {status}
         </div>
 
-        {sleepSecondsLeft !== null && (
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={() => onSetSleepMinutes(null)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#65f2c6]/45 bg-[#0a232b] px-4 py-1.5 text-[13px] font-semibold text-[#65f2c6] cursor-pointer"
-            >
-              <Moon className="w-4 h-4" />
-              Sleep Timer · {formatCountdown(sleepSecondsLeft)}
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Extra-Large D-Pad */}
-        <div className="grid grid-cols-3 gap-3.5 items-center justify-items-center my-auto px-1">
+        <div className="grid grid-cols-3 gap-3 items-center justify-items-center my-auto px-1">
           <div />
           <HoldButton
             repeat={settings.repeatOnHold}
             onTrigger={() => sendKey(19)}
             aria-label="Cima"
-            className="h-22 w-24 rounded-3xl border-[2.5px] border-[#65f2c6] bg-[#0b232b] flex items-center justify-center text-[#65f2c6] active:scale-95 transition cursor-pointer"
+            className="h-20 w-24 rounded-3xl border-2 border-[var(--sp-accent)] bg-[#1d2327] flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
           >
-            <ChevronUp className="w-11 h-11 fill-current" />
+            <ChevronUp className="w-10 h-10" />
           </HoldButton>
           <div />
-
           <HoldButton
             repeat={settings.repeatOnHold}
             onTrigger={() => sendKey(21)}
             aria-label="Esquerda"
-            className="h-24 w-22 rounded-3xl border-[2.5px] border-[#65f2c6] bg-[#0b232b] flex items-center justify-center text-[#65f2c6] active:scale-95 transition cursor-pointer"
+            className="h-24 w-20 rounded-3xl border-2 border-[var(--sp-accent)] bg-[#1d2327] flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
           >
-            <ChevronLeft className="w-11 h-11 fill-current" />
+            <ChevronLeft className="w-10 h-10" />
           </HoldButton>
-
           <button
             type="button"
             onClick={() => sendKey(23)}
             aria-label="OK"
-            className="h-28 w-28 rounded-full bg-[#65f2c6] text-[30px] font-extrabold text-[#041d21] shadow-xl active:scale-95 transition cursor-pointer"
+            className="h-28 w-28 rounded-full bg-[var(--sp-accent)] text-[28px] font-extrabold text-[var(--sp-ink)] cursor-pointer"
           >
             OK
           </button>
-
           <HoldButton
             repeat={settings.repeatOnHold}
             onTrigger={() => sendKey(22)}
             aria-label="Direita"
-            className="h-24 w-22 rounded-3xl border-[2.5px] border-[#65f2c6] bg-[#0b232b] flex items-center justify-center text-[#65f2c6] active:scale-95 transition cursor-pointer"
+            className="h-24 w-20 rounded-3xl border-2 border-[var(--sp-accent)] bg-[#1d2327] flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
           >
-            <ChevronRight className="w-11 h-11 fill-current" />
+            <ChevronRight className="w-10 h-10" />
           </HoldButton>
-
           <div />
           <HoldButton
             repeat={settings.repeatOnHold}
             onTrigger={() => sendKey(20)}
             aria-label="Baixo"
-            className="h-22 w-24 rounded-3xl border-[2.5px] border-[#65f2c6] bg-[#0b232b] flex items-center justify-center text-[#65f2c6] active:scale-95 transition cursor-pointer"
+            className="h-20 w-24 rounded-3xl border-2 border-[var(--sp-accent)] bg-[#1d2327] flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
           >
-            <ChevronDown className="w-11 h-11 fill-current" />
+            <ChevronDown className="w-10 h-10" />
           </HoldButton>
           <div />
         </div>
 
-        {/* Giant Volume Row */}
-        <div className="rounded-3xl border-[2.5px] border-[#65f2c6] bg-[#092028] p-2.5 grid grid-cols-3 gap-2">
+        <div className="rounded-3xl border-2 border-[var(--sp-accent)] bg-[#1d2327] p-2 grid grid-cols-3 gap-2">
           <HoldButton
             repeat={settings.repeatOnHold}
             onTrigger={() => sendKey(25)}
-            className="h-20 rounded-2xl border-2 border-[#65f2c6]/70 bg-[#0d2a33] text-[22px] font-extrabold text-[#65f2c6] flex flex-col items-center justify-center active:scale-95 transition cursor-pointer"
+            className="h-18 rounded-2xl border border-[var(--sp-border)] bg-[#121619] text-[20px] font-extrabold text-[var(--sp-accent)] flex flex-col items-center justify-center cursor-pointer"
           >
-            <span>VOL</span>
-            <span className="-mt-1">−</span>
+            <span>VOL −</span>
           </HoldButton>
           <button
             type="button"
             onClick={() => sendKey(EXTRA_KEY_CODES.MUTE, 'Mudo')}
-            className={`h-20 rounded-2xl text-[20px] font-extrabold flex items-center justify-center active:scale-95 transition cursor-pointer ${
-              muted
-                ? 'bg-[#e53945] text-white'
-                : 'text-[#65f2c6] hover:bg-white/5'
+            className={`h-18 rounded-2xl text-[18px] font-extrabold cursor-pointer ${
+              muted ? 'bg-[#e53945] text-white' : 'text-[var(--sp-accent)]'
             }`}
           >
             MUDO
@@ -455,26 +506,24 @@ export function RemoteView({
           <HoldButton
             repeat={settings.repeatOnHold}
             onTrigger={() => sendKey(24)}
-            className="h-20 rounded-2xl border-2 border-[#65f2c6]/70 bg-[#0d2a33] text-[22px] font-extrabold text-[#65f2c6] flex flex-col items-center justify-center active:scale-95 transition cursor-pointer"
+            className="h-18 rounded-2xl border border-[var(--sp-border)] bg-[#121619] text-[20px] font-extrabold text-[var(--sp-accent)] flex flex-col items-center justify-center cursor-pointer"
           >
-            <span>VOL</span>
-            <span className="-mt-1">+</span>
+            <span>VOL +</span>
           </HoldButton>
         </div>
 
-        {/* Huge Back & Home */}
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => sendKey(4)}
-            className="h-18 rounded-2xl border-[2.5px] border-[#65f2c6] bg-[#092028] text-[22px] font-bold text-[#65f2c6] active:scale-95 transition cursor-pointer"
+            className="h-16 rounded-2xl border-2 border-[var(--sp-accent)] bg-[#1d2327] text-[20px] font-bold text-[var(--sp-accent)] cursor-pointer"
           >
             Voltar
           </button>
           <button
             type="button"
             onClick={() => sendKey(3)}
-            className="h-18 rounded-2xl border-[2.5px] border-[#65f2c6] bg-[#092028] text-[22px] font-bold text-[#65f2c6] active:scale-95 transition cursor-pointer"
+            className="h-16 rounded-2xl border-2 border-[var(--sp-accent)] bg-[#1d2327] text-[20px] font-bold text-[var(--sp-accent)] cursor-pointer"
           >
             Início
           </button>
@@ -483,7 +532,7 @@ export function RemoteView({
         <button
           type="button"
           onClick={onToggleEasy}
-          className="text-center text-[13px] font-semibold text-[#9eb9b5] hover:text-[#65f2c6] cursor-pointer"
+          className="text-center text-[13px] font-semibold text-[var(--sp-muted)] hover:text-[var(--sp-accent)] cursor-pointer"
         >
           Sair do Modo Fácil
         </button>
@@ -505,337 +554,317 @@ export function RemoteView({
   }
 
   return (
-    <div className="relative flex flex-col min-h-[calc(100vh-24px)] justify-between gap-3 pb-4">
-      {/* Top Bar */}
+    <div className="relative flex flex-col min-h-[calc(100vh-84px)] justify-between gap-3 pb-24">
+      {/* Top Bar matching mockups 06, 07, 08 */}
       <header className="flex items-center justify-between gap-2 pt-1">
         <button
           type="button"
           onClick={onGoHome}
-          aria-label="Voltar para Meus aparelhos"
-          className={`cursor-pointer shrink-0 ${oled ? 'opacity-75' : ''}`}
+          aria-label="SemPilha"
+          className={`cursor-pointer shrink-0 ${oled ? 'opacity-70' : ''}`}
         >
-          <BrisaLogo compact />
+          <SemPilhaLogo compact />
         </button>
 
-        <div className="flex items-center gap-1.5 min-w-0">
-          <div className="relative min-w-0">
-            <button
-              type="button"
-              onClick={() => setShowDeviceMenu((v) => !v)}
-              className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[13px] font-semibold max-w-[138px] cursor-pointer ${
-                oled
-                  ? 'border-[#335e54]/50 bg-[#0b0f0e] text-[#a9c7bf]'
-                  : 'border-[#74e0c6]/30 bg-[#0b232b]/90 text-[#f3fbf9]'
-              }`}
-            >
-              <span className="truncate">{deviceTitle}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#9eb9b5] shrink-0" />
-            </button>
-
-            {showDeviceMenu && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#74e0c6]/30 bg-[#081f27] p-1.5 shadow-2xl z-40">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowDeviceMenu(false);
-                    onSelectDevice('demo');
-                  }}
-                  className={`w-full rounded-xl px-3 py-2 text-left text-[13px] font-medium cursor-pointer ${
-                    isDemo
-                      ? 'bg-[#65f2c6]/15 text-[#65f2c6]'
-                      : 'text-[#e7f7f4] hover:bg-white/5'
-                  }`}
-                >
-                  Demonstração
-                </button>
-                {profiles.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setShowDeviceMenu(false);
-                      onSelectDevice(p.id);
-                    }}
-                    className={`w-full rounded-xl px-3 py-2 text-left text-[13px] font-medium cursor-pointer truncate ${
-                      profile?.id === p.id
-                        ? 'bg-[#65f2c6]/15 text-[#65f2c6]'
-                        : 'text-[#e7f7f4] hover:bg-white/5'
-                    }`}
-                  >
-                    {p.name} · {p.room}
-                  </button>
-                ))}
-                <div className="my-1 border-t border-[#74e0c6]/15" />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowDeviceMenu(false);
-                    onGoHome();
-                  }}
-                  className="w-full rounded-xl px-3 py-2 text-left text-[13px] font-medium text-[#9eb9b5] hover:bg-white/5 cursor-pointer"
-                >
-                  Meus aparelhos
-                </button>
-              </div>
-            )}
-          </div>
-
-          {!oled && (
-            <span className="rounded-full border border-[#65f2c6]/45 bg-[#08242b] px-2.5 py-1 text-[11px] font-semibold text-[#65f2c6] shrink-0">
-              {badgeLabel}
-            </span>
-          )}
-
+        <div className="relative min-w-0 flex-1 flex justify-center">
           <button
             type="button"
-            onClick={() => setShowPowerModal(true)}
-            aria-label="Energia"
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border cursor-pointer ${
-              oled
-                ? 'border-[#6d3238]/60 bg-[#1a0b0d] text-[#a95860]'
-                : 'border-[#e36c77]/45 bg-[#361c22]/85 text-[#ff8e96] hover:bg-[#4b232b]'
-            }`}
+            onClick={() => setShowDeviceMenu((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sp-border)] bg-[#1d2327] px-3 py-1.5 text-[12px] font-medium text-[#e2e8f0] max-w-full cursor-pointer hover:border-[var(--sp-accent)]/50"
           >
-            <Power className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
-
-      {/* Sleep Timer Pill + Status */}
-      <div className="flex flex-col items-center gap-1.5 px-2">
-        {sleepSecondsLeft !== null && (
-          <button
-            type="button"
-            onClick={() => onSetSleepMinutes(null)}
-            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[12px] font-medium cursor-pointer ${
-              oled
-                ? 'border-[#33665a]/50 bg-[#0b1412] text-[#8dc0b4]'
-                : 'border-[#65f2c6]/40 bg-[#09232b]/90 text-[#65f2c6]'
-            }`}
-          >
-            <Moon className="w-3.5 h-3.5" />
-            Sleep Timer · {formatCountdown(sleepSecondsLeft)}
-            <X className="w-3.5 h-3.5 opacity-80" />
-          </button>
-        )}
-
-        <div
-          className={`text-[13px] font-medium truncate max-w-full ${
-            oled ? 'text-[#738f89]' : 'text-[#b6cfcb]'
-          }`}
-        >
-          {status}
-        </div>
-        {isDemo && (
-          <div
-            className={`mx-auto w-full max-w-[180px] h-1 rounded-full overflow-hidden ${
-              oled ? 'bg-[#101917]' : 'bg-[#0e2a33]'
-            }`}
-          >
-            <div
-              className={`h-full transition-all duration-150 ${
-                muted
-                  ? oled
-                    ? 'bg-[#8d454d]'
-                    : 'bg-[#ff8e96]'
-                  : oled
-                    ? 'bg-[#459f87]'
-                    : 'bg-[#65f2c6]'
+            <span
+              className={`h-2 w-2 rounded-full shrink-0 ${
+                showConnectedDot
+                  ? 'bg-[var(--sp-accent)] shadow-[0_0_8px_var(--sp-accent)]'
+                  : 'bg-[#64748b]'
               }`}
-              style={{ width: `${muted ? 0 : volume}%` }}
             />
-          </div>
-        )}
-      </div>
+            <span className="truncate">
+              {deviceTitle} • {badgeLabel}
+            </span>
+          </button>
 
-      {/* App Shortcuts & HDMI (hidden in OLED mode to keep screen clean like mockup) */}
-      {mode !== 'teclado' && !oled && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 overflow-x-auto brisa-no-scrollbar pb-0.5">
-            <button
-              type="button"
-              onClick={() => handleShortcut('Netflix', APP_SHORTCUTS.NETFLIX)}
-              className="shrink-0 h-[56px] w-[76px] rounded-2xl border border-[#74e0c6]/20 bg-[#0d1820] flex items-center justify-center font-extrabold text-[13px] tracking-tight text-[#e50914] hover:border-[#65f2c6]/50 active:scale-[0.97] transition cursor-pointer"
-            >
-              Netflix
-            </button>
-            <button
-              type="button"
-              onClick={() => handleShortcut('Prime Video', APP_SHORTCUTS.PRIME)}
-              className="shrink-0 h-[56px] w-[76px] rounded-2xl bg-gradient-to-br from-[#0f8fe6] to-[#005eb8] flex flex-col items-center justify-center leading-tight text-white font-bold text-[11px] shadow-md active:scale-[0.97] transition cursor-pointer"
-            >
-              <span>prime</span>
-              <span className="-mt-0.5 font-semibold">video</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleShortcut('YouTube', APP_SHORTCUTS.YOUTUBE)}
-              aria-label="YouTube"
-              className="shrink-0 h-[56px] w-[76px] rounded-2xl bg-[#f3f8f7] flex items-center justify-center shadow-md active:scale-[0.97] transition cursor-pointer"
-            >
-              <span className="inline-flex h-6 w-9 items-center justify-center rounded-lg bg-[#ff0000]">
-                <Play className="w-3 h-3 fill-white text-white ml-0.5" />
-              </span>
-            </button>
-            {favorites.map((fav, idx) => (
+          {showDeviceMenu && (
+            <div className="absolute top-full mt-2 w-56 rounded-2xl border border-[var(--sp-border)] bg-[#181d21] p-1.5 shadow-2xl z-40">
               <button
-                key={`${fav.name}-${idx}`}
-                type="button"
-                onClick={() => handleShortcut(fav.name, fav.link)}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  setFavModal({ index: idx });
-                }}
-                title="Clique para abrir · clique com botão direito para editar"
-                className="shrink-0 h-[56px] min-w-[76px] max-w-[100px] rounded-2xl border border-[#65f2c6]/28 bg-[#0f2b36] px-2.5 flex items-center justify-center text-[12px] font-bold text-[#65f2c6] hover:border-[#65f2c6] active:scale-[0.97] transition cursor-pointer"
-              >
-                <span className="truncate">{fav.name}</span>
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => setFavModal({ index: null })}
-              className="shrink-0 h-[56px] w-[74px] rounded-2xl border border-dashed border-[#74e0c6]/30 bg-[#0c232b]/70 flex flex-col items-center justify-center text-[#d4ece8] hover:border-[#65f2c6]/60 active:scale-[0.97] transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4 text-[#f3fbf9]" />
-              <span className="text-[10px] font-medium mt-0.5">Favorito</span>
-            </button>
-          </div>
-
-          {/* HDMI quick selector */}
-          <div className="grid grid-cols-3 gap-2">
-            {HDMI_INPUTS.map((input) => (
-              <button
-                key={input.id}
                 type="button"
                 onClick={() => {
-                  setActiveHdmi(input.id);
-                  sendKey(input.code, input.id);
+                  setShowDeviceMenu(false);
+                  onSelectDevice('demo');
                 }}
-                className={`rounded-full border py-1 text-[11px] font-semibold transition cursor-pointer ${
-                  activeHdmi === input.id
-                    ? 'border-[#65f2c6]/55 bg-[#0f343b] text-[#65f2c6]'
-                    : 'border-[#74e0c6]/18 bg-[#082028]/70 text-[#9eb9b5]'
+                className={`w-full rounded-xl px-3 py-2 text-left text-[13px] font-medium cursor-pointer ${
+                  isDemo
+                    ? 'bg-[var(--sp-accent-dim)] text-[var(--sp-accent)]'
+                    : 'text-[#e2e8f0] hover:bg-white/5'
                 }`}
               >
-                {input.id}
+                Demonstração • Local
               </button>
-            ))}
+              {profiles.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setShowDeviceMenu(false);
+                    onSelectDevice(p.id);
+                  }}
+                  className={`w-full rounded-xl px-3 py-2 text-left text-[13px] font-medium cursor-pointer truncate ${
+                    profile?.id === p.id
+                      ? 'bg-[var(--sp-accent-dim)] text-[var(--sp-accent)]'
+                      : 'text-[#e2e8f0] hover:bg-white/5'
+                  }`}
+                >
+                  {p.name} · {p.room}
+                </button>
+              ))}
+              <div className="my-1 border-t border-[var(--sp-border)]" />
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDeviceMenu(false);
+                  onGoHome();
+                }}
+                className="w-full rounded-xl px-3 py-2 text-left text-[13px] font-medium text-[var(--sp-muted)] hover:bg-white/5 cursor-pointer"
+              >
+                Gerenciar aparelhos
+              </button>
+            </div>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowPowerModal(true)}
+          aria-label="Energia"
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full cursor-pointer transition active:scale-95 ${
+            oled
+              ? 'border border-[#335e54] bg-[#0d1714] text-[#7fb3a6]'
+              : 'sp-power-glow'
+          }`}
+        >
+          <Power className="w-5 h-5" strokeWidth={2.4} />
+        </button>
+      </header>
+
+      {/* Optional Sleep Timer pill + subtle status */}
+      {(sleepSecondsLeft !== null || mode === 'anel') && (
+        <div className="flex flex-col items-center gap-1 -mt-1">
+          {sleepSecondsLeft !== null && (
+            <button
+              type="button"
+              onClick={() => onSetSleepMinutes(null)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--sp-accent)]/40 bg-[#1a2024] px-3 py-0.5 text-[11px] font-semibold text-[var(--sp-accent)] cursor-pointer"
+            >
+              <Moon className="w-3 h-3" />
+              Sleep Timer · {formatCountdown(sleepSecondsLeft)}
+              <X className="w-3 h-3 opacity-80" />
+            </button>
+          )}
+          <div className="text-[11px] font-medium text-[var(--sp-muted)] truncate max-w-full">
+            {status}
           </div>
         </div>
       )}
 
-      {/* Mode Switcher */}
-      {!oled && (
-        <div className="grid grid-cols-3 rounded-full border border-[#74e0c6]/20 bg-[#071c23]/90 p-1">
-          {(
-            [
-              { id: 'anel', label: 'Anel' },
-              { id: 'toque', label: 'Toque' },
-              { id: 'teclado', label: 'Teclado' },
-            ] as const
-          ).map((tab) => {
-            const active = mode === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setMode(tab.id)}
-                className={`rounded-full py-2 text-[14px] font-semibold transition cursor-pointer ${
-                  active
-                    ? 'border border-[#65f2c6]/60 bg-[#0f343b] text-[#65f2c6]'
-                    : 'border border-transparent text-[#c8dfdb] hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Main Interactive Area */}
-      <div className="flex-1 flex flex-col items-center justify-center my-1">
-        {mode === 'anel' && (
+      {/* === TAB 1: CONTROLE (Mockup 06) === */}
+      {mode === 'anel' && (
+        <div className="flex-1 flex flex-col items-center justify-center gap-5 my-1">
+          {/* Circular matte-dark D-Pad with double phosphor ring */}
           <div
-            className={`relative h-[248px] w-[248px] rounded-full flex items-center justify-center select-none ${
-              oled
-                ? 'bg-[#040706] brisa-oled-ring'
-                : 'bg-gradient-to-b from-[#0b2730] via-[#071c24] to-[#0a232b] brisa-ring-glow'
+            className={`relative h-[256px] w-[256px] rounded-full flex items-center justify-center select-none ${
+              oled ? 'bg-[#040706] sempilha-oled-ring' : 'sp-dpad-outer'
             }`}
           >
+            {/* Subtle diagonal quadrant dividers */}
+            <div className="pointer-events-none absolute inset-3 rounded-full overflow-hidden opacity-45">
+              <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#0b0f12] rotate-45 origin-center" />
+              <div className="absolute left-1/2 top-0 bottom-0 w-px bg-[#0b0f12] -rotate-45 origin-center" />
+            </div>
+
             <HoldButton
               repeat={settings.repeatOnHold}
               onTrigger={() => sendKey(19)}
               aria-label="Cima"
-              className={`absolute top-2 left-1/2 -translate-x-1/2 h-16 w-24 rounded-t-full flex items-start justify-center pt-4 cursor-pointer transition ${
-                oled ? 'text-[#5b7e76]' : 'text-[#f3fbf9] hover:text-[#65f2c6]'
-              } ${flashKey === 19 ? 'scale-95 text-[#65f2c6]' : ''}`}
+              className={`absolute top-2 left-1/2 -translate-x-1/2 h-16 w-28 rounded-t-full flex items-start justify-center pt-5 cursor-pointer transition ${
+                oled ? 'text-[#5b7e76]' : 'text-[var(--sp-accent)] hover:text-[var(--sp-accent-glow)]'
+              } ${flashKey === 19 ? 'scale-95 brightness-125' : ''}`}
             >
-              <ChevronUp className="w-7 h-7 fill-current" />
+              <span className="w-0 h-0 border-l-[9px] border-r-[9px] border-b-[13px] border-l-transparent border-r-transparent border-b-current" />
             </HoldButton>
 
             <HoldButton
               repeat={settings.repeatOnHold}
               onTrigger={() => sendKey(20)}
               aria-label="Baixo"
-              className={`absolute bottom-2 left-1/2 -translate-x-1/2 h-16 w-24 rounded-b-full flex items-end justify-center pb-4 cursor-pointer transition ${
-                oled ? 'text-[#5b7e76]' : 'text-[#f3fbf9] hover:text-[#65f2c6]'
-              } ${flashKey === 20 ? 'scale-95 text-[#65f2c6]' : ''}`}
+              className={`absolute bottom-2 left-1/2 -translate-x-1/2 h-16 w-28 rounded-b-full flex items-end justify-center pb-5 cursor-pointer transition ${
+                oled ? 'text-[#5b7e76]' : 'text-[var(--sp-accent)] hover:text-[var(--sp-accent-glow)]'
+              } ${flashKey === 20 ? 'scale-95 brightness-125' : ''}`}
             >
-              <ChevronDown className="w-7 h-7 fill-current" />
+              <span className="w-0 h-0 border-l-[9px] border-r-[9px] border-t-[13px] border-l-transparent border-r-transparent border-t-current" />
             </HoldButton>
 
             <HoldButton
               repeat={settings.repeatOnHold}
               onTrigger={() => sendKey(21)}
               aria-label="Esquerda"
-              className={`absolute left-2 top-1/2 -translate-y-1/2 h-24 w-16 rounded-l-full flex items-center justify-start pl-4 cursor-pointer transition ${
-                oled ? 'text-[#5b7e76]' : 'text-[#f3fbf9] hover:text-[#65f2c6]'
-              } ${flashKey === 21 ? 'scale-95 text-[#65f2c6]' : ''}`}
+              className={`absolute left-2 top-1/2 -translate-y-1/2 h-28 w-16 rounded-l-full flex items-center justify-start pl-5 cursor-pointer transition ${
+                oled ? 'text-[#5b7e76]' : 'text-[var(--sp-accent)] hover:text-[var(--sp-accent-glow)]'
+              } ${flashKey === 21 ? 'scale-95 brightness-125' : ''}`}
             >
-              <ChevronLeft className="w-7 h-7 fill-current" />
+              <span className="w-0 h-0 border-t-[9px] border-b-[9px] border-r-[13px] border-t-transparent border-b-transparent border-r-current" />
             </HoldButton>
 
             <HoldButton
               repeat={settings.repeatOnHold}
               onTrigger={() => sendKey(22)}
               aria-label="Direita"
-              className={`absolute right-2 top-1/2 -translate-y-1/2 h-24 w-16 rounded-r-full flex items-center justify-end pr-4 cursor-pointer transition ${
-                oled ? 'text-[#5b7e76]' : 'text-[#f3fbf9] hover:text-[#65f2c6]'
-              } ${flashKey === 22 ? 'scale-95 text-[#65f2c6]' : ''}`}
+              className={`absolute right-2 top-1/2 -translate-y-1/2 h-28 w-16 rounded-r-full flex items-center justify-end pr-5 cursor-pointer transition ${
+                oled ? 'text-[#5b7e76]' : 'text-[var(--sp-accent)] hover:text-[var(--sp-accent-glow)]'
+              } ${flashKey === 22 ? 'scale-95 brightness-125' : ''}`}
             >
-              <ChevronRight className="w-7 h-7 fill-current" />
+              <span className="w-0 h-0 border-t-[9px] border-b-[9px] border-l-[13px] border-t-transparent border-b-transparent border-l-current" />
             </HoldButton>
 
-            <div
-              className={`h-[112px] w-[112px] rounded-full flex items-center justify-center ${
+            <button
+              type="button"
+              onClick={() => sendKey(23)}
+              aria-label="OK"
+              className={`relative z-10 h-[98px] w-[98px] rounded-full text-[24px] font-extrabold tracking-wide active:scale-95 transition cursor-pointer ${
                 oled
-                  ? 'bg-black border border-[#2a4a42]/40'
-                  : 'bg-[#041318]/90 border border-[#74e0c6]/15 shadow-inner'
+                  ? 'sempilha-oled-ok text-[#071613]'
+                  : 'sp-dpad-inner text-[var(--sp-accent-glow)]'
+              } ${flashKey === 23 ? 'scale-95 brightness-125' : ''}`}
+            >
+              OK
+            </button>
+          </div>
+
+          {/* Row: Voltar / Início / Menu */}
+          <div className="w-full max-w-[300px] grid grid-cols-3 gap-4">
+            <HoldButton
+              repeat={settings.repeatOnHold}
+              repeatIntervalMs={280}
+              onTrigger={() => sendKey(4)}
+              aria-label="Voltar"
+              className="sp-btn-key h-13 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
+            >
+              <Undo2 className="w-5 h-5" />
+            </HoldButton>
+            <button
+              type="button"
+              onClick={() => sendKey(3)}
+              aria-label="Início"
+              className="sp-btn-key h-13 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
+            >
+              <Home className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowMoreSheet(true)}
+              aria-label="Menu e mais opções"
+              className="sp-btn-key h-13 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Row: VOL vertical pill / Mudo / CH vertical pill */}
+          <div className="w-full max-w-[300px] grid grid-cols-[1fr_auto_1fr] items-center gap-6">
+            <div className="sp-btn-key h-[128px] w-[72px] justify-self-center rounded-full flex flex-col items-center justify-between py-2">
+              <HoldButton
+                repeat={settings.repeatOnHold}
+                onTrigger={() => sendKey(24)}
+                aria-label="Aumentar volume"
+                className="w-full h-11 flex items-center justify-center text-[24px] font-medium text-[var(--sp-accent)] cursor-pointer"
+              >
+                +
+              </HoldButton>
+              <span className="text-[11px] font-bold tracking-wider text-[var(--sp-muted)]">
+                VOL
+              </span>
+              <HoldButton
+                repeat={settings.repeatOnHold}
+                onTrigger={() => sendKey(25)}
+                aria-label="Diminuir volume"
+                className="w-full h-11 flex items-center justify-center text-[26px] font-medium text-[var(--sp-accent)] cursor-pointer"
+              >
+                −
+              </HoldButton>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => sendKey(EXTRA_KEY_CODES.MUTE, 'Mudo')}
+              aria-label={muted ? 'Ativar som' : 'Mudo'}
+              className={`sp-btn-key h-[68px] w-[68px] rounded-full flex items-center justify-center cursor-pointer ${
+                muted ? 'text-[#fca5a5] border-[#ef4444]/60' : 'text-[var(--sp-accent)]'
               }`}
             >
-              <button
-                type="button"
-                onClick={() => sendKey(23)}
-                aria-label="OK"
-                className={`h-[88px] w-[88px] rounded-full text-[20px] font-extrabold tracking-wide active:scale-95 transition cursor-pointer ${
-                  oled
-                    ? 'brisa-oled-ok text-[#071613]'
-                    : 'brisa-ok-glow text-[#052326]'
-                } ${flashKey === 23 ? 'scale-95 brightness-110' : ''}`}
+              {muted ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
+            </button>
+
+            <div className="sp-btn-key h-[128px] w-[72px] justify-self-center rounded-full flex flex-col items-center justify-between py-2">
+              <HoldButton
+                repeat={settings.repeatOnHold}
+                onTrigger={() => sendKey(166, 'Canal +')}
+                aria-label="Próximo canal"
+                className="w-full h-11 flex items-center justify-center text-[24px] font-medium text-[var(--sp-accent)] cursor-pointer"
               >
-                OK
-              </button>
+                +
+              </HoldButton>
+              <span className="text-[11px] font-bold tracking-wider text-[var(--sp-muted)]">
+                CH
+              </span>
+              <HoldButton
+                repeat={settings.repeatOnHold}
+                onTrigger={() => sendKey(167, 'Canal −')}
+                aria-label="Canal anterior"
+                className="w-full h-11 flex items-center justify-center text-[26px] font-medium text-[var(--sp-accent)] cursor-pointer"
+              >
+                −
+              </HoldButton>
             </div>
           </div>
-        )}
 
-        {mode === 'toque' && (
+          {/* Media Row */}
+          <div className="w-full max-w-[300px] grid grid-cols-3 gap-4">
+            <HoldButton
+              repeat={settings.repeatOnHold}
+              onTrigger={() => sendKey(EXTRA_KEY_CODES.REWIND, 'Retroceder')}
+              aria-label="Retroceder"
+              className="sp-btn-key h-12 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
+            >
+              <Rewind className="w-5 h-5 fill-current" />
+            </HoldButton>
+            <button
+              type="button"
+              onClick={() =>
+                sendKey(EXTRA_KEY_CODES.PLAY_PAUSE, playing ? 'Pausar' : 'Reproduzir')
+              }
+              aria-label="Reproduzir ou pausar"
+              className="sp-btn-key h-12 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
+            >
+              <Play className="w-5 h-5 fill-current" />
+            </button>
+            <HoldButton
+              repeat={settings.repeatOnHold}
+              onTrigger={() => sendKey(EXTRA_KEY_CODES.FAST_FORWARD, 'Avançar')}
+              aria-label="Avançar"
+              className="sp-btn-key h-12 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
+            >
+              <FastForward className="w-5 h-5 fill-current" />
+            </HoldButton>
+          </div>
+        </div>
+      )}
+
+      {/* === TAB 2: GESTOS (Mockup 07 — NO ad banner on this tab!) === */}
+      {mode === 'toque' && (
+        <div className="flex-1 flex flex-col justify-between gap-4 my-1">
           <div
             role="button"
             tabIndex={0}
-            aria-label="Área de toque. Deslize para navegar ou toque para OK."
+            aria-label="Área de toque. Deslize ou toque para OK."
             onPointerDown={(e) => {
               touchStartRef.current = { x: e.clientX, y: e.clientY };
             }}
@@ -850,225 +879,184 @@ export function RemoteView({
                 sendKey(23);
                 triggerGestureHint('OK');
               } else if (Math.abs(dx) > Math.abs(dy)) {
-                const code = dx > 0 ? 22 : 21;
-                sendKey(code);
+                sendKey(dx > 0 ? 22 : 21);
                 triggerGestureHint(dx > 0 ? '▶ Direita' : '◀ Esquerda');
               } else {
-                const code = dy > 0 ? 20 : 19;
-                sendKey(code);
+                sendKey(dy > 0 ? 20 : 19);
                 triggerGestureHint(dy > 0 ? '▼ Baixo' : '▲ Cima');
               }
             }}
-            className={`w-full h-[248px] rounded-[36px] border brisa-touchpad-grid flex flex-col items-center justify-center gap-3 select-none touch-none cursor-pointer ${
-              oled
-                ? 'border-[#33665a]/50 bg-[#050807] brisa-oled-ring'
-                : 'border-[#65f2c6]/60 bg-[#072129]/85 brisa-ring-glow'
-            }`}
+            className="sp-touchpad relative flex-1 min-h-[360px] w-full rounded-[32px] flex flex-col items-center justify-center select-none touch-none cursor-pointer"
           >
-            <Hand className={`w-12 h-12 ${oled ? 'text-[#5ea895]' : 'text-[#8bf5d4]'}`} strokeWidth={1.6} />
-            <div className="text-center">
-              <div className="text-[16px] font-semibold text-[#f3fbf9]">
-                {gestureHint ?? 'Deslize para navegar'}
-              </div>
-              <div className="text-[14px] text-[#9eb9b5] mt-0.5">Toque para OK</div>
+            <ChevronUp className="absolute top-5 left-1/2 -translate-x-1/2 w-6 h-6 text-[var(--sp-muted)]/70" />
+            <ChevronDown className="absolute bottom-5 left-1/2 -translate-x-1/2 w-6 h-6 text-[var(--sp-muted)]/70" />
+            <ChevronLeft className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--sp-muted)]/70" />
+            <ChevronRight className="absolute right-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--sp-muted)]/70" />
+
+            <div className="sp-touch-orb h-14 w-14 rounded-full mb-7" />
+            <div className="text-[16px] font-semibold text-[var(--sp-accent-glow)]">
+              {gestureHint ?? 'Deslize ou toque'}
             </div>
           </div>
-        )}
 
-        {mode === 'teclado' && (
-          <div className="w-full rounded-[28px] border border-[#74e0c6]/25 bg-[#092028]/92 p-5 shadow-xl">
-            <h2 className="text-[18px] font-bold text-[#f3fbf9]">Escrever na TV</h2>
-            <p className="text-[13px] text-[#9eb9b5] mt-1">
-              Selecione um campo de busca na TV. Evite senhas.
-            </p>
-
-            <textarea
-              value={draftText}
-              onChange={(e) => setDraftText(e.target.value.slice(0, 500))}
-              rows={3}
-              maxLength={500}
-              placeholder="Ex: Planeta Terra"
-              className="mt-4 w-full resize-none rounded-2xl border border-[#65f2c6]/50 bg-[#04141a] px-4 py-3 text-[16px] text-[#f3fbf9] placeholder:text-[#6f8f8b] focus:border-[#65f2c6] focus:outline-none"
-            />
-
-            <div className="mt-2 flex items-center justify-between text-[13px]">
-              <span className="text-[#9eb9b5]">{draftText.length} / 500</span>
-              <button
-                type="button"
-                onClick={() => setDraftText('')}
-                className="font-semibold text-[#65f2c6] hover:underline cursor-pointer"
-              >
-                Limpar texto
-              </button>
-            </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => sendKey(EXTRA_KEY_CODES.BACKSPACE, 'Apagar')}
-                className="rounded-2xl border border-[#74e0c6]/25 bg-[#0d2831] px-4 py-3 text-[14px] font-semibold text-[#f3fbf9] hover:border-[#65f2c6]/55 cursor-pointer"
-              >
-                Apagar na TV
-              </button>
-              <button
-                type="button"
-                disabled={!draftText.trim()}
-                onClick={() => {
-                  const text = draftText.trim();
-                  if (isDemo) {
-                    setStatus(`Simulação · texto pronto (${text.length} caracteres)`);
-                  } else if (profile?.type === 'WIFI' && profile.pin) {
-                    setStatus(`IME · enviado (${text.length} caracteres)`);
-                  } else {
-                    setStatus('Teclado requer Android TV Remote via Wi-Fi.');
-                  }
-                  setDraftText('');
-                }}
-                className="rounded-2xl bg-[#65f2c6] px-4 py-3 text-[14px] font-bold text-[#042126] disabled:opacity-40 cursor-pointer"
-              >
-                Enviar
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Media & Volume Controls */}
-      {mode !== 'teclado' && (
-        <div className="space-y-2.5">
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-4 px-2">
             <HoldButton
               repeat={settings.repeatOnHold}
-              onTrigger={() => sendKey(EXTRA_KEY_CODES.REWIND, 'Retroceder')}
-              aria-label="Retroceder"
-              className={`h-11 rounded-2xl flex items-center justify-center cursor-pointer ${
-                oled
-                  ? 'text-[#6c8a83] hover:text-[#a8cec5]'
-                  : 'border border-[#74e0c6]/25 bg-[#0b232b] text-[#e7f7f4] hover:border-[#65f2c6]/55'
-              }`}
+              repeatIntervalMs={280}
+              onTrigger={() => sendKey(4)}
+              aria-label="Voltar"
+              className="sp-btn-key h-13 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
             >
-              <Rewind className="w-5 h-5" />
+              <Undo2 className="w-5 h-5" />
             </HoldButton>
             <button
               type="button"
-              onClick={() =>
-                sendKey(EXTRA_KEY_CODES.PLAY_PAUSE, playing ? 'Pausar' : 'Reproduzir')
-              }
-              aria-label="Reproduzir ou pausar"
-              className={`h-11 rounded-2xl flex items-center justify-center cursor-pointer ${
-                oled
-                  ? 'text-[#87b8ac] hover:text-[#b4ded3]'
-                  : 'border border-[#65f2c6]/45 bg-[#0e3038] text-[#65f2c6] hover:bg-[#133c45]'
-              }`}
+              onClick={() => sendKey(3)}
+              aria-label="Início"
+              className="sp-btn-key h-13 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
             >
-              <Play className="w-5 h-5 fill-current" />
+              <Home className="w-5 h-5" />
             </button>
-            <HoldButton
-              repeat={settings.repeatOnHold}
-              onTrigger={() => sendKey(EXTRA_KEY_CODES.FAST_FORWARD, 'Avançar')}
-              aria-label="Avançar"
-              className={`h-11 rounded-2xl flex items-center justify-center cursor-pointer ${
-                oled
-                  ? 'text-[#6c8a83] hover:text-[#a8cec5]'
-                  : 'border border-[#74e0c6]/25 bg-[#0b232b] text-[#e7f7f4] hover:border-[#65f2c6]/55'
-              }`}
-            >
-              <FastForward className="w-5 h-5" />
-            </HoldButton>
-          </div>
-
-          <div
-            className={`grid grid-cols-[1fr_76px_1fr] rounded-full border overflow-hidden ${
-              oled
-                ? 'border-[#335e54]/45 bg-[#050807]'
-                : 'border-[#65f2c6]/45 bg-[#092129]/95'
-            }`}
-          >
-            <HoldButton
-              repeat={settings.repeatOnHold}
-              onTrigger={() => sendKey(25)}
-              aria-label="Diminuir volume"
-              className={`h-12 flex items-center justify-center cursor-pointer ${
-                oled ? 'text-[#8aa8a1]' : 'text-[#f3fbf9] hover:bg-white/5'
-              }`}
-            >
-              <Minus className="w-5 h-5" />
-            </HoldButton>
             <button
               type="button"
-              onClick={() => sendKey(EXTRA_KEY_CODES.MUTE, 'Mudo')}
-              aria-label={muted ? 'Ativar som' : 'Mudo'}
-              className={`h-12 border-x flex items-center justify-center cursor-pointer ${
-                oled ? 'border-[#25403a]/50' : 'border-[#74e0c6]/25'
-              } ${
-                muted
-                  ? oled
-                    ? 'text-[#b5666e]'
-                    : 'text-[#ff8e96] bg-[#361c22]/50'
-                  : oled
-                    ? 'text-[#8aa8a1]'
-                    : 'text-[#e7f7f4] hover:bg-white/5'
-              }`}
+              onClick={() => onChangeMode('teclado')}
+              aria-label="Abrir teclado"
+              className="sp-btn-key h-13 rounded-2xl flex items-center justify-center text-[var(--sp-accent)] cursor-pointer"
             >
-              {muted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+              <Keyboard className="w-5 h-5" />
             </button>
-            <HoldButton
-              repeat={settings.repeatOnHold}
-              onTrigger={() => sendKey(24)}
-              aria-label="Aumentar volume"
-              className={`h-12 flex items-center justify-center cursor-pointer ${
-                oled ? 'text-[#8aa8a1]' : 'text-[#f3fbf9] hover:bg-white/5'
-              }`}
-            >
-              <Plus className="w-5 h-5" />
-            </HoldButton>
           </div>
         </div>
       )}
 
-      {/* Bottom Navigation Bar */}
-      <div className="grid grid-cols-3 gap-2.5 pt-1">
-        <HoldButton
-          repeat={settings.repeatOnHold}
-          repeatIntervalMs={280}
-          onTrigger={() => sendKey(4)}
-          className={`h-13 rounded-2xl flex flex-col items-center justify-center cursor-pointer ${
-            oled
-              ? 'text-[#738f89] hover:text-[#b4ded3]'
-              : 'border border-[#74e0c6]/22 bg-[#0b232b] text-[#f3fbf9] hover:border-[#65f2c6]/50'
-          }`}
-        >
-          <Undo2 className="w-5 h-5" />
-          <span className="text-[11px] font-medium mt-0.5">Voltar</span>
-        </HoldButton>
-        <button
-          type="button"
-          onClick={() => sendKey(3)}
-          className={`h-13 rounded-2xl flex flex-col items-center justify-center cursor-pointer ${
-            oled
-              ? 'text-[#87b8ac] hover:text-[#b4ded3]'
-              : 'border border-[#65f2c6]/50 bg-[#0d2d36] text-[#65f2c6] hover:bg-[#123943]'
-          }`}
-        >
-          <Home className="w-5 h-5" />
-          <span className="text-[11px] font-semibold mt-0.5">Início</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setShowMoreSheet(true)}
-          className={`h-13 rounded-2xl flex flex-col items-center justify-center cursor-pointer ${
-            oled
-              ? 'text-[#738f89] hover:text-[#b4ded3]'
-              : 'border border-[#74e0c6]/22 bg-[#0b232b] text-[#f3fbf9] hover:border-[#65f2c6]/50'
-          }`}
-        >
-          <MoreHorizontal className="w-5 h-5" />
-          <span className="text-[11px] font-medium mt-0.5">Mais</span>
-        </button>
-      </div>
+      {/* === TAB 3: TECLADO (Mockup 08) === */}
+      {mode === 'teclado' && (
+        <div className="flex-1 flex flex-col justify-between gap-3 pt-1">
+          <div className="space-y-3">
+            {!imeSupported && (
+              <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-[12px] text-amber-200 flex items-center justify-between gap-2">
+                <span>Digitação remota requer Android TV por Wi-Fi (ou Demonstração).</span>
+                <button
+                  type="button"
+                  onClick={() => onSelectDevice('demo')}
+                  className="shrink-0 font-bold text-[var(--sp-accent)] underline cursor-pointer"
+                >
+                  Testar Demo
+                </button>
+              </div>
+            )}
+
+            {/* Search Input with green border and circular send button */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSendText();
+              }}
+              className="flex items-center gap-2 rounded-2xl border-2 border-[var(--sp-accent)] bg-[#192024] pl-4 pr-2 py-1.5 shadow-[0_0_20px_var(--sp-accent-dim)]"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={draftText}
+                inputMode={useSystemKeyboard ? 'text' : 'none'}
+                onChange={(e) => setDraftText(e.target.value.slice(0, 500))}
+                maxLength={500}
+                placeholder="Digite para buscar na TV..."
+                className="flex-1 min-w-0 bg-transparent text-[15px] text-white placeholder:text-[var(--sp-muted)] focus:outline-none py-1.5"
+              />
+              <button
+                type="submit"
+                aria-label="Enviar texto"
+                disabled={!imeSupported}
+                className="sp-power-glow h-9 w-9 shrink-0 rounded-full flex items-center justify-center cursor-pointer disabled:opacity-40"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* Quick action pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={!imeSupported}
+                onClick={handleSendText}
+                className="rounded-full border border-[var(--sp-accent)]/45 bg-[#1d2327] px-4 py-1.5 text-[13px] font-semibold text-white hover:border-[var(--sp-accent)] cursor-pointer disabled:opacity-40"
+              >
+                Buscar
+              </button>
+              <button
+                type="button"
+                onClick={() => setDraftText('')}
+                className="rounded-full border border-[var(--sp-border)] bg-[#1d2327] px-4 py-1.5 text-[13px] font-semibold text-white hover:border-[var(--sp-accent)]/50 cursor-pointer"
+              >
+                Limpar
+              </button>
+              <button
+                type="button"
+                onClick={handlePaste}
+                className="rounded-full border border-[var(--sp-border)] bg-[#1d2327] px-4 py-1.5 text-[13px] font-semibold text-white hover:border-[var(--sp-accent)]/50 cursor-pointer"
+              >
+                Colar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUseSystemKeyboard((prev) => {
+                    const next = !prev;
+                    if (next) window.setTimeout(() => inputRef.current?.focus(), 40);
+                    return next;
+                  });
+                }}
+                className={`rounded-full border px-3 py-1.5 text-[12px] font-medium cursor-pointer ${
+                  useSystemKeyboard
+                    ? 'border-[var(--sp-accent)] bg-[var(--sp-accent-dim)] text-[var(--sp-accent)]'
+                    : 'border-[var(--sp-border)] bg-[#1d2327] text-[var(--sp-muted)]'
+                }`}
+              >
+                {useSystemKeyboard ? 'Sistema ativo' : 'Teclado nativo'}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 mt-auto">
+            <div>
+              <div className="text-[12px] font-medium text-[var(--sp-muted)] mb-1.5 flex items-center justify-between">
+                <span>Recentes e sugestões</span>
+                <span>{draftText.length} / 500</span>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto sp-no-scrollbar pb-0.5">
+                {suggestions.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setDraftText(chip)}
+                    className="shrink-0 rounded-full border border-[var(--sp-border)] bg-[#1d2327] px-3.5 py-1.5 text-[12px] font-medium text-[#e2e8f0] hover:border-[var(--sp-accent)]/60 cursor-pointer"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <VirtualKeyboard
+              disabled={!imeSupported}
+              onInsert={(ch) => setDraftText((prev) => (prev + ch).slice(0, 500))}
+              onBackspace={() => {
+                if (draftText.length > 0) setDraftText((prev) => prev.slice(0, -1));
+                else sendKey(EXTRA_KEY_CODES.BACKSPACE, 'Apagar');
+              }}
+              onSubmit={handleSendText}
+              onRequestSystemKeyboard={() => {
+                setUseSystemKeyboard(true);
+                window.setTimeout(() => inputRef.current?.focus(), 40);
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Live IR Pulse Chart */}
-      {lastIrPulse && profile?.type === 'IR' && (
+      {lastIrPulse && profile?.type === 'IR' && mode === 'anel' && (
         <IrPulseChart
           protocol={profile.protocol ?? 'NEC'}
           hexCode={lastIrPulse.hex}
@@ -1076,20 +1064,126 @@ export function RemoteView({
         />
       )}
 
-      {/* More Sheet */}
+      {/* Non-intrusive Ad Slot (only FREE_WITH_ADS and never on Gestos!) */}
+      <AdBannerSlot
+        snapshot={monetization}
+        hidden={mode === 'toque' || oled}
+        onUpgrade={onOpenPremium}
+      />
+
+      {/* More Sheet — preserves ALL advanced features cleanly */}
       {showMoreSheet && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 px-3 pb-3 backdrop-blur-sm">
-          <div className="w-full max-w-[440px] rounded-3xl border border-[#74e0c6]/30 bg-[#081f27] p-5 shadow-2xl space-y-3 max-h-[85vh] overflow-y-auto brisa-scrollbar">
+          <div className="w-full max-w-[440px] rounded-3xl border border-[var(--sp-border)] bg-[#161b1f] p-5 shadow-2xl space-y-3.5 max-h-[85vh] overflow-y-auto sp-scrollbar">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#f3fbf9]">Mais opções</h2>
+              <h2 className="text-lg font-bold text-white">Menu e atalhos</h2>
               <button
                 type="button"
                 onClick={() => setShowMoreSheet(false)}
                 aria-label="Fechar"
-                className="p-1.5 rounded-full text-[#9eb9b5] hover:bg-white/5 cursor-pointer"
+                className="p-1.5 rounded-full text-[var(--sp-muted)] hover:bg-white/5 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
+            </div>
+
+            {/* App Shortcuts */}
+            <div className="space-y-2">
+              <div className="text-[12px] font-semibold text-[var(--sp-muted)]">
+                Aplicativos rápidos
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreSheet(false);
+                    handleShortcut('Netflix', APP_SHORTCUTS.NETFLIX);
+                  }}
+                  className="h-12 rounded-xl border border-[var(--sp-border)] bg-[#0f1316] font-extrabold text-[12px] text-[#e50914] cursor-pointer"
+                >
+                  Netflix
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreSheet(false);
+                    handleShortcut('Prime Video', APP_SHORTCUTS.PRIME);
+                  }}
+                  className="h-12 rounded-xl bg-gradient-to-br from-[#0f8fe6] to-[#005eb8] text-[10px] font-bold text-white leading-tight cursor-pointer"
+                >
+                  prime<br />video
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreSheet(false);
+                    handleShortcut('YouTube', APP_SHORTCUTS.YOUTUBE);
+                  }}
+                  className="h-12 rounded-xl bg-white flex items-center justify-center cursor-pointer"
+                >
+                  <span className="inline-flex h-5 w-7 items-center justify-center rounded bg-[#ff0000]">
+                    <Play className="w-2.5 h-2.5 fill-white text-white ml-0.5" />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreSheet(false);
+                    setFavModal({ index: null });
+                  }}
+                  className="h-12 rounded-xl border border-dashed border-[var(--sp-accent)]/40 bg-[#1d2327] flex flex-col items-center justify-center text-[10px] font-semibold text-[var(--sp-accent)] cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Favorito
+                </button>
+              </div>
+              {favorites.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {favorites.map((fav, idx) => (
+                    <button
+                      key={`${fav.name}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setShowMoreSheet(false);
+                        handleShortcut(fav.name, fav.link);
+                      }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        setShowMoreSheet(false);
+                        setFavModal({ index: idx });
+                      }}
+                      className="rounded-full border border-[var(--sp-accent)]/35 bg-[#1d2327] px-3 py-1 text-[12px] font-semibold text-[var(--sp-accent)] cursor-pointer"
+                    >
+                      ☆ {fav.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* HDMI inputs */}
+            <div className="space-y-1.5">
+              <div className="text-[12px] font-semibold text-[var(--sp-muted)]">Entradas HDMI</div>
+              <div className="grid grid-cols-3 gap-2">
+                {HDMI_INPUTS.map((input) => (
+                  <button
+                    key={input.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveHdmi(input.id);
+                      sendKey(input.code, input.id);
+                      setShowMoreSheet(false);
+                    }}
+                    className={`rounded-xl border py-2 text-[12px] font-semibold cursor-pointer ${
+                      activeHdmi === input.id
+                        ? 'border-[var(--sp-accent)] bg-[var(--sp-accent-dim)] text-[var(--sp-accent)]'
+                        : 'border-[var(--sp-border)] bg-[#1d2327] text-white'
+                    }`}
+                  >
+                    {input.id}
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Quick Mode Toggles */}
@@ -1097,14 +1191,14 @@ export function RemoteView({
               <button
                 type="button"
                 onClick={onToggleOled}
-                className={`rounded-2xl border px-3 py-3 text-left text-[13px] font-semibold cursor-pointer ${
+                className={`rounded-2xl border px-3 py-2.5 text-left text-[13px] font-semibold cursor-pointer ${
                   oled
-                    ? 'border-[#65f2c6] bg-[#10363f] text-[#65f2c6]'
-                    : 'border-[#74e0c6]/22 bg-[#0c262f] text-[#e7f7f4]'
+                    ? 'border-[var(--sp-accent)] bg-[var(--sp-accent-dim)] text-[var(--sp-accent)]'
+                    : 'border-[var(--sp-border)] bg-[#1d2327] text-white'
                 }`}
               >
                 <Moon className="w-4 h-4 mb-1" />
-                {oled ? 'OLED Ativo' : 'Modo Sala Escura'}
+                {oled ? 'OLED Ativo' : 'Sala Escura OLED'}
               </button>
               <button
                 type="button"
@@ -1112,17 +1206,17 @@ export function RemoteView({
                   setShowMoreSheet(false);
                   onToggleEasy();
                 }}
-                className="rounded-2xl border border-[#74e0c6]/22 bg-[#0c262f] px-3 py-3 text-left text-[13px] font-semibold text-[#e7f7f4] hover:border-[#65f2c6]/50 cursor-pointer"
+                className="rounded-2xl border border-[var(--sp-border)] bg-[#1d2327] px-3 py-2.5 text-left text-[13px] font-semibold text-white cursor-pointer"
               >
-                <Volume2 className="w-4 h-4 mb-1 text-[#65f2c6]" />
+                <Volume2 className="w-4 h-4 mb-1 text-[var(--sp-accent)]" />
                 Modo Fácil
               </button>
             </div>
 
             {/* Sleep Timer */}
-            <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#06181f] p-3.5 space-y-2.5">
+            <div className="rounded-2xl border border-[var(--sp-border)] bg-[#121619] p-3 space-y-2">
               <div className="flex items-center justify-between text-[13px]">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-[#65f2c6]">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sp-accent)]">
                   <Timer className="w-4 h-4" />
                   Sleep Timer
                 </span>
@@ -1130,7 +1224,7 @@ export function RemoteView({
                   <button
                     type="button"
                     onClick={() => onSetSleepMinutes(null)}
-                    className="text-[12px] font-medium text-[#ff9398] cursor-pointer"
+                    className="text-[12px] font-medium text-[#fca5a5] cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1146,7 +1240,7 @@ export function RemoteView({
                       setShowMoreSheet(false);
                       setStatus(`Sleep Timer ativo · ${min} min`);
                     }}
-                    className="rounded-xl border border-[#74e0c6]/25 bg-[#0d2831] py-2 text-[13px] font-semibold text-[#e7f7f4] hover:border-[#65f2c6]/60 cursor-pointer"
+                    className="rounded-xl border border-[var(--sp-border)] bg-[#1d2327] py-2 text-[13px] font-semibold text-white cursor-pointer"
                   >
                     {min} min
                   </button>
@@ -1158,12 +1252,45 @@ export function RemoteView({
               type="button"
               onClick={() => {
                 setShowMoreSheet(false);
-                setFavModal({ index: null });
+                onOpenPremium();
               }}
-              className="w-full rounded-2xl border border-[#74e0c6]/22 bg-[#0c262f] px-4 py-3 text-left text-[14px] font-semibold text-[#f3fbf9] cursor-pointer"
+              className="w-full inline-flex items-center justify-between rounded-2xl border border-[var(--sp-accent)]/45 bg-[var(--sp-accent-dim)] px-4 py-3 text-[13px] font-bold text-[var(--sp-accent)] cursor-pointer"
             >
-              Adicionar aplicativo favorito
+              <span className="inline-flex items-center gap-2">
+                <Sparkles className="w-4 h-4" />
+                SemPilha Premium
+              </span>
+              <span>
+                {monetization.tier === 'PREMIUM_ACTIVE'
+                  ? 'Ativo'
+                  : monetization.tier === 'TRIAL_ACTIVE'
+                    ? `${monetization.daysRemaining}d grátis`
+                    : 'Remover anúncios'}
+              </span>
             </button>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMoreSheet(false);
+                  onOpenSettings();
+                }}
+                className="rounded-2xl border border-[var(--sp-border)] bg-[#1d2327] px-3 py-2.5 text-[13px] font-semibold text-white cursor-pointer"
+              >
+                Ajustes
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMoreSheet(false);
+                  onGoHome();
+                }}
+                className="rounded-2xl border border-[var(--sp-border)] bg-[#1d2327] px-3 py-2.5 text-[13px] font-semibold text-white cursor-pointer"
+              >
+                Aparelhos
+              </button>
+            </div>
 
             {!isDemo && profile && (
               <button
@@ -1172,7 +1299,7 @@ export function RemoteView({
                   setShowMoreSheet(false);
                   onShareProfile();
                 }}
-                className="w-full inline-flex items-center gap-2 rounded-2xl border border-[#74e0c6]/22 bg-[#0c262f] px-4 py-3 text-left text-[14px] font-semibold text-[#65f2c6] cursor-pointer"
+                className="w-full inline-flex items-center gap-2 rounded-2xl border border-[var(--sp-border)] bg-[#1d2327] px-4 py-2.5 text-[13px] font-semibold text-[var(--sp-accent)] cursor-pointer"
               >
                 <QrCode className="w-4 h-4" />
                 Compartilhar perfil (QR Code / JSON)
@@ -1180,8 +1307,8 @@ export function RemoteView({
             )}
 
             {profile?.type === 'WIFI' && (
-              <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#06181f] p-3.5 space-y-2.5">
-                <div className="text-[13px] font-semibold text-[#65f2c6]">
+              <div className="rounded-2xl border border-[var(--sp-border)] bg-[#121619] p-3 space-y-2">
+                <div className="text-[12px] font-semibold text-[var(--sp-accent)]">
                   Endereço Wi-Fi (Android TV Remote)
                 </div>
                 <input
@@ -1192,9 +1319,9 @@ export function RemoteView({
                     setIpError('');
                   }}
                   placeholder="192.168.1.50"
-                  className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#04141a] px-3 py-2 text-[14px] text-[#f3fbf9] focus:border-[#65f2c6] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--sp-border)] bg-[#1d2327] px-3 py-2 text-[14px] text-white focus:border-[var(--sp-accent)] focus:outline-none"
                 />
-                {ipError && <p className="text-[12px] text-[#ff9398]">{ipError}</p>}
+                {ipError && <p className="text-[12px] text-[#fca5a5]">{ipError}</p>}
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -1206,7 +1333,7 @@ export function RemoteView({
                       onUpdateIp(ipDraft.trim());
                       setShowMoreSheet(false);
                     }}
-                    className="flex-1 rounded-xl border border-[#74e0c6]/25 bg-[#0d2831] px-3 py-2 text-[13px] font-medium text-[#e7f7f4] cursor-pointer"
+                    className="flex-1 rounded-xl border border-[var(--sp-border)] bg-[#1d2327] px-3 py-2 text-[12px] font-medium text-white cursor-pointer"
                   >
                     Atualizar IP
                   </button>
@@ -1216,7 +1343,7 @@ export function RemoteView({
                       setShowMoreSheet(false);
                       setShowPairingModal(true);
                     }}
-                    className="flex-1 rounded-xl bg-[#65f2c6] px-3 py-2 text-[13px] font-bold text-[#042126] cursor-pointer"
+                    className="flex-1 rounded-xl bg-[var(--sp-accent)] px-3 py-2 text-[12px] font-bold text-[var(--sp-ink)] cursor-pointer"
                   >
                     Parear por código
                   </button>
@@ -1225,13 +1352,9 @@ export function RemoteView({
             )}
 
             {profile?.type === 'BT' && (
-              <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#06181f] p-3.5 text-[12px] text-[#9eb9b5]">
-                <div className="font-semibold text-[#65f2c6] mb-1">
-                  Descritor HID Bluetooth
-                </div>
-                <div className="font-mono break-all text-[11px] text-[#cde5e1]">
-                  {HID_REPORT_DESCRIPTOR_HEX}
-                </div>
+              <div className="rounded-2xl border border-[var(--sp-border)] bg-[#121619] p-3 text-[11px] text-[var(--sp-muted)]">
+                <div className="font-semibold text-[var(--sp-cyan)] mb-1">Descritor HID Bluetooth</div>
+                <div className="font-mono break-all text-[#cbd5e1]">{HID_REPORT_DESCRIPTOR_HEX}</div>
               </div>
             )}
 
@@ -1242,7 +1365,7 @@ export function RemoteView({
                   setShowMoreSheet(false);
                   onOpenIrBrands();
                 }}
-                className="w-full rounded-2xl border border-[#74e0c6]/22 bg-[#0c262f] px-4 py-3 text-left text-[14px] font-semibold text-[#f3fbf9] cursor-pointer"
+                className="w-full rounded-2xl border border-[var(--sp-border)] bg-[#1d2327] px-4 py-2.5 text-left text-[13px] font-semibold text-white cursor-pointer"
               >
                 Testar outros códigos IR
               </button>
@@ -1255,22 +1378,11 @@ export function RemoteView({
                   setShowMoreSheet(false);
                   setShowDeleteModal(true);
                 }}
-                className="w-full rounded-2xl border border-[#ff7b82]/30 bg-[#321519]/70 px-4 py-3 text-left text-[14px] font-semibold text-[#ffafb3] cursor-pointer"
+                className="w-full rounded-2xl border border-[#ef4444]/35 bg-[#31171a] px-4 py-2.5 text-left text-[13px] font-semibold text-[#fca5a5] cursor-pointer"
               >
                 Apagar este perfil
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowMoreSheet(false);
-                onGoHome();
-              }}
-              className="w-full rounded-2xl border border-[#74e0c6]/20 bg-[#0d2831] px-4 py-3 text-center text-[14px] font-semibold text-[#e7f7f4] cursor-pointer"
-            >
-              {profile?.type === 'IR' ? 'Trocar TV' : 'Desconectar e voltar'}
-            </button>
           </div>
         </div>
       )}

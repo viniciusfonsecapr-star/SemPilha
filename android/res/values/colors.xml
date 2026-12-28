@@ -1,1 +1,12 @@
-<resources><color name="night">#09090B</color></resources>
+<resources>
+ <color name="night">#121619</color>
+ <color name="sp_bg">#121619</color>
+ <color name="sp_surface">#1D2327</color>
+ <color name="sp_dock">#161B1F</color>
+ <color name="sp_border">#2B343A</color>
+ <color name="sp_accent">#4ADE80</color>
+ <color name="sp_accent_glow">#5CEB95</color>
+ <color name="sp_cyan">#38BDF8</color>
+ <color name="sp_text">#FFFFFF</color>
+ <color name="sp_muted">#94A3B8</color>
+</resources>

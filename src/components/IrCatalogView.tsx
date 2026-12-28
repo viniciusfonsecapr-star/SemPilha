@@ -95,32 +95,32 @@ export function IrCatalogView({
               setSelectedBrand(null);
               setTestedKey(null);
             }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#74e0c6]/25 bg-[#0b232b] px-3.5 py-2 text-[13px] font-medium text-[#d8efeb] hover:border-[#65f2c6]/60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#74e0c6]/25 bg-[#1d2327] px-3.5 py-2 text-[13px] font-medium text-[#d8efeb] hover:border-[#4ade80]/60 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" />
             Trocar marca
           </button>
-          <span className="rounded-full border border-[#74e0c6]/25 bg-[#082028] px-3 py-1 text-[12px] font-medium text-[#65f2c6]">
+          <span className="rounded-full border border-[#74e0c6]/25 bg-[#1d2327] px-3 py-1 text-[12px] font-medium text-[#4ade80]">
             {entryIndex + 1} de {activeEntries.length}
           </span>
         </div>
 
-        <div className="rounded-3xl border border-[#74e0c6]/25 bg-[#092028]/90 p-5">
+        <div className="rounded-3xl border border-[#74e0c6]/25 bg-[#1d2327]/90 p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="text-[24px] font-bold text-[#f3fbf9] tracking-tight">
+              <h1 className="text-[24px] font-bold text-[#ffffff] tracking-tight">
                 {selectedBrand} · {activeEntry.modelName}
               </h1>
-              <p className="text-[13px] text-[#9eb9b5] mt-1">
+              <p className="text-[13px] text-[#94a3b8] mt-1">
                 {activeEntry.protocol} · {freqKHz} kHz · {availableCount} teclas disponíveis
               </p>
             </div>
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#65f2c6]/15 text-[#65f2c6]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#4ade80]/15 text-[#4ade80]">
               <Radio className="w-5 h-5" />
             </div>
           </div>
 
-          <p className="mt-3 text-[13px] leading-relaxed text-[#9eb9b5]">
+          <p className="mt-3 text-[13px] leading-relaxed text-[#94a3b8]">
             Teste uma tecla para inspecionar o sinal infravermelho real. Navegadores não possuem emissor IR físico; o perfil salvo fica pronto para referência ou simulação.
           </p>
 
@@ -136,8 +136,8 @@ export function IrCatalogView({
                   onClick={() => hex && setTestedKey({ index: idx, hex })}
                   className={`rounded-2xl border px-3 py-2.5 text-center transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed ${
                     isSelected
-                      ? 'border-[#65f2c6] bg-[#143d45] text-[#65f2c6]'
-                      : 'border-[#74e0c6]/20 bg-[#0d2831] text-[#e7f7f4] hover:border-[#65f2c6]/50'
+                      ? 'border-[#4ade80] bg-[#1b2e23] text-[#4ade80]'
+                      : 'border-[#74e0c6]/20 bg-[#232a2f] text-[#e7f7f4] hover:border-[#4ade80]/50'
                   }`}
                 >
                   <div className="text-[14px] font-semibold">{keyName}</div>
@@ -164,7 +164,7 @@ export function IrCatalogView({
               <button
                 type="button"
                 onClick={() => stepEntry(-1)}
-                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#74e0c6]/20 bg-[#0d2831] px-3 py-2.5 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#74e0c6]/20 bg-[#232a2f] px-3 py-2.5 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Anterior
@@ -172,7 +172,7 @@ export function IrCatalogView({
               <button
                 type="button"
                 onClick={() => stepEntry(1)}
-                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#74e0c6]/20 bg-[#0d2831] px-3 py-2.5 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl border border-[#74e0c6]/20 bg-[#232a2f] px-3 py-2.5 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
               >
                 Próximo código
                 <ChevronRight className="w-4 h-4" />
@@ -182,7 +182,7 @@ export function IrCatalogView({
 
           <div className="mt-5 pt-4 border-t border-[#74e0c6]/15 space-y-3">
             <div>
-              <label className="block text-[12px] font-medium text-[#9eb9b5] mb-1.5">
+              <label className="block text-[12px] font-medium text-[#94a3b8] mb-1.5">
                 Nome do perfil
               </label>
               <input
@@ -193,7 +193,7 @@ export function IrCatalogView({
                   setNameError('');
                 }}
                 placeholder={category === 'PROJECTOR' ? 'Ex: Projetor da sala' : 'Ex: TV da sala'}
-                className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#04141a] px-3.5 py-2.5 text-[15px] text-[#f3fbf9] focus:border-[#65f2c6] focus:outline-none"
+                className="w-full rounded-xl border border-[#74e0c6]/25 bg-[#121619] px-3.5 py-2.5 text-[15px] text-[#ffffff] focus:border-[#4ade80] focus:outline-none"
               />
               {nameError && <p className="mt-1 text-[12px] text-[#ff9398]">{nameError}</p>}
             </div>
@@ -213,7 +213,7 @@ export function IrCatalogView({
                   source: activeEntry.source,
                 });
               }}
-              className="w-full rounded-2xl bg-[#65f2c6] px-4 py-3 text-[15px] font-bold text-[#042126] transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full rounded-2xl bg-[#4ade80] px-4 py-3 text-[15px] font-bold text-[#09130d] transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {testedKey ? 'Funcionou · salvar' : 'Teste uma tecla para salvar'}
             </button>
@@ -226,10 +226,10 @@ export function IrCatalogView({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[28px] font-bold tracking-tight text-[#f3fbf9]">
+        <h1 className="text-[28px] font-bold tracking-tight text-[#ffffff]">
           Infravermelho
         </h1>
-        <p className="text-[14px] text-[#9eb9b5] mt-1">
+        <p className="text-[14px] text-[#94a3b8] mt-1">
           Catálogo offline com {totalEntries || 116} perfis de TVs ({catalog?.size ?? 0} marcas).
         </p>
       </div>
@@ -241,14 +241,14 @@ export function IrCatalogView({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar marca, modelo ou protocolo…"
-          className="w-full rounded-2xl border border-[#74e0c6]/25 bg-[#082028]/90 pl-10 pr-4 py-3 text-[15px] text-[#f3fbf9] placeholder:text-[#6f8f8b] focus:border-[#65f2c6] focus:outline-none"
+          className="w-full rounded-2xl border border-[#74e0c6]/25 bg-[#1d2327]/90 pl-10 pr-4 py-3 text-[15px] text-[#ffffff] placeholder:text-[#6f8f8b] focus:border-[#4ade80] focus:outline-none"
         />
       </div>
 
       <button
         type="button"
         onClick={onOpenWizard}
-        className="w-full rounded-2xl bg-[#65f2c6] px-4 py-3 text-[14px] font-bold text-[#052326] hover:brightness-105 cursor-pointer"
+        className="w-full rounded-2xl bg-[#4ade80] px-4 py-3 text-[14px] font-bold text-[#09130d] hover:brightness-105 cursor-pointer"
       >
         Não sei a marca · Testar famílias
       </button>
@@ -257,14 +257,14 @@ export function IrCatalogView({
         <button
           type="button"
           onClick={onOpenManual}
-          className="flex-1 rounded-2xl border border-[#74e0c6]/25 bg-[#0b232b] px-4 py-3 text-[14px] font-semibold text-[#65f2c6] hover:border-[#65f2c6]/60 cursor-pointer"
+          className="flex-1 rounded-2xl border border-[#74e0c6]/25 bg-[#1d2327] px-4 py-3 text-[14px] font-semibold text-[#4ade80] hover:border-[#4ade80]/60 cursor-pointer"
         >
           Códigos NEC manuais
         </button>
         <button
           type="button"
           onClick={onBack}
-          className="rounded-2xl border border-[#74e0c6]/20 bg-[#082028] px-4 py-3 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
+          className="rounded-2xl border border-[#74e0c6]/20 bg-[#1d2327] px-4 py-3 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
         >
           Voltar
         </button>
@@ -277,13 +277,13 @@ export function IrCatalogView({
       )}
 
       {!catalog && !loadError && (
-        <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#092028]/70 p-6 text-center text-[14px] text-[#9eb9b5]">
+        <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#1d2327]/70 p-6 text-center text-[14px] text-[#94a3b8]">
           Carregando catálogo infravermelho…
         </div>
       )}
 
       {catalog && (
-        <div className="space-y-2 max-h-[52vh] overflow-y-auto pr-1 brisa-scrollbar">
+        <div className="space-y-2 max-h-[52vh] overflow-y-auto pr-1 sp-scrollbar">
           {filteredBrands.map((brand) => {
             const items = catalog.get(brand) ?? [];
             const isPriority = PRIORITY_BRANDS.includes(
@@ -297,22 +297,22 @@ export function IrCatalogView({
                 onClick={() => openBrand(brand)}
                 className={`w-full flex items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left transition cursor-pointer ${
                   isPriority
-                    ? 'border-[#65f2c6]/35 bg-[#0d2a33]/90 hover:border-[#65f2c6]'
-                    : 'border-[#74e0c6]/18 bg-[#082028]/85 hover:border-[#65f2c6]/50'
+                    ? 'border-[#4ade80]/35 bg-[#0d2a33]/90 hover:border-[#4ade80]'
+                    : 'border-[#74e0c6]/18 bg-[#1d2327]/85 hover:border-[#4ade80]/50'
                 }`}
               >
                 <div>
-                  <div className="text-[16px] font-semibold text-[#f3fbf9]">{brand}</div>
-                  <div className="text-[12px] text-[#9eb9b5] mt-0.5">
+                  <div className="text-[16px] font-semibold text-[#ffffff]">{brand}</div>
+                  <div className="text-[12px] text-[#94a3b8] mt-0.5">
                     {items.length} {items.length === 1 ? 'código' : 'códigos'} · {protocols}
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-[#65f2c6]/80 shrink-0" />
+                <ChevronRight className="w-5 h-5 text-[#4ade80]/80 shrink-0" />
               </button>
             );
           })}
           {filteredBrands.length === 0 && (
-            <div className="rounded-2xl border border-[#74e0c6]/15 bg-[#082028]/70 p-6 text-center text-[14px] text-[#9eb9b5]">
+            <div className="rounded-2xl border border-[#74e0c6]/15 bg-[#1d2327]/70 p-6 text-center text-[14px] text-[#94a3b8]">
               Nenhuma marca encontrada para “{query}”.
             </div>
           )}

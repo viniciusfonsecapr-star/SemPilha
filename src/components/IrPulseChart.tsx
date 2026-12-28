@@ -33,16 +33,16 @@ export function IrPulseChart({
   }, [protocol, hexCode]);
 
   return (
-    <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#06181f]/90 p-3.5">
+    <div className="rounded-2xl border border-[#74e0c6]/20 bg-[#121619]/90 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] mb-2">
-        <div className="font-semibold text-[#65f2c6]">
+        <div className="font-semibold text-[#4ade80]">
           {label ? `${label} · ` : ''}0x{hexCode.toUpperCase()}
         </div>
-        <div className="text-[#9eb9b5]">
+        <div className="text-[#94a3b8]">
           {protocol} · {freqKHz} kHz · {pulses.length} pulsos · {durationMs} ms
         </div>
       </div>
-      <div className="w-full h-11 rounded-xl bg-[#031015] border border-[#74e0c6]/15 overflow-hidden px-1.5 py-2 flex items-end">
+      <div className="w-full h-11 rounded-xl bg-[#121619] border border-[#74e0c6]/15 overflow-hidden px-1.5 py-2 flex items-end">
         <svg className="w-full h-full" viewBox="0 0 100 28" preserveAspectRatio="none" aria-label="Forma de onda infravermelha">
           <line x1="0" y1="25" x2="100" y2="25" stroke="rgba(158,185,181,0.22)" strokeWidth="0.6" />
           {bars.map((bar, i) =>
@@ -53,7 +53,7 @@ export function IrPulseChart({
                 y="3"
                 width={bar.w}
                 height="22"
-                fill="#65f2c6"
+                fill="#4ade80"
                 opacity="0.9"
               />
             ) : (

@@ -8,6 +8,7 @@ research/
 *.pem
 *.key
 .env*
+!.env.example
 *.log
 *.idsig
 local.properties

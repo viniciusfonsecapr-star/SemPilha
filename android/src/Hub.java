@@ -8,6 +8,7 @@ final class Hub {
  final Main a;
  final String view;
  final WebView web;
+ final AdController ads;
  final List<String> ids=new ArrayList<>();
  Hub(Main host,String screen)throws Exception{
   a=host;view=screen;
@@ -21,15 +22,19 @@ final class Hub {
   JSONObject prefs=new JSONObject();
   for(String k:new String[]{"touch","repeat","restoreIR","updates"})prefs.put(k,a.prefs.getBoolean(k,!k.equals("touch")));
   prefs.put("simple",a.prefs.getBoolean("simple",false));
+  prefs.put("cyan",a.prefs.getBoolean("cyan",false));
+  prefs.put("qa",BuildConfig.DEBUG?a.prefs.getString("monetization/qa","auto"):"auto");
+  prefs.put("showQa",BuildConfig.DEBUG);
   // Only include manufacturer/model pairs verified on affected hardware.
   Set<String> confirmedModels=Collections.emptySet();
   prefs.put("suggestSimple",!a.prefs.contains("simple")&&confirmedModels.contains(android.os.Build.MANUFACTURER+"/"+android.os.Build.MODEL));
-  String args=new JSONArray().put(view).put(rows).put(prefs).toString();
+  JSONObject mon=a.monetization().toJson();
+  String args=new JSONArray().put(view).put(rows).put(prefs).put(mon).toString();
   StringBuilder html=new StringBuilder();
   try(BufferedReader in=new BufferedReader(new InputStreamReader(a.getAssets().open("hub.html"),"UTF-8"))){
    for(String s;(s=in.readLine())!=null;)html.append(s).append('\n');
   }
-  web=new WebView(a);web.setBackgroundColor(0xff021119);
+  web=new WebView(a);web.setBackgroundColor(0xff121619);
   WebSettings c=web.getSettings();c.setAllowFileAccess(false);c.setAllowContentAccess(false);
   c.setBlockNetworkLoads(true);c.setJavaScriptEnabled(true);
   web.setWebViewClient(new WebViewClient(){
@@ -38,12 +43,13 @@ final class Hub {
    public void onPageFinished(WebView v,String url){
     if(a.hub==Hub.this){
      v.evaluateJavascript("render.apply(null,"+args+")",null);
-     ready=true;results();
+     ready=true;results();ads.refresh();
     }
    }
   });
   web.addJavascriptInterface(this,"Hub");
-  a.setContentView(web);
+  ads=new AdController(a,web,false);
+  a.setContentView(ads.container);
   web.loadDataWithBaseURL(null,html.toString(),"text/html","UTF-8",null);
  }
  boolean ready;
@@ -63,6 +69,7 @@ final class Hub {
   web.evaluateJavascript("results("+rows+","+JSONObject.quote(a.search.state)+")",null);
  }
  void close(){
+  ads.close();
   web.removeJavascriptInterface("Hub");
   if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);
   web.destroy();
@@ -72,6 +79,9 @@ final class Hub {
   a.runOnUiThread(()->{
    if(a.hub!=this||!a.foreground||!a.hasWindowFocus())return;
    if(id.equals("home")){a.home();return;}
+   if(id.equals("premium")){a.openPremiumDialog();return;}
+   if(id.equals("wifiQuick")){a.projector=false;a.discover();return;}
+   if(id.startsWith("tab:")){a.openTab(id.substring(4));return;}
    if(id.equals("graphics")&&(view.equals("settings")||view.equals("home"))){a.graphicsTest();return;}
    if(view.startsWith("find")){
     if(id.equals("again"))a.discover();
@@ -99,8 +109,12 @@ final class Hub {
      }
     }
    }else if(view.equals("settings")){
-    if(id.matches("(touch|repeat|restoreIR|updates|simple):(true|false)")){
+    if(id.matches("(touch|repeat|restoreIR|updates|simple|cyan):(true|false)")){
      String[] parts=id.split(":");a.prefs.edit().putBoolean(parts[0],Boolean.parseBoolean(parts[1])).apply();
+     if(parts[0].equals("cyan"))a.showHub("settings");
+    }else if(BuildConfig.DEBUG&&id.matches("qa:(auto|trial|ads|premium)")){
+     a.prefs.edit().putString("monetization/qa",id.substring(3)).apply();
+     a.showHub("settings");
     }else if(id.equals("check"))a.updates.check(true);
     else if(id.equals("versions"))a.updates.open(Channel.SITE);
     else if(id.equals("share"))a.share();

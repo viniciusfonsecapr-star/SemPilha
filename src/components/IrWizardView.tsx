@@ -49,33 +49,33 @@ export function IrWizardView({
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-[28px] font-bold tracking-tight text-[#f3fbf9]">
+        <h1 className="text-[28px] font-bold tracking-tight text-[#ffffff]">
           Não sei a marca
         </h1>
-        <p className="text-[14px] text-[#9eb9b5] mt-1">
+        <p className="text-[14px] text-[#94a3b8] mt-1">
           Vamos testar as famílias infravermelhas mais comuns.
         </p>
       </div>
 
       {/* Progress */}
       <div className="space-y-2">
-        <div className="h-2 w-full rounded-full bg-[#102932] overflow-hidden">
+        <div className="h-2 w-full rounded-full bg-[#232a2f] overflow-hidden">
           <div
-            className="h-full rounded-full bg-[#65f2c6] transition-all duration-300"
+            className="h-full rounded-full bg-[#4ade80] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
         <div className="flex items-center justify-between text-[13px]">
           <span className="text-[#cde5e1]">
-            Passo <strong className="text-[#f3fbf9]">{step + 1} de {IR_WIZARD_FAMILIES.length}</strong>
+            Passo <strong className="text-[#ffffff]">{step + 1} de {IR_WIZARD_FAMILIES.length}</strong>
           </span>
-          <span className="font-semibold text-[#65f2c6]">{family.label}</span>
+          <span className="font-semibold text-[#4ade80]">{family.label}</span>
         </div>
       </div>
 
       {/* Main Card */}
-      <div className="rounded-3xl border border-[#65f2c6]/38 bg-[#092028]/92 p-5 space-y-4 shadow-xl">
-        <p className="text-[13px] leading-relaxed text-[#9eb9b5]">{family.hint}</p>
+      <div className="rounded-3xl border border-[#4ade80]/38 bg-[#1d2327]/92 p-5 space-y-4 shadow-xl">
+        <p className="text-[13px] leading-relaxed text-[#94a3b8]">{family.hint}</p>
 
         <IrPulseChart
           protocol={family.protocol}
@@ -83,7 +83,7 @@ export function IrWizardView({
           label="Volume +"
         />
 
-        <div className="text-center text-[13px] font-medium text-[#65f2c6]">
+        <div className="text-center text-[13px] font-medium text-[#4ade80]">
           {freqKHz} kHz · {family.protocol} · {pulseCount} pulsos
         </div>
 
@@ -95,7 +95,7 @@ export function IrWizardView({
               navigator.vibrate(18);
             }
           }}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#65f2c6] px-4 py-3.5 text-[16px] font-bold text-[#052326] active:scale-[0.98] transition cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-[#4ade80] px-4 py-3.5 text-[16px] font-bold text-[#09130d] active:scale-[0.98] transition cursor-pointer"
         >
           <Volume2 className="w-5 h-5" />
           {isTested ? 'Sinal testado · Enviar novamente' : 'Testar Volume +'}
@@ -105,7 +105,7 @@ export function IrWizardView({
           <button
             type="button"
             onClick={nextFamily}
-            className="rounded-2xl border border-[#74e0c6]/30 bg-[#0c262f] px-3 py-3 text-[14px] font-semibold text-[#d8efeb] hover:border-[#65f2c6]/60 cursor-pointer"
+            className="rounded-2xl border border-[#74e0c6]/30 bg-[#232a2f] px-3 py-3 text-[14px] font-semibold text-[#d8efeb] hover:border-[#4ade80]/60 cursor-pointer"
           >
             Próxima família
           </button>
@@ -123,7 +123,7 @@ export function IrWizardView({
                 source: `wizard:${family.id}`,
               });
             }}
-            className="rounded-2xl bg-[#65f2c6] px-3 py-3 text-[14px] font-bold text-[#052326] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+            className="rounded-2xl bg-[#4ade80] px-3 py-3 text-[14px] font-bold text-[#09130d] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
           >
             Funcionou · Salvar
           </button>
@@ -138,7 +138,7 @@ export function IrWizardView({
               setError('');
             }}
             placeholder={`Nome opcional (ex: ${category === 'PROJECTOR' ? 'Projetor da sala' : 'TV da sala'})`}
-            className="w-full rounded-xl border border-[#74e0c6]/22 bg-[#04141a] px-3.5 py-2.5 text-[14px] text-[#f3fbf9] placeholder:text-[#6f8f8b] focus:border-[#65f2c6] focus:outline-none"
+            className="w-full rounded-xl border border-[#74e0c6]/22 bg-[#121619] px-3.5 py-2.5 text-[14px] text-[#ffffff] placeholder:text-[#6f8f8b] focus:border-[#4ade80] focus:outline-none"
           />
           <div className="flex items-center gap-2">
             {ROOM_OPTIONS.map((r) => (
@@ -148,8 +148,8 @@ export function IrWizardView({
                 onClick={() => setRoom(r)}
                 className={`flex-1 rounded-full py-1.5 text-[12px] font-semibold border transition cursor-pointer ${
                   room === r
-                    ? 'border-[#65f2c6] bg-[#10363f] text-[#65f2c6]'
-                    : 'border-[#74e0c6]/20 bg-[#071c23] text-[#9eb9b5]'
+                    ? 'border-[#4ade80] bg-[#1b2e23] text-[#4ade80]'
+                    : 'border-[#74e0c6]/20 bg-[#121619] text-[#94a3b8]'
                 }`}
               >
                 {r}
@@ -172,12 +172,12 @@ export function IrWizardView({
               codes: family.codes,
             })
           }
-          className="w-full flex items-center justify-center gap-3 rounded-2xl border border-[#74e0c6]/25 bg-[#092028]/90 px-4 py-3.5 text-[#f3fbf9] hover:border-[#65f2c6]/60 cursor-pointer"
+          className="w-full flex items-center justify-center gap-3 rounded-2xl border border-[#74e0c6]/25 bg-[#1d2327]/90 px-4 py-3.5 text-[#ffffff] hover:border-[#4ade80]/60 cursor-pointer"
         >
-          <QrCode className="w-6 h-6 text-[#65f2c6]" />
+          <QrCode className="w-6 h-6 text-[#4ade80]" />
           <div className="text-left">
             <div className="text-[13px] font-semibold">Exportar ou compartilhar perfil</div>
-            <div className="text-[12px] text-[#9eb9b5]">Gerar QR Code</div>
+            <div className="text-[12px] text-[#94a3b8]">Gerar QR Code</div>
           </div>
         </button>
       )}
@@ -185,7 +185,7 @@ export function IrWizardView({
       <button
         type="button"
         onClick={onBack}
-        className="w-full rounded-2xl border border-[#74e0c6]/20 bg-[#082028] px-4 py-3 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
+        className="w-full rounded-2xl border border-[#74e0c6]/20 bg-[#1d2327] px-4 py-3 text-[14px] font-medium text-[#d8efeb] cursor-pointer"
       >
         Voltar ao catálogo
       </button>
