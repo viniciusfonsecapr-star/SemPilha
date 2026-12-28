@@ -36,7 +36,7 @@ final class AdController {
  static final String BANNER_UNIT_ID="ca-app-pub-3940256099942544/6300978111";
  static final String INTERSTITIAL_UNIT_ID="ca-app-pub-3940256099942544/1033173712";
  static final long INTERSTITIAL_COOLDOWN_MS=30_000L;
- static final int INTERSTITIAL_EVERY_N_TRANSITIONS=2;
+ static final int INTERSTITIAL_EVERY_N_TRANSITIONS=3;
 
  private static final AtomicBoolean SDK_INITIALIZED=new AtomicBoolean(false);
  private static InterstitialAd cachedInterstitial;

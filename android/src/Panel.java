@@ -68,7 +68,7 @@ final class Panel {
   });
   web.addJavascriptInterface(this,"Brisa");
   currentTouch=a.pendingTab!=null?"touch".equals(a.pendingTab):a.prefs.getBoolean("touch",false);
-  ads=new AdController(a,web,test||currentTouch,"keyboard".equals(a.pendingTab)?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
+  ads=new AdController(a,web,test,("keyboard".equals(a.pendingTab)||currentTouch)?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
   a.status.addTextChangedListener(new TextWatcher(){
    public void beforeTextChanged(CharSequence s,int start,int count,int after){}
    public void onTextChanged(CharSequence s,int start,int before,int count){}
@@ -95,8 +95,8 @@ final class Panel {
   args.put(host.monetization().toJson());
   web.evaluateJavascript("show.apply(null,"+args.toString()+")",null);
   if("keyboard".equals(initialTab))web.evaluateJavascript("if(typeof edit==='function')edit(true)",null);
-  ads.setProfile("keyboard".equals(initialTab)?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
-  ads.setSuppressed(testing||("keyboard".equals(initialTab)?false:currentTouch));
+  ads.setProfile(("keyboard".equals(initialTab)||currentTouch)?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
+  ads.setSuppressed(testing);
   ads.refresh();
  }
  void close(){
@@ -175,12 +175,14 @@ final class Panel {
     case "touch":case "ring":
      currentTouch=s.equals("touch");
      host.prefs.edit().putBoolean("touch",currentTouch).apply();
-     ads.setProfile(AdController.BannerProfile.ADAPTIVE);
-     ads.setSuppressed(testing||currentTouch);
+     ads.setProfile(currentTouch?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
+     ads.setSuppressed(testing);
+     AdController.maybeShowInterstitial(host,()->{});
      break;
     case "keyboard":
      ads.setProfile(AdController.BannerProfile.COMPACT);
      ads.setSuppressed(testing);
+     AdController.maybeShowInterstitial(host,()->{});
      break;
     case "net":host.openApp(id,"Netflix",Wire.NETFLIX);break;
     case "prime":host.openApp(id,"Prime Video",Wire.PRIME);break;
@@ -192,7 +194,7 @@ final class Panel {
     case "profile":if(!id.equals("demo"))host.select(id);break;
     case "retry":if(link.equals("Wi-Fi"))host.reconnect(id);break;
     case "codes":if(link.equals("IR"))host.brands();break;
-    case "settings":host.settings();break;
+    case "settings":AdController.maybeShowInterstitial(host,host::settings);break;
     case "repeatOn":case "repeatOff":host.prefs.edit().putBoolean("repeat",s.equals("repeatOn")).apply();break;
     case "opened":menuOpen=true;break;
     case "closed":menuOpen=false;break;

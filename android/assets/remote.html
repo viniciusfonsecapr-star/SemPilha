@@ -216,7 +216,7 @@ function setNativeAdActive(on){
 function syncAd(){
  const wrap=el('adWrap')
  if(!wrap)return
- const hide=nativeAdActive||!monShowAds||testing||(!typing&&isTouchMode)
+ const hide=nativeAdActive||!monShowAds||testing
  wrap.hidden=hide
  if(typeof document!=='undefined'&&document.querySelector){const m=document.querySelector('main');if(m)m.classList.toggle('hasAd',!hide)}
 }
