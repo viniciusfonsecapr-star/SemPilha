@@ -68,7 +68,7 @@ final class Panel {
   });
   web.addJavascriptInterface(this,"Brisa");
   currentTouch=a.pendingTab!=null?"touch".equals(a.pendingTab):a.prefs.getBoolean("touch",false);
-  ads=new AdController(a,web,test||currentTouch);
+  ads=new AdController(a,web,test||currentTouch,"keyboard".equals(a.pendingTab)?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
   a.status.addTextChangedListener(new TextWatcher(){
    public void beforeTextChanged(CharSequence s,int start,int count,int after){}
    public void onTextChanged(CharSequence s,int start,int before,int count){}
@@ -95,6 +95,7 @@ final class Panel {
   args.put(host.monetization().toJson());
   web.evaluateJavascript("show.apply(null,"+args.toString()+")",null);
   if("keyboard".equals(initialTab))web.evaluateJavascript("if(typeof edit==='function')edit(true)",null);
+  ads.setProfile("keyboard".equals(initialTab)?AdController.BannerProfile.COMPACT:AdController.BannerProfile.ADAPTIVE);
   ads.setSuppressed(testing||("keyboard".equals(initialTab)?false:currentTouch));
   ads.refresh();
  }
@@ -157,7 +158,7 @@ final class Panel {
    if(s.matches("[0-8]")){host.press(id,Integer.parseInt(s));return;}
    if(s.matches("x[0-7]")){extraKey(Integer.parseInt(s.substring(1)));return;}
    switch(s){
-    case "home":host.home();break;
+    case "home":AdController.maybeShowInterstitial(host,host::home);break;
     case "premium":host.openPremiumDialog();break;
     case "erase":
      if(id.equals("demo"))web.evaluateJavascript("document.getElementById('tip').textContent='Simulação · Apagar na TV'",null);
@@ -174,7 +175,12 @@ final class Panel {
     case "touch":case "ring":
      currentTouch=s.equals("touch");
      host.prefs.edit().putBoolean("touch",currentTouch).apply();
+     ads.setProfile(AdController.BannerProfile.ADAPTIVE);
      ads.setSuppressed(testing||currentTouch);
+     break;
+    case "keyboard":
+     ads.setProfile(AdController.BannerProfile.COMPACT);
+     ads.setSuppressed(testing);
      break;
     case "net":host.openApp(id,"Netflix",Wire.NETFLIX);break;
     case "prime":host.openApp(id,"Prime Video",Wire.PRIME);break;

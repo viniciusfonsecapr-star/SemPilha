@@ -426,7 +426,7 @@ function action(s){
   return
  }
  if(options.open)closeOptions()
- if(s==='keyboard'){edit(true);return}
+ if(s==='keyboard'){edit(true);if(window.Brisa)Brisa.send('keyboard');return}
  if(s==='ring'||s==='touch'){if(typing)edit(false);mode(s==='touch')}
  if(window.Brisa)Brisa.send(s)
  else if(!['ring','touch'].includes(s))el('status').textContent='Simulação · '+(['Cima','Esquerda','OK','Direita','Baixo','Voltar','Início','Vol −','Vol +'][s]||s)

@@ -48,7 +48,7 @@ final class Hub {
    }
   });
   web.addJavascriptInterface(this,"Hub");
-  ads=new AdController(a,web,false);
+  ads=new AdController(a,web,false,view.startsWith("find")?AdController.BannerProfile.COMPACT:AdController.BannerProfile.LARGE);
   a.setContentView(ads.container);
   web.loadDataWithBaseURL(null,html.toString(),"text/html","UTF-8",null);
  }
@@ -95,16 +95,18 @@ final class Hub {
     switch(id){
      case "tv":a.connections.choose(false);return;
      case "projector":a.connections.choose(true);return;
-     case "settings":a.settings();return;
-     case "demo":a.remote("demo");return;
+     case "settings":AdController.maybeShowInterstitial(a,a::settings);return;
+     case "demo":AdController.maybeShowInterstitial(a,()->a.remote("demo"));return;
      case "manage":a.listProfiles();return;
     }
     for(int i=0;i<ids.size();i++){
      String p=ids.get(i),t=a.get(p,"/type");
      if(id.equals("manage"+i)){a.select(p);return;}
      if(id.equals("open"+i)){
-      if(Main.IR.equals(t)||(Main.WIFI.equals(t)&&!a.get(p,"/pin").isEmpty()))a.remote(p);
-      else a.select(p);
+      if(Main.IR.equals(t)||(Main.WIFI.equals(t)&&!a.get(p,"/pin").isEmpty()))
+       AdController.maybeShowInterstitial(a,()->a.remote(p));
+      else
+       AdController.maybeShowInterstitial(a,()->a.select(p));
       return;
      }
     }
