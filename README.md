@@ -2,7 +2,7 @@
 
 ![SemPilha — Controle de TV · Android TV, Smart TVs e Projetores](docs/banner-hero-sempilha.jpg)
 
-# SemPilha — Controle de TV
+# SemPilha Controle de TV
 
 **Transforme seu celular Android em um controle remoto completo para TVs e projetores.**  
 Funciona por **Wi-Fi**, **infravermelho (IR)** e **Bluetooth**, com **navegação por gestos**, **teclado integrado** e **7 dias grátis sem anúncios**.
@@ -116,9 +116,16 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 
 ---
 
-## 💎 Modelo Gratuito & SemPilha Premium (`R$ 4,99/mês`)
+## 💎 Modelo Gratuito & Planos Premium (a partir de `R$ 3,33/mês`)
 
-| Recurso | Teste Inicial (7 dias) | Versão Gratuita (pós-7 dias) | SemPilha Premium (`R$ 4,99/mês`) |
+| Plano | Cobrança Total | Valor / mês | Desconto | Economia vs Mensal |
+| :--- | :---: | :---: | :---: | :---: |
+| **Mensal (1 mês)** | `R$ 4,99` | `R$ 4,99/mês` | — | Sem fidelidade |
+| **Trimestral (3 meses)** | `R$ 12,90` | `R$ 4,30/mês` | **-14%** | Economize `R$ 2,07` |
+| **Semestral (6 meses)** | `R$ 22,90` | `R$ 3,82/mês` | **-24%** | Economize `R$ 7,04` |
+| **Anual (12 meses)** ⭐ | `R$ 39,90` | `R$ 3,33/mês` | **-33%** | Economize `R$ 19,98` |
+
+| Recurso | Teste Inicial (7 dias) | Versão Gratuita (pós-7 dias) | SemPilha Premium |
 | :--- | :---: | :---: | :---: |
 | Controle Wi-Fi, IR, Bluetooth e PJLink | ✅ | ✅ | ✅ |
 | Gestos, Teclado e Atalhos | ✅ | ✅ | ✅ |
@@ -127,7 +134,7 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 | Anúncios discretos (Aparelhos, Controle, Teclado) | 🚫 Nenhum | 🟡 Banner AdMob | 🚫 Nenhum |
 | Ativação automática via deep link / código `SP1` | — | — | ✅ |
 
-- A assinatura mensal é processada via **Stripe** e validada automaticamente por uma **Supabase Edge Function** (`sempilha-billing`), emitindo licenças **`SP1`** assinadas com criptografia **ECDSA P-256** (tolerância offline de 3 dias e renovação automática mensal).
+- As assinaturas recorrentes (1, 3, 6 ou 12 meses) são processadas via **Stripe** e validadas automaticamente por uma **Supabase Edge Function** (`sempilha-billing`), emitindo licenças **`SP1`** assinadas com criptografia **ECDSA P-256** (tolerância offline de 3 dias e renovação automática no ciclo contratado).
 - Ao concluir o pagamento, o app pode ser ativado em 1 toque via **`sempilha://premium?token=...`** ou colando o código `SP1` em **Ajustes → SemPilha Premium**.
 
 ---
