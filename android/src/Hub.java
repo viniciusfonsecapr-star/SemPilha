@@ -78,7 +78,7 @@ final class Hub {
   if(id==null)return;
   a.runOnUiThread(()->{
    if(a.hub!=this||!a.foreground||!a.hasWindowFocus())return;
-   if(id.equals("home")){a.home();return;}
+   if(id.equals("home")){if(!"home".equals(view))a.home();return;}
    if(id.equals("premium")){a.openPremiumDialog();return;}
    if(id.equals("wifiQuick")){a.projector=false;a.discover();return;}
    if(id.startsWith("tab:")){a.openTab(id.substring(4));return;}

@@ -139,6 +139,7 @@ public class Main extends Activity{
   });
  }
  boolean showHub(String view){
+  closeHub();
   try{hub=new Hub(this,view);return true;}catch(Exception e){return false;}
  }
  void closeHub(){if(hub!=null){Hub old=hub;hub=null;old.close();}}
@@ -578,8 +579,8 @@ public class Main extends Activity{
    dialog.getButton(-1).setEnabled(false);
    keys.execute(()->{
     try{
-     s.writeText(value);
-     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto e Enter enviados. Confira a TV.");}});
+     s.typeText(value);
+     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto enviado. Confira a TV.");}});
     }catch(Exception ex){
      s.failedWrite();
      runOnUiThread(()->{if(keyboardDialog==dialog){dialog.getButton(-1).setEnabled(true);input.setError("Confira a TV antes de repetir.");}});

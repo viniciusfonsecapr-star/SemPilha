@@ -117,12 +117,16 @@ class Wire { static boolean local(String ip){
   return msg(90,msg(1,link));
  }
  static final int IME=4;
+ static final int KEY_SEARCH=84;
  volatile int features;
  private int ime,field;
  private boolean hasIme,hasField;
+ void type(OutputStream out,String value)throws IOException{
+  send(out,text(value));
+ }
  void search(OutputStream out,String value)throws IOException{
   send(out,text(value));
-  send(out,key(66)); // Android KEYCODE_ENTER
+  send(out,key(KEY_SEARCH)); // Android KEYCODE_SEARCH (evita clicar em tecla focada do teclado virtual da TV)
  }
  synchronized byte[] text(String value)throws IOException{
   if((features&IME)==0||value.isEmpty()||value.length()>500)throw new IOException();

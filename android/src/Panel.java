@@ -111,18 +111,27 @@ final class Panel {
   web.evaluateJavascript("sent("+success+","+org.json.JSONObject.quote(message)+")",null);
  }
  @JavascriptInterface public void write(String text){
+  dispatchText(text,false);
+ }
+ @JavascriptInterface public void search(String text){
+  dispatchText(text,true);
+ }
+ private void dispatchText(String text,boolean submitSearch){
   host.runOnUiThread(()->{
    if(host.panel!=this||writing||testing)return;
    if(!host.foreground||!host.hasWindowFocus()||text==null||text.isEmpty()||text.length()>500){
     result(false,"Confira o texto antes de enviar.");return;
    }
-   if(id.equals("demo")){result(true,"Simulação · Texto e Enter");return;}
+   if(id.equals("demo")){result(true,submitSearch?"Simulação · Busca enviada":"Simulação · Texto enviado");return;}
    Tv s=host.tv;
    if(!link.equals("Wi-Fi")||s==null||s.closed||!s.ready){result(false,"Sem conexão. Aguarde e tente novamente.");return;}
    if((s.w.features&Wire.IME)==0){result(false,"A TV não anunciou suporte ao teclado.");return;}
    writing=true;
    host.keys.execute(()->{
-    try{s.writeText(text);host.runOnUiThread(()->result(true,"Texto e Enter enviados. Confira a TV."));}
+    try{
+     if(submitSearch)s.writeText(text);else s.typeText(text);
+     host.runOnUiThread(()->result(true,submitSearch?"Busca enviada para a TV.":"Texto enviado para a TV."));
+    }
     catch(Exception ex){s.failedWrite();host.runOnUiThread(()->result(false,"Conexão interrompida. Confira a TV antes de repetir."));}
    });
   });

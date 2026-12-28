@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
  p.setDefaultTimeout(3000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.addInitScript(()=>{window.actions=[];window.Hub={act:s=>actions.push(s)};window.Brisa={send:s=>actions.push(s),write:s=>actions.push(s)}})
+ await p.addInitScript(()=>{window.actions=[];window.Hub={act:s=>actions.push(s)};window.Brisa={send:s=>actions.push(s),write:s=>actions.push(s),search:s=>actions.push('search:'+s)}})
  const snap=async name=>{
   await p.waitForTimeout(200)
   assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),`${name} overflow @ ${width}`)
@@ -91,11 +91,17 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
  await p.locator('#keyboard').tap()
  assert(await p.locator('#adWrap').isVisible(),'ads visible on Teclado')
  await snap('Teclado')
- // Test virtual QWERTY key tap
+ // Test virtual QWERTY key tap + ?123 symbol toggle
  await p.locator('#query').fill('')
  await p.locator('[data-k="O"]').tap()
  await p.locator('[data-k="I"]').tap()
  assert.equal(await p.locator('#query').inputValue(),'Oi')
+ await p.locator('#kSym').tap()
+ assert.equal(await p.locator('#kSym').innerText(),'ABC')
+ await p.locator('[data-k="1"]').tap()
+ assert.equal(await p.locator('#query').inputValue(),'Oi1')
+ await p.locator('#kSym').tap()
+ assert.equal(await p.locator('#kSym').innerText(),'?123')
 
  // Hide ads again for clean draft tests
  await p.evaluate(()=>show('TV da sala','Wi-Fi','Conectado','',false,true,Array(8).fill(true),true,{tier:'TRIAL_ACTIVE',showAds:false,daysRemaining:7}))
@@ -129,12 +135,13 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
  assert.equal(await p.evaluate(()=>actions.length),n)
  assert(await p.evaluate(()=>actions.filter(x=>x==='erase').length>=3))
  await q.fill('Planeta Terra')
- assert.match(await p.locator('#tip').innerText(),/Enter/)
+ assert.match(await p.locator('#tip').innerText(),/Buscar|teclado/)
  await p.locator('#query').press('Enter')
  assert.equal(await p.evaluate(()=>actions.at(-1)),'Planeta Terra')
  await p.evaluate(()=>sent(false,'Offline'))
  assert.equal(await p.locator('#query').inputValue(),'Planeta Terra')
- await p.locator('#sendText').tap()
+ await p.locator('#kSearch').tap()
+ assert.equal(await p.evaluate(()=>actions.at(-1)),'search:Planeta Terra')
  await p.evaluate(()=>sent(true,'Enviado'))
  assert.equal(await p.locator('#query').inputValue(),'')
  await p.locator('#ring').tap()

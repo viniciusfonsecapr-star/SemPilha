@@ -230,7 +230,7 @@ function edit(on){
   if(el('imeNotice'))el('imeNotice').hidden=imeOk
   if(el('qwerty'))el('qwerty').hidden=!imeOk
   el('sendText').disabled=!imeOk
-  el('tip').textContent=!imeOk?'Troque para Android TV Wi-Fi ou Demonstração para digitar.':el('link').textContent==='Demo'?'Simulação local. Nenhum texto sai do celular.':'Abra a busca na TV. Enviar também pressiona Enter. Evite senhas.'
+  el('tip').textContent=!imeOk?'Troque para Android TV Wi-Fi ou Demonstração para digitar.':el('link').textContent==='Demo'?'Simulação local. Nenhum texto sai do celular.':'Abra o campo na TV. Enviar digita sem clicar no teclado da TV; use Buscar para pesquisar.'
   updateDraft()
  }else{
   el('query').blur()
@@ -298,20 +298,40 @@ function sent(ok,notice){
  if(ok)clearDraft()
  el('tip').textContent=notice
 }
-function submitDraft(){
+function submitDraft(withSearch=false){
  if(el('sendText').disabled||!imeOk)return
  const value=el('query').value
  if(!value.length)return sent(false,'Digite algo antes de enviar.')
  release();el('sendText').disabled=true;el('query').readOnly=true
- if(window.Brisa)Brisa.write(value)
- else sent(true,'Simulação · Texto enviado')
+ if(window.Brisa){
+  if(withSearch&&typeof Brisa.search==='function')Brisa.search(value)
+  else Brisa.write(value)
+ }else sent(true,withSearch?'Simulação · Busca enviada':'Simulação · Texto enviado')
+}
+let symOn=false
+const letterRows=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['Z','X','C','V','B','N','M']]
+const symbolRows=[['1','2','3','4','5','6','7','8','9','0'],['@','#','$','_','&','-','+','(',')'],['*','"',"'",':',';','!','?']]
+function applyKeyboardLayout(){
+ if(typeof document==='undefined'||!document.querySelectorAll)return
+ const rows=symOn?symbolRows:letterRows
+ const krows=document.querySelectorAll('#qwerty .krow')
+ for(let r=0;r<3&&r<krows.length;r++){
+  const btns=krows[r].querySelectorAll('button[data-k]')
+  for(let i=0;i<btns.length&&i<rows[r].length;i++){
+   btns[i].dataset.k=rows[r][i]
+   btns[i].textContent=rows[r][i]
+  }
+ }
+ if(el('kSym'))el('kSym').textContent=symOn?'ABC':'?123'
+ if(el('kShift'))el('kShift').style.opacity=symOn?'0.35':(shiftOn?'1':'0.55')
 }
 el('query').oninput=()=>{release();updateDraft()}
-el('editor').onsubmit=e=>{e.preventDefault();submitDraft()}
-el('kSearch').onclick=submitDraft
+el('editor').onsubmit=e=>{e.preventDefault();submitDraft(false)}
+el('kSearch').onclick=()=>submitDraft(true)
 el('kClear').onclick=clearDraft
-el('kEnter').onclick=submitDraft
-el('kShift').onclick=()=>{shiftOn=!shiftOn;el('kShift').style.opacity=shiftOn?'1':'0.55'}
+el('kEnter').onclick=()=>submitDraft(false)
+el('kShift').onclick=()=>{if(symOn)return;shiftOn=!shiftOn;el('kShift').style.opacity=shiftOn?'1':'0.55'}
+if(el('kSym'))el('kSym').onclick=()=>{symOn=!symOn;applyKeyboardLayout()}
 el('kSys').onclick=()=>{const q=el('query');const native=q.getAttribute('inputmode')==='text';q.setAttribute('inputmode',native?'none':'text');el('kSys').textContent=native?'Teclado nativo':'Sistema ativo';if(!native)q.focus()}
 el('kPaste').onclick=()=>{if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(t=>{if(t){el('query').value=(el('query').value+t).slice(0,500);updateDraft()}}).catch(()=>{el('query').focus()})}else{el('query').focus()}}
 function mode(t){
