@@ -1,30 +1,164 @@
-![SemPilha — Controle para TVs e projetores](docs/banner-play-store.jpg)
+<div align="center">
 
-# SemPilha: Controle Remoto TV (Android)
+![SemPilha — Controle de TV · Android TV, Smart TVs e Projetores](docs/banner-hero-sempilha.jpg)
 
-**[Baixar APK mais recente](https://github.com/viniciusfonsecapr-star/BrisaControle-APK/releases/latest)**
+# SemPilha — Controle de TV
 
-Transforme seu celular Android em um controle remoto completo para **TVs e projetores**. Use por **Wi-Fi, infravermelho (IR) ou Bluetooth**, navegue com o anel direcional ou gestos e digite buscas rapidamente pelo teclado integrado.
+**Transforme seu celular Android em um controle remoto completo para TVs e projetores.**  
+Funciona por **Wi-Fi**, **infravermelho (IR)** e **Bluetooth**, com **navegação por gestos**, **teclado integrado** e **7 dias grátis sem anúncios**.
 
-**Teste grátis por 7 dias sem anúncios.** Após o período inicial, você continua com 100% das funções de controle gratuitamente com anúncios discretos (**Google AdMob**, nunca exibidos na aba **Gestos** nem no teste gráfico), ou pode assinar o **SemPilha Premium (`R$ 4,99/mês`)** para remover os anúncios definitivamente.
+<p>
+  <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest">
+    <img src="https://img.shields.io/badge/Vers%C3%A3o-v0.10-4ADE80?style=for-the-badge&logo=android&logoColor=09130D" alt="Versão v0.10" />
+  </a>
+  <img src="https://img.shields.io/badge/Android-9%2B-1D2327?style=for-the-badge&logo=android&logoColor=4ADE80" alt="Android 9+" />
+  <img src="https://img.shields.io/badge/Conex%C3%B5es-Wi--Fi%20%7C%20IR%20%7C%20Bluetooth-1D2327?style=for-the-badge" alt="Wi-Fi, IR e Bluetooth" />
+  <img src="https://img.shields.io/badge/Teste-7%20dias%20sem%20an%C3%BAncios-38BDF8?style=for-the-badge" alt="7 dias grátis sem anúncios" />
+</p>
 
-> **Atualizando do Brisa Controle?** O aplicativo mantém o mesmo identificador interno (`brisa.controle`) para instalar por cima da versão anterior sem perder seus aparelhos já pareados.
+<p>
+  <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk">
+    <img src="https://img.shields.io/badge/BAIXAR%20APK%20AGORA-SemPilha%200.10-4ADE80?style=for-the-badge&logo=googleplay&logoColor=09130D" alt="Baixar APK SemPilha 0.10" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest">
+    <img src="https://img.shields.io/badge/VER%20RELEASES-Notas%20de%20vers%C3%A3o-2B343A?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Ver releases" />
+  </a>
+</p>
+
+</div>
+
+---
+
+<p align="center">
+  <img src="docs/logo-horizontal.jpg" alt="Logo SemPilha" width="460" />
+</p>
+
+## 💡 O que é o SemPilha Controle de TV?
+
+A pilha acabou bem na hora do filme? O **SemPilha** substitui o controle físico direto no seu celular Android 9+ com uma interface escura confortável para a sala (**Modo Escuro Fosco** `#121619`), resposta rápida e suporte a múltiplos protocolos reais — sem precisar criar conta para controlar sua TV.
+
+- **Sem conta obrigatória:** abra o app, conecte à TV e use na hora.
+- **100% das funções grátis:** D-pad, gestos, teclado, atalhos, infravermelho offline e Bluetooth liberados para todos.
+- **7 dias grátis sem anúncios:** depois do teste inicial, continue usando grátis com banners discretos (**Google AdMob**) ou remova todos os anúncios com o **SemPilha Premium (`R$ 4,99/mês`)**.
+- **Atualização transparente:** se você já usava o antigo *Brisa Controle*, o APK mantém o mesmo identificador interno (`brisa.controle`) para atualizar por cima sem perder os aparelhos já pareados na TV.
+
+---
+
+## 📱 Demonstração das Funções
+
+![Tudo em 4 abas rápidas — Controle, Gestos, Teclado e Aparelhos](docs/banner-funcoes.jpg)
+
+A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas rápidas**:
 
 | Controle | Gestos | Teclado | Aparelhos |
 | :---: | :---: | :---: | :---: |
-| ![Controle](docs/preview-controle.jpg) | ![Gestos](docs/preview-gestos.jpg) | ![Teclado](docs/preview-teclado.jpg) | ![Aparelhos](docs/preview-aparelhos.jpg) |
+| ![Aba Controle](docs/preview-controle.jpg) | ![Aba Gestos](docs/preview-gestos.jpg) | ![Aba Teclado](docs/preview-teclado.jpg) | ![Aba Aparelhos](docs/preview-aparelhos.jpg) |
+| Anel direcional circular com **OK** central, **VOL / CH** verticais, **Mudo**, controles de **Mídia** e menu **Mais opções** (`Netflix`, `Prime Video`, `YouTube`, favorito HTTPS e `Entradas / HDMI`). | Touchpad amplo pontilhado para navegar sem olhar para o celular: deslize para mover o foco e toque para confirmar. **Sempre livre de anúncios** para evitar toques acidentais. | Busca rápida na TV com campo destacado, **teclado QWERTY escuro integrado**, sugestões locais, colar da área de transferência e alternância para o teclado nativo do Android. | Lista organizada de TVs e projetores salvos, **busca automática na rede Wi-Fi**, etiquetas de conexão (**Wi-Fi**, **Infravermelho**, **Bluetooth**) e gerenciamento de perfis. |
 
-## Recursos
+---
 
-- **TVs e projetores** em um único aplicativo (Android 9 ou superior).
-- **Múltiplas conexões:** Android TV / Google TV por Wi-Fi, catálogo Infravermelho offline, Bluetooth HID, PJLink (projetores), Samsung Tizen e LG webOS (experimentais).
-- **4 abas rápidas:** **Controle**, **Gestos**, **Teclado** e **Aparelhos**.
-- **Tema Fósforo Ciano** opcional e **Modo gráfico simples** em Ajustes.
-- **Assinatura mensal `R$ 4,99/mês` (Stripe + Supabase):** ativação automática via deep link (`sempilha://premium?token=...`) ou código `SP1`, com renovação automática mensal enquanto a assinatura estiver ativa.
+## 🔌 Conexões Suportadas & Compatibilidade
 
-## Compilação e configuração de monetização
+![Múltiplas Conexões e Dois Temas Luminosos](docs/banner-conexoes-temas.jpg)
 
-- O APK é compilado via **Gradle** (`gradlew assembleRelease` / `.\build.ps1`) com o SDK do **Google AdMob** integrado.
-- O guia completo de configuração de pagamentos (Stripe Sandbox/Live, Supabase Edge Function `sempilha-billing`), limitação do Stripe Tax no Brasil e troca dos IDs de teste de anúncios está disponível em `docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md` no repositório principal ([BrisaControle / SemPilha](https://github.com/viniciusfonsecapr-star/BrisaControle)).
+| Protocolo / Aparelho | Tipo | Status | O que funciona |
+| :--- | :---: | :---: | :--- |
+| **Android TV / Google TV** | Wi-Fi (TLS) | ✅ Completo | Descoberta automática (`_androidtvremote2._tcp`), pareamento seguro por código, setas, OK, Voltar, Início, volume, mídia, teclado IME, atalhos de apps e reconexão automática (`1s, 2s, 4s, 8s`). |
+| **TVs e Projetores com IR** | Infravermelho | ✅ Offline | Catálogo embarcado com **297 perfis de TV**, **100 de projetores** e **386 mapas extras** (38 kHz / 40 kHz SIRC), além de entrada manual NEC. Requer emissor IR no celular. |
+| **Teclado Bluetooth HID** | Bluetooth | ✅ Completo | Pareamento como teclado HID para aparelhos já vinculados no Android. |
+| **Projetores PJLink** | Wi-Fi (TCP) | ✅ Suportado | Controle de energia, estado e áudio na porta `4352` com autenticação MD5. |
+| **Samsung Tizen & LG webOS** | Wi-Fi (WSS) | 🧪 Experimental | Conexão direta via WebSocket seguro (`8002` / `3001`) com autorização na tela da TV. |
+| **Roku** | — | ℹ️ Política oficial | A Roku restringe comandos ECP de apps de terceiros; use o **catálogo IR** quando o modelo possuir receptor infravermelho. |
 
-Use apenas em aparelhos autorizados. A disponibilidade dos botões e protocolos depende do hardware e do aplicativo aberto na TV.
+---
+
+## 🎨 Personalização & Acessibilidade
+
+| Tema Fósforo Ciano (opcional) | Identidade Visual |
+| :---: | :---: |
+| <img src="docs/tema-ciano.jpg" alt="Tema Fósforo Ciano" width="320" /> | <img src="docs/logo-vertical.jpg" alt="Logo SemPilha Vertical" width="320" /> |
+
+- **Dois temas luminosos:** alterne em **Ajustes** entre o **Verde Fósforo** (`#4ADE80`) padrão e o **Fósforo Ciano** (`#38BDF8`).
+- **Modo gráfico simples:** desativa brilhos e sombras em celulares mais antigos para máxima fluidez.
+- **Repetição ao segurar:** segure setas, volume, mídia ou Voltar para avançar rapidamente.
+- **Retomar último IR:** opção de reabrir direto no último controle infravermelho usado.
+- **Tela inicial dedicada:** identidade escura consistente desde a abertura do app.
+
+<p align="center">
+  <img src="docs/splash-screen.jpg" alt="Splash screen SemPilha" width="220" />
+</p>
+
+---
+
+## 📲 Como Instalar no Android
+
+<table>
+  <tr>
+    <td align="center" width="220">
+      <img src="docs/qr-download-v010.png" alt="QR Code para baixar SemPilha 0.10" width="180" /><br />
+      <sub>Escaneie para baixar o APK</sub>
+    </td>
+    <td>
+      <ol>
+        <li>Baixe o arquivo <strong><a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk">SemPilha-10.apk</a></strong> (ou aponte a câmera do celular para o QR Code ao lado).</li>
+        <li>Toque no arquivo baixado nas notificações ou na pasta <em>Downloads</em>.</li>
+        <li>Se o Android pedir permissão para instalar apps desconhecidos, autorize para o navegador ou gerenciador de arquivos usado.</li>
+        <li>Abra o <strong>SemPilha</strong> e adicione sua TV por Wi-Fi, IR ou Bluetooth.</li>
+      </ol>
+      <p><strong>Requisito:</strong> Android 9 (API 28) ou superior.<br />
+      <strong>Assinatura:</strong> APK Signature Scheme <strong>v3</strong> (mesma chave da versão 0.9 do Brisa Controle).</p>
+    </td>
+  </tr>
+</table>
+
+> **Migrando do Brisa Controle?** Basta instalar o `SemPilha-10.apk` por cima. Como o identificador `brisa.controle` e o certificado de assinatura foram preservados, seus aparelhos salvos e pareamentos continuam funcionando.
+
+---
+
+## 💎 Modelo Gratuito & SemPilha Premium (`R$ 4,99/mês`)
+
+| Recurso | Teste Inicial (7 dias) | Versão Gratuita (pós-7 dias) | SemPilha Premium (`R$ 4,99/mês`) |
+| :--- | :---: | :---: | :---: |
+| Controle Wi-Fi, IR, Bluetooth e PJLink | ✅ | ✅ | ✅ |
+| Gestos, Teclado e Atalhos | ✅ | ✅ | ✅ |
+| Tema Fósforo Ciano e Modo Simples | ✅ | ✅ | ✅ |
+| Anúncios em **Gestos** e **Teste gráfico** | 🚫 Nenhum | 🚫 Nenhum | 🚫 Nenhum |
+| Anúncios discretos (Aparelhos, Controle, Teclado) | 🚫 Nenhum | 🟡 Banner AdMob | 🚫 Nenhum |
+| Ativação automática via deep link / código `SP1` | — | — | ✅ |
+
+- A assinatura mensal é processada via **Stripe** e validada automaticamente por uma **Supabase Edge Function** (`sempilha-billing`), emitindo licenças **`SP1`** assinadas com criptografia **ECDSA P-256** (tolerância offline de 3 dias e renovação automática mensal).
+- Ao concluir o pagamento, o app pode ser ativado em 1 toque via **`sempilha://premium?token=...`** ou colando o código `SP1` em **Ajustes → SemPilha Premium**.
+
+---
+
+## 🔐 Segurança & Privacidade
+
+- **Pareamento autenticado:** comunicação Android TV / Google TV via TLS mútuo com código exibido na tela da TV e chaves guardadas no **Android Keystore**.
+- **Sem backup indevido:** `android:allowBackup="false"` evita cópia automática de chaves locais para fora do aparelho.
+- **Interface offline:** as telas HTML internas da WebView rodam com `setBlockNetworkLoads(true)`, `setAllowFileAccess(false)` e `setAllowContentAccess(false)`.
+- **Travas de produção:** simulações de QA são compiladas desativadas no APK de release (`BuildConfig.DEBUG = false`); nenhum bypass de licença existe na versão publicada.
+- **Zero vazamento de credenciais:** chaves privadas e segredos de webhook vivem exclusivamente no schema isolado do backend (`sempilha_private.secrets`), nunca no APK ou no repositório.
+- **Uso responsável:** utilize apenas em aparelhos autorizados. A disponibilidade de teclas e recursos depende do modelo da TV e do aplicativo aberto.
+
+---
+
+## 🛠️ Implementação & Código-Fonte
+
+| Camada | Tecnologia | Função |
+| :--- | :--- | :--- |
+| **App Android** | Java 8 + Android SDK (`minSdk 28`, `targetSdk 34`, `compileSdk 37`) | Protocolos nativos (Android TV TLS, IR, Bluetooth HID, PJLink, WSS), `AdController` e `BillingSync` |
+| **Build System** | Gradle `9.4.1` / AGP `9.2.1` | Compilação release (`gradlew assembleRelease` / `.\build.ps1`) + `zipalign` + `apksigner` (v1+v2+v3) |
+| **Interface** | WebView local (HTML/CSS/JS offline) | Design system `#121619` / `#4ADE80` / `#38BDF8`, 4 abas fixas e modo gráfico simples |
+| **Anúncios** | Google AdMob (`play-services-ads:23.6.0`) | Banner nativo discreto pós-7 dias (oculto em Gestos e teste gráfico) |
+| **Pagamentos** | Stripe + Supabase Edge Function (`sempilha-billing`) | Assinatura mensal `R$ 4,99/mês`, webhooks HMAC, emissão/renovação de tokens `SP1` ECDSA P-256 |
+| **Versão Web** | React + Vite + TypeScript | Controle/simulador Web, catálogo IR, QR Code e checkout integrado |
+
+- **Código-fonte completo (Android + Web):** [viniciusfonsecapr-star/BrisaControle](https://github.com/viniciusfonsecapr-star/BrisaControle)
+- **Guia de configuração de pagamentos e anúncios (Stripe, Supabase, AdMob/AdSense):** [`docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md`](https://github.com/viniciusfonsecapr-star/BrisaControle/blob/main/docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md)
+- **Canal de atualizações integrado:** `Channel.java` consulta automaticamente as releases deste repositório (`viniciusfonsecapr-star/SemPilha`).
+
+<div align="center">
+  <br />
+  <sub>SemPilha Controle de TV · Atualizado em v0.10</sub>
+</div>
