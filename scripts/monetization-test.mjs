@@ -187,7 +187,7 @@ const T0 = Date.UTC(2026, 11, 1, 12, 0, 0);
 // 7. Billing & Ad defaults
 {
   ok(DEFAULT_BILLING_CONFIG.provider === 'stripe', 'billing provider is stripe');
-  ok(DEFAULT_BILLING_CONFIG.priceLabel === 'R$ 4,99/mês', 'billing priceLabel');
+  ok(DEFAULT_BILLING_CONFIG.priceLabel === 'R$ 7,99/mês', 'billing priceLabel');
   ok(
     DEFAULT_BILLING_CONFIG.checkoutUrl.startsWith('https://buy.stripe.com/'),
     'billing checkoutUrl starts with https://buy.stripe.com/',
@@ -200,12 +200,12 @@ const T0 = Date.UTC(2026, 11, 1, 12, 0, 0);
   ok(DEFAULT_AD_CONFIG.provider === 'house', 'ad provider falls back to house without env');
   ok(DEFAULT_AD_CONFIG.houseBody.includes('R$ 4,99/mês'), 'ad houseBody references R$ 4,99/mês');
   ok(Array.isArray(DEFAULT_BILLING_PLANS) && DEFAULT_BILLING_PLANS.length === 4, '4 billing plans');
-  const q = computePlanDiscount(1290, 3, 499);
-  const s = computePlanDiscount(2290, 6, 499);
-  const a = computePlanDiscount(3990, 12, 499);
-  ok(q.savingsCents === 207 && q.discountPercent === 14, 'quarterly discount math');
-  ok(s.savingsCents === 704 && s.discountPercent === 24, 'semiannual discount math');
-  ok(a.savingsCents === 1998 && a.discountPercent === 33, 'annual discount math');
+  const q = computePlanDiscount(1990, 3, 799);
+  const s = computePlanDiscount(3490, 6, 799);
+  const a = computePlanDiscount(5990, 12, 799);
+  ok(q.savingsCents === 407 && q.discountPercent === 17, 'quarterly discount math');
+  ok(s.savingsCents === 1304 && s.discountPercent === 27, 'semiannual discount math');
+  ok(a.savingsCents === 3598 && a.discountPercent === 38, 'annual discount math');
   ok(
     DEFAULT_BILLING_PLANS.every((p) => p.checkoutUrl.startsWith('https://buy.stripe.com/')),
     'all 4 plans have Stripe checkout URLs',

@@ -80,10 +80,10 @@ sequenceDiagram
 
 | Plano | Ciclo | Preço ID | Payment Link ID | Valor Total | Equiv./mês | Desconto | URL Checkout (Sandbox) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Mensal** | 1 mês | `price_1UrcA8A5zJMr0OTUJITfLM7t` | `plink_1UrcHvA5zJMr0OTUDWaAEp67` | `R$ 4,99` | `R$ 4,99/mês` | — | `https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200` |
-| **Trimestral** | 3 meses | `price_1Urkt8A5zJMr0OTUTAmcgkdK` | `plink_1UrktiA5zJMr0OTUMGnr7XnA` | `R$ 12,90` | `R$ 4,30/mês` | **-14%** (R$ 2,07) | `https://buy.stripe.com/test_5kQ9AS6QDbly7ml6sqcV201` |
-| **Semestral** | 6 meses | `price_1Urkt8A5zJMr0OTUSE70MWUr` | `plink_1UrktjA5zJMr0OTU8EbZVv8x` | `R$ 22,90` | `R$ 3,82/mês` | **-24%** (R$ 7,04) | `https://buy.stripe.com/test_4gMdR8a2P89m365cQOcV202` |
-| **Anual** ⭐ | 12 meses | `price_1Urkt9A5zJMr0OTUXP1WEdcz` | `plink_1UrktkA5zJMr0OTU967r0HsS` | `R$ 39,90` | `R$ 3,33/mês` | **-33%** (R$ 19,98) | `https://buy.stripe.com/test_8x25kC5Mz9dq7ml6sqcV203` |
+| **Mensal** | 1 mês | `price_1Url2YA5zJMr0OTUUx1PbdK3` | `plink_1Url39A5zJMr0OTU8kthm13C` | `R$ 7,99` | `R$ 7,99/mês` | — | `https://buy.stripe.com/test_aFa6oGa2PfBO6ih8AycV204` |
+| **Trimestral** | 3 meses | `price_1Url2ZA5zJMr0OTUVO3wV1G6` | `plink_1Url39A5zJMr0OTUUWNdIzyH` | `R$ 19,90` | `R$ 6,63/mês` | **-17%** (R$ 4,07) | `https://buy.stripe.com/test_eVq28q7UH9dqbCBdUScV205` |
+| **Semestral** | 6 meses | `price_1Url2ZA5zJMr0OTUqqUhtmH4` | `plink_1Url3AA5zJMr0OTUlA6T4TYi` | `R$ 34,90` | `R$ 5,82/mês` | **-27%** (R$ 13,04) | `https://buy.stripe.com/test_7sY3cu0sf75i7mldUScV206` |
+| **Anual** ⭐ | 12 meses | `price_1Url2aA5zJMr0OTUA128hsMv` | `plink_1Url3BA5zJMr0OTU4sQRQ6cr` | `R$ 59,90` | `R$ 4,99/mês` | **-38%** (R$ 35,98) | `https://buy.stripe.com/test_9B600i8YLahufSR2cacV207` |
 
 ### Supabase (`grfolmnvxacyjvnuywzs`)
 

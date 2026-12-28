@@ -87,7 +87,7 @@ export interface BillingProviderConfig {
 export function computePlanDiscount(
   priceCents: number,
   months: number,
-  monthlyBaseCents: number = 499,
+  monthlyBaseCents: number = 799,
 ): { monthlyEquivalentCents: number; savingsCents: number; discountPercent: number } {
   if (months <= 0 || monthlyBaseCents <= 0) {
     return { monthlyEquivalentCents: priceCents, savingsCents: 0, discountPercent: 0 };
@@ -116,7 +116,7 @@ function makePlan(
   const { monthlyEquivalentCents, savingsCents, discountPercent } = computePlanDiscount(
     priceCents,
     months,
-    499,
+    799,
   );
   return {
     id,
@@ -146,43 +146,43 @@ export const DEFAULT_AD_CONFIG: AdProviderConfig = {
   adsenseClient: ADSENSE_CLIENT,
   adsenseSlot: ADSENSE_SLOT,
   houseHeadline: 'Publicidade',
-  houseBody: 'Apoie o SemPilha ou remova anúncios por R$ 4,99/mês.',
+  houseBody: 'Apoie o SemPilha ou remova anúncios a partir de R$ 4,99/mês.',
   houseCta: 'Remover anúncios',
 };
 
 const MONTHLY_URL =
   ENV.VITE_STRIPE_CHECKOUT_URL_MONTHLY?.trim() ||
   ENV.VITE_STRIPE_CHECKOUT_URL?.trim() ||
-  'https://buy.stripe.com/test_00w14m7UH61e9utaIGcV200';
+  'https://buy.stripe.com/test_aFa6oGa2PfBO6ih8AycV204';
 
 export const DEFAULT_BILLING_PLANS: BillingPlan[] = [
-  makePlan('monthly', 1, 'Mensal', 499, MONTHLY_URL, '1 mês'),
+  makePlan('monthly', 1, 'Mensal', 799, MONTHLY_URL, '1 mês'),
   makePlan(
     'quarterly',
     3,
     'Trimestral',
-    1290,
+    1990,
     ENV.VITE_STRIPE_CHECKOUT_URL_QUARTERLY?.trim() ||
-      'https://buy.stripe.com/test_5kQ9AS6QDbly7ml6sqcV201',
-    '-14%',
+      'https://buy.stripe.com/test_eVq28q7UH9dqbCBdUScV205',
+    '-17%',
   ),
   makePlan(
     'semiannual',
     6,
     'Semestral',
-    2290,
+    3490,
     ENV.VITE_STRIPE_CHECKOUT_URL_SEMIANNUAL?.trim() ||
-      'https://buy.stripe.com/test_4gMdR8a2P89m365cQOcV202',
-    '-24%',
+      'https://buy.stripe.com/test_7sY3cu0sf75i7mldUScV206',
+    '-27%',
   ),
   makePlan(
     'annual',
     12,
     'Anual',
-    3990,
+    5990,
     ENV.VITE_STRIPE_CHECKOUT_URL_ANNUAL?.trim() ||
-      'https://buy.stripe.com/test_8x25kC5Mz9dq7ml6sqcV203',
-    'Melhor valor · -33%',
+      'https://buy.stripe.com/test_9B600i8YLahufSR2cacV207',
+    'Melhor valor · -38%',
     true,
   ),
 ];
@@ -197,8 +197,8 @@ export const DEFAULT_BILLING_CONFIG: BillingProviderConfig = {
   verifyEndpoint:
     ENV.VITE_BILLING_ENDPOINT?.trim() ||
     'https://grfolmnvxacyjvnuywzs.supabase.co/functions/v1/sempilha-billing',
-  priceLabel: 'R$ 4,99/mês',
-  planLabel: 'A partir de R$ 3,33/mês · Cancele quando quiser',
+  priceLabel: 'R$ 7,99/mês',
+  planLabel: 'A partir de R$ 4,99/mês · Cancele quando quiser',
   plans: DEFAULT_BILLING_PLANS,
 };
 

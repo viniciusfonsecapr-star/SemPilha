@@ -45,10 +45,10 @@ A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Andro
 1. **Período inicial (7 dias):** 100% dos recursos e zero anúncios a partir do primeiro uso, com proteção anti-rollback do relógio (`effectiveNow` / `maxSeenAt`).
 2. **Versão gratuita (pós-7 dias):** exibe um banner discreto acima da barra de 4 abas em **Aparelhos**, **Controle** e **Teclado** (nunca em **Gestos** e nunca durante o teste gráfico). Na Web usa Google AdSense quando `VITE_ADSENSE_CLIENT` e `VITE_ADSENSE_SLOT` estão configurados (senão banner *house*); no Android usa **Google AdMob** (`play-services-ads:23.6.0`).
 3. **SemPilha Controle de TV Premium (4 planos recorrentes):**
-   - **Mensal (1 mês):** `R$ 4,99` (`R$ 4,99/mês`)
-   - **Trimestral (3 meses):** `R$ 12,90` (`R$ 4,30/mês` · **-14%**, economia de `R$ 2,07`)
-   - **Semestral (6 meses):** `R$ 22,90` (`R$ 3,82/mês` · **-24%**, economia de `R$ 7,04`)
-   - **Anual (12 meses):** `R$ 39,90` (`R$ 3,33/mês` · **-33%**, economia de `R$ 19,98`)
+   - **Mensal (1 mês):** `R$ 7,99` (`R$ 7,99/mês`)
+   - **Trimestral (3 meses):** `R$ 19,90` (`R$ 6,63/mês` · **-17%**, economia de `R$ 4,07`)
+   - **Semestral (6 meses):** `R$ 34,90` (`R$ 5,82/mês` · **-27%**, economia de `R$ 13,04`)
+   - **Anual (12 meses):** `R$ 59,90` (`R$ 4,99/mês` · **-38%**, economia de `R$ 35,98`)
    - Processado via **Stripe** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` ECDSA P-256 com tolerância de 3 dias e renovação automática conforme `current_period_end`.
 4. **Hardening de produção:** o seletor de simulação QA fica habilitado **somente** em builds de desenvolvimento (`BuildConfig.DEBUG` no Android e `import.meta.env.DEV` / `!PROD` na Web).
    - **Documentação completa (Stripe Sandbox, Go-Live e IDs de produção):** [Configurar Pagamentos e Anúncios](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md).

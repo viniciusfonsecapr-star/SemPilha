@@ -176,11 +176,11 @@ public class Test {
   ok(!Monetization.shouldRefresh(lifeTok,t0+100*Monetization.DAY_MS,ecPub));
   ok(!Monetization.shouldRefresh(expTok,t0+4*Monetization.DAY_MS,ecPub));
   ok(!Monetization.shouldRefresh(subTok,t0+6*Monetization.DAY_MS,Base64.getEncoder().encodeToString(otherEc.getPublic().getEncoded())));
-  ok("R$ 4,99/mês".equals(Monetization.PRICE_LABEL));
+  ok("R$ 7,99/mês".equals(Monetization.PRICE_LABEL));
   ok(Monetization.CHECKOUT_URL.startsWith("https://buy.stripe.com/"));
   ok(Monetization.VERIFY_BASE_URL.contains("sempilha-billing"));
   ok(Monetization.PLANS.length==4);
-  ok(Monetization.PLANS[0].discountPercent==0&&Monetization.PLANS[1].discountPercent==14&&Monetization.PLANS[2].discountPercent==24&&Monetization.PLANS[3].discountPercent==33);
+  ok(Monetization.PLANS[0].discountPercent==0&&Monetization.PLANS[1].discountPercent==17&&Monetization.PLANS[2].discountPercent==27&&Monetization.PLANS[3].discountPercent==38);
   for(Monetization.Plan pl:Monetization.PLANS)ok(pl.checkoutUrl.startsWith("https://buy.stripe.com/"));
   // Channel accepts both BrisaControle-N.apk and SemPilha-N.apk
   Channel cOld=Channel.parse("{\"draft\":false,\"prerelease\":false,\"tag_name\":\"v0.10\",\"assets\":[{\"name\":\"BrisaControle-10.apk\",\"state\":\"uploaded\",\"browser_download_url\":\"https://github.com/viniciusfonsecapr-star/SemPilha/releases/download/v0.10/BrisaControle-10.apk\"}]}");
