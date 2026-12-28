@@ -41,10 +41,16 @@ Invoke-BuildTool .\gradlew.bat assembleRelease --no-daemon
 
 $apkOut=Get-ChildItem "build/gradle-out/outputs/apk/release/*.apk" -ErrorAction Stop | Select-Object -First 1
 if (!$apkOut) { throw "APK release não encontrado em build/gradle-out/outputs/apk/release/" }
-Copy-Item -Force $apkOut.FullName "BrisaControle-10.apk"
 
+$zipalign=Join-Path $Tools "zipalign.exe"
 $apksigner=Join-Path $Tools "lib\apksigner.jar"
 if (!(Test-Path $apksigner)) {
  $apksigner=(Get-ChildItem "$Sdk/build-tools" -Filter apksigner.jar -Recurse -ErrorAction Stop | Sort-Object FullName -Descending | Select-Object -First 1).FullName
 }
-Invoke-BuildTool java -jar $apksigner verify --verbose BrisaControle-10.apk
+if (Test-Path $zipalign) {
+ Invoke-BuildTool $zipalign -f -p 4 $apkOut.FullName "build/aligned.apk"
+} else {
+ Copy-Item -Force $apkOut.FullName "build/aligned.apk"
+}
+Invoke-BuildTool java -jar $apksigner sign --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --ks build/debug.jks --ks-pass pass:android --out BrisaControle-10.apk build/aligned.apk
+Invoke-BuildTool java -jar $apksigner verify --verbose --print-certs BrisaControle-10.apk
