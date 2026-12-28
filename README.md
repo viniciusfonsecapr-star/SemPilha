@@ -116,14 +116,14 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 
 ---
 
-## 💎 Modelo Gratuito & Planos Premium (a partir de `R$ 3,33/mês`)
+## 💎 Modelo Gratuito & Planos Premium (a partir de `R$ 4,99/mês`)
 
 | Plano | Cobrança Total | Valor / mês | Desconto | Economia vs Mensal |
 | :--- | :---: | :---: | :---: | :---: |
-| **Mensal (1 mês)** | `R$ 4,99` | `R$ 4,99/mês` | — | Sem fidelidade |
-| **Trimestral (3 meses)** | `R$ 12,90` | `R$ 4,30/mês` | **-14%** | Economize `R$ 2,07` |
-| **Semestral (6 meses)** | `R$ 22,90` | `R$ 3,82/mês` | **-24%** | Economize `R$ 7,04` |
-| **Anual (12 meses)** ⭐ | `R$ 39,90` | `R$ 3,33/mês` | **-33%** | Economize `R$ 19,98` |
+| **Mensal (1 mês)** | `R$ 7,99` | `R$ 7,99/mês` | — | Sem fidelidade |
+| **Trimestral (3 meses)** | `R$ 19,90` | `R$ 6,63/mês` | **-17%** | Economize `R$ 4,07` |
+| **Semestral (6 meses)** | `R$ 34,90` | `R$ 5,82/mês` | **-27%** | Economize `R$ 13,04` |
+| **Anual (12 meses)** ⭐ | `R$ 59,90` | `R$ 4,99/mês` | **-38%** | Economize `R$ 35,98` |
 
 | Recurso | Teste Inicial (7 dias) | Versão Gratuita (pós-7 dias) | SemPilha Premium |
 | :--- | :---: | :---: | :---: |
