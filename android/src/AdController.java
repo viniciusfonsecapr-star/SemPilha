@@ -75,15 +75,11 @@ final class AdController {
   container.addView(adDivider,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,dp(1)));
   premiumStrip=new TextView(host);
   premiumStrip.setText("Não quer anúncios? Premium a partir de R$ 4,99/mês · Ver planos ›");
-  premiumStrip.setTextColor(0xff4ade80);
-  premiumStrip.setTextSize(TypedValue.COMPLEX_UNIT_SP,11);
-  premiumStrip.setGravity(Gravity.CENTER);
-  premiumStrip.setBackgroundColor(0xff161c20);
-  premiumStrip.setPadding(dp(10),dp(4),dp(10),dp(4));
   premiumStrip.setClickable(true);
   premiumStrip.setFocusable(true);
   premiumStrip.setVisibility(View.GONE);
   premiumStrip.setOnClickListener(v->host.openPremiumDialog());
+  applyStripStyle();
   container.addView(premiumStrip,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
   bannerFrame=new FrameLayout(host);
   bannerFrame.setBackgroundColor(0xff121619);
@@ -98,15 +94,24 @@ final class AdController {
   return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,value,host.getResources().getDisplayMetrics()));
  }
 
+ private void applyStripStyle(){
+  boolean compact=profile==BannerProfile.COMPACT;
+  premiumStrip.setGravity(Gravity.CENTER);
+  premiumStrip.setTextSize(TypedValue.COMPLEX_UNIT_SP,compact?10:11);
+  premiumStrip.setTextColor(compact?0xff86efac:0xff4ade80);
+  premiumStrip.setBackgroundColor(compact?0xff14191d:0xff161c20);
+  premiumStrip.setPadding(dp(10),dp(compact?2:4),dp(10),dp(compact?2:4));
+ }
+
  private AdSize resolveBannerSize(){
   if(profile==BannerProfile.LARGE)return AdSize.LARGE_BANNER;
-  if(profile==BannerProfile.COMPACT)return AdSize.BANNER;
   try{
    DisplayMetrics dm=host.getResources().getDisplayMetrics();
    float density=dm.density>0?dm.density:1f;
    int widthDp=Math.round(dm.widthPixels/density);
    if(widthDp<320)widthDp=320;
    if(widthDp>468)widthDp=468;
+   if(profile==BannerProfile.COMPACT)return AdSize.getInlineAdaptiveBannerAdSize(widthDp,50);
    return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(host,widthDp);
   }catch(Throwable ignored){
    return AdSize.BANNER;
@@ -116,6 +121,7 @@ final class AdController {
  void setProfile(BannerProfile next){
   if(next==null||next==profile)return;
   profile=next;
+  applyStripStyle();
   loaded=false;
   if(adView!=null){
    AdView old=adView;
