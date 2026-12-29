@@ -98,8 +98,9 @@ if (cfg) {
       );
       assert(
         typeof plan.checkoutUrl === "string" &&
-          plan.checkoutUrl.startsWith("https://buy.stripe.com/"),
-        `Plano '${id}' sem checkoutUrl Stripe válido`
+          plan.checkoutUrl.startsWith("https://buy.stripe.com/") &&
+          !plan.checkoutUrl.includes("/test_"),
+        `Plano '${id}' sem checkoutUrl Stripe Live válido`
       );
     }
   }
@@ -148,6 +149,12 @@ assert(
 assert(
   combined["app.js"].includes("deepLinkBase"),
   "app.js não usa deepLinkBase"
+);
+
+assert(
+  fs.existsSync(path.join(siteDir, "app-ads.txt")) &&
+    fs.readFileSync(path.join(siteDir, "app-ads.txt"), "utf8").includes("pub-3561706587122589"),
+  "app-ads.txt ausente ou sem publisher ID do AdMob"
 );
 
 if (errors.length > 0) {

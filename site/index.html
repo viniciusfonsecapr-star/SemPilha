@@ -494,8 +494,10 @@ ECCA6F8393599DEE5E071F8916F009F8BC8D935F885897C69FBE9164E7F86D35</pre>
                 </ul>
 
                 <p class="note-box">
-                  Os anúncios da versão gratuita <strong>nunca</strong> são exibidos na aba
-                  <strong>Gestos</strong> (touchpad) nem durante o teste de qualidade gráfica.
+                  Após os <strong>7&nbsp;dias grátis</strong>, a versão gratuita exibe banners
+                  proporcionais discretos nas telas de uso (sem anúncios em tela cheia na tela
+                  inicial). O período de teste, o diagnóstico gráfico e o
+                  <strong>SemPilha Premium</strong> ficam com <strong>0&nbsp;anúncios</strong>.
                 </p>
               </div>
             </div>
@@ -564,20 +566,21 @@ ECCA6F8393599DEE5E071F8916F009F8BC8D935F885897C69FBE9164E7F86D35</pre>
             <!-- Integração de Pagamento e Ativação -->
             <div class="billing-panel" id="ativacao">
               <div>
-                <h4>Integração de pagamento pronta para o app</h4>
+                <h4>Pagamento seguro em produção (Stripe)</h4>
                 <p>
-                  Este site reutiliza a mesma estrutura de cobrança já integrada ao
-                  <strong>SemPilha Controle de TV</strong>: Stripe Payment Links, Supabase Edge
-                  Function <code translate="no">sempilha-billing</code> e licença criptográfica <code translate="no">SP1</code>.
+                  Os 4 planos recorrentes (<strong>Mensal R$&nbsp;7,99</strong>,
+                  <strong>Trimestral R$&nbsp;19,90</strong>, <strong>Semestral R$&nbsp;34,90</strong>
+                  e <strong>Anual R$&nbsp;59,90</strong> · R$&nbsp;4,99/mês) já estão ativos em
+                  produção com ativação instantânea em 1&nbsp;toque no app Android.
                 </p>
                 <ol class="billing-steps">
                   <li>Escolha o ciclo desejado (mensal, trimestral, semestral ou anual).</li>
-                  <li>Conclua o pagamento seguro pelo Stripe Checkout.</li>
+                  <li>Conclua o pagamento seguro pelo Stripe Checkout (cancele quando quiser).</li>
                   <li>
-                    Ao retornar com <code translate="no">?session_id=cs_…</code>, o site consulta
-                    <code translate="no">/token?session_id=…</code> e libera o código <code translate="no">SP1</code>.
+                    Ao concluir, sua licença <code translate="no">SP1</code> é gerada
+                    automaticamente — toque em <strong>Ativar no App Android</strong>.
                   </li>
-                  <li>Toque em <strong>Abrir no App Android</strong> para ativar automaticamente.</li>
+                  <li>Você também pode colar o código <code translate="no">SP1</code> ou o <code translate="no">session_id</code> ao lado para validar.</li>
                 </ol>
               </div>
 
@@ -621,7 +624,7 @@ ECCA6F8393599DEE5E071F8916F009F8BC8D935F885897C69FBE9164E7F86D35</pre>
               <div class="download-head">
                 <div>
                   <h3 translate="no">SemPilha Controle de TV v0.10</h3>
-                  <p class="download-meta">Arquivo: <code translate="no">SemPilha-10.apk</code> · ~14,1&nbsp;MB · Grátis + Premium</p>
+                  <p class="download-meta">Arquivo: <code translate="no">SemPilha-10.apk</code> · ~14,2&nbsp;MB · Grátis + Premium</p>
                 </div>
                 <span class="compare-tag">Celular</span>
               </div>
@@ -661,7 +664,7 @@ ECCA6F8393599DEE5E071F8916F009F8BC8D935F885897C69FBE9164E7F86D35</pre>
               <details class="checksum-details">
                 <summary>Verificar integridade (SHA-256)</summary>
                 <pre id="ctrlSha256">Get-FileHash .\SemPilha-10.apk -Algorithm SHA256
-3534183B6216A709A1CD044D926DF6EF0CCD9F548E606E6E0181C70C31683F80</pre>
+30236E8FDE422BE3CAE5EB2A54EE3F97968D410BF24666CC86BC3C4048819966</pre>
               </details>
             </article>
 

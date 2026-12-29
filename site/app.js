@@ -116,6 +116,13 @@
     }
   });
 
+  const ctrlShaEl = document.getElementById("ctrlSha256");
+  const ctrlShaVal = getByPath(CFG, "downloads.controle.sha256");
+  const ctrlApkName = getByPath(CFG, "downloads.controle.apkName") || "SemPilha-10.apk";
+  if (ctrlShaEl && typeof ctrlShaVal === "string" && ctrlShaVal.trim()) {
+    ctrlShaEl.textContent = `Get-FileHash .\\${ctrlApkName} -Algorithm SHA256\n${ctrlShaVal.trim()}`;
+  }
+
   /* ------------------------------------------------------------------
    * 3. Galerias interativas (SemPilha OS + SemPilha Controle)
    * ------------------------------------------------------------------ */
@@ -156,7 +163,7 @@
     gestos: {
       src: "assets/controle/preview-gestos.jpg",
       alt: "Aba Gestos do SemPilha Controle de TV com touchpad pontilhado",
-      caption: "Aba Gestos: touchpad pontilhado amplo para navegar sem olhar — sempre livre de anúncios.",
+      caption: "Aba Gestos: touchpad pontilhado amplo para navegar sem olhar — com banner discreto proporcional separado abaixo do dock.",
     },
     teclado: {
       src: "assets/controle/preview-teclado.jpg",
@@ -307,7 +314,9 @@
       btn.type = "button";
       btn.className = `btn btn-block ${plan.destaque ? "btn-primary" : "btn-secondary"}`;
       btn.textContent = checkoutValido
-        ? `Assinar ${plan.nome}`
+        ? precoLimpo
+          ? `Assinar ${plan.nome} · ${precoLimpo}`
+          : `Assinar ${plan.nome}`
         : `Plano ${plan.nome} em breve`;
 
       btn.addEventListener("click", () => {
