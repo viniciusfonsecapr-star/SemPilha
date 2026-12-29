@@ -1,7 +1,7 @@
 package brisa.controle;
 import org.json.*;
 final class Channel {
- static final String REPO="viniciusfonsecapr-star/SemPilha";
+ static final String REPO="viniciusfonsecapr-star/SemPilha-Controle";
  static final String API="https://api.github.com/repos/"+REPO+"/releases/latest";
  static final String SITE="https://github.com/"+REPO+"/releases/";
  final int code;

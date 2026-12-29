@@ -8,7 +8,7 @@
 Funciona por **Wi-Fi**, **infravermelho (IR)** e **Bluetooth**, com **navegação por gestos**, **teclado integrado** e **7 dias grátis sem anúncios**.
 
 <p>
-  <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest">
+  <a href="https://github.com/viniciusfonsecapr-star/SemPilha-Controle/releases/latest">
     <img src="https://img.shields.io/badge/Vers%C3%A3o-v0.10-4ADE80?style=for-the-badge&logo=android&logoColor=09130D" alt="Versão v0.10" />
   </a>
   <img src="https://img.shields.io/badge/Android-9%2B-1D2327?style=for-the-badge&logo=android&logoColor=4ADE80" alt="Android 9+" />
@@ -17,15 +17,15 @@ Funciona por **Wi-Fi**, **infravermelho (IR)** e **Bluetooth**, com **navegaçã
 </p>
 
 <p>
-  <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk">
+  <a href="https://github.com/viniciusfonsecapr-star/SemPilha-Controle/releases/latest/download/SemPilha-10.apk">
     <img src="https://img.shields.io/badge/BAIXAR%20APK%20AGORA-SemPilha%200.10-4ADE80?style=for-the-badge&logo=googleplay&logoColor=09130D" alt="Baixar APK SemPilha 0.10" />
   </a>
   &nbsp;
-  <a href="https://sempilha-site-preview.vercel.app">
+  <a href="https://sempilha-site-preview.vercel.app/#controle">
     <img src="https://img.shields.io/badge/SITE%20OFICIAL-SemPilha-38BDF8?style=for-the-badge&logo=vercel&logoColor=09130D" alt="Site Oficial SemPilha" />
   </a>
   &nbsp;
-  <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest">
+  <a href="https://github.com/viniciusfonsecapr-star/SemPilha-Controle/releases/latest">
     <img src="https://img.shields.io/badge/VER%20RELEASES-Notas%20de%20vers%C3%A3o-2B343A?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Ver releases" />
   </a>
 </p>
@@ -105,7 +105,7 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
     </td>
     <td>
       <ol>
-        <li>Baixe o arquivo <strong><a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk">SemPilha-10.apk</a></strong> (ou aponte a câmera do celular para o QR Code ao lado).</li>
+        <li>Baixe o arquivo <strong><a href="https://github.com/viniciusfonsecapr-star/SemPilha-Controle/releases/latest/download/SemPilha-10.apk">SemPilha-10.apk</a></strong> (ou aponte a câmera do celular para o QR Code ao lado).</li>
         <li>Toque no arquivo baixado nas notificações ou na pasta <em>Downloads</em>.</li>
         <li>Se o Android pedir permissão para instalar apps desconhecidos, autorize para o navegador ou gerenciador de arquivos usado.</li>
         <li>Abra o <strong>SemPilha</strong> e adicione sua TV por Wi-Fi, IR ou Bluetooth.</li>
@@ -169,10 +169,10 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 | **Versão Web** | React + Vite + TypeScript | Controle/simulador Web, catálogo IR, QR Code e checkout integrado |
 
 - **Site oficial (SemPilha OS + Controle de TV):** [sempilha-site-preview.vercel.app](https://sempilha-site-preview.vercel.app)
-- **Ecossistema — SemPilha OS (launcher para TV):** [viniciusfonsecapr-star/Sem-Pilha-OS](https://github.com/viniciusfonsecapr-star/Sem-Pilha-OS)
-- **Código-fonte unificado (Android + Web + Site + Supabase):** neste repositório ([viniciusfonsecapr-star/SemPilha](https://github.com/viniciusfonsecapr-star/SemPilha))
+- **Ecossistema — SemPilha OS (sistema/launcher para TV):** [viniciusfonsecapr-star/SemPilha-OS](https://github.com/viniciusfonsecapr-star/SemPilha-OS)
+- **Código-fonte unificado (Android + Web + Site + Supabase):** neste repositório ([viniciusfonsecapr-star/SemPilha-Controle](https://github.com/viniciusfonsecapr-star/SemPilha-Controle))
 - **Guia de configuração de pagamentos e anúncios (Stripe, Supabase, AdMob/AdSense):** [`docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md`](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md)
-- **Canal de atualizações integrado:** `Channel.java` consulta automaticamente as releases deste repositório (`viniciusfonsecapr-star/SemPilha`).
+- **Canal de atualizações integrado:** `Channel.java` consulta automaticamente as releases deste repositório (`viniciusfonsecapr-star/SemPilha-Controle`).
 
 ### Como rodar e testar (repositório único)
 

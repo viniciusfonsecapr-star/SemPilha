@@ -62,12 +62,12 @@ assert(Boolean(cfg), "SEMPILHA_CONFIG não definido");
 if (cfg) {
   assert(
     cfg.downloads?.os?.apkUrl ===
-      "https://github.com/viniciusfonsecapr-star/Sem-Pilha-OS/releases/download/v0.9/tv.apk",
+      "https://github.com/viniciusfonsecapr-star/SemPilha-OS/releases/download/v0.9/tv.apk",
     "URL de download do SemPilha OS incorreta"
   );
   assert(
     cfg.downloads?.controle?.apkUrl ===
-      "https://github.com/viniciusfonsecapr-star/SemPilha/releases/download/v0.10/SemPilha-10.apk",
+      "https://github.com/viniciusfonsecapr-star/SemPilha-Controle/releases/download/v0.10/SemPilha-10.apk",
     "URL de download do SemPilha Controle incorreta"
   );
   assert(
