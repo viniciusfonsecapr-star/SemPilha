@@ -153,7 +153,7 @@ export const DEFAULT_AD_CONFIG: AdProviderConfig = {
 const MONTHLY_URL =
   ENV.VITE_STRIPE_CHECKOUT_URL_MONTHLY?.trim() ||
   ENV.VITE_STRIPE_CHECKOUT_URL?.trim() ||
-  'https://buy.stripe.com/test_aFa6oGa2PfBO6ih8AycV204';
+  'https://buy.stripe.com/dRmdR85QX2Spgek9nUabK00';
 
 export const DEFAULT_BILLING_PLANS: BillingPlan[] = [
   makePlan('monthly', 1, 'Mensal', 799, MONTHLY_URL, '1 mês'),
@@ -163,7 +163,7 @@ export const DEFAULT_BILLING_PLANS: BillingPlan[] = [
     'Trimestral',
     1990,
     ENV.VITE_STRIPE_CHECKOUT_URL_QUARTERLY?.trim() ||
-      'https://buy.stripe.com/test_eVq28q7UH9dqbCBdUScV205',
+      'https://buy.stripe.com/cNi00i9398cJ1jq43AabK01',
     '-17%',
   ),
   makePlan(
@@ -172,7 +172,7 @@ export const DEFAULT_BILLING_PLANS: BillingPlan[] = [
     'Semestral',
     3490,
     ENV.VITE_STRIPE_CHECKOUT_URL_SEMIANNUAL?.trim() ||
-      'https://buy.stripe.com/test_7sY3cu0sf75i7mldUScV206',
+      'https://buy.stripe.com/bJe3cu4MT8cJ2nu43AabK02',
     '-27%',
   ),
   makePlan(
@@ -181,7 +181,7 @@ export const DEFAULT_BILLING_PLANS: BillingPlan[] = [
     'Anual',
     5990,
     ENV.VITE_STRIPE_CHECKOUT_URL_ANNUAL?.trim() ||
-      'https://buy.stripe.com/test_9B600i8YLahufSR2cacV207',
+      'https://buy.stripe.com/fZueVcgvB2Sp7HO2ZwabK03',
     'Melhor valor · -38%',
     true,
   ),

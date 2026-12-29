@@ -8,7 +8,7 @@
 <uses-feature android:name="android.hardware.consumerir" android:required="false"/>
 <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
 <application android:label="SemPilha Controle de TV" android:theme="@style/Brisa" android:icon="@mipmap/ic_launcher" android:allowBackup="false">
-<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
+<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3561706587122589~5736685907"/>
 <activity android:name=".Main" android:exported="true" android:launchMode="singleTask">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="sempilha" android:host="premium"/></intent-filter>

@@ -43,7 +43,7 @@ window.SEMPILHA_CONFIG = {
       sourceRepoUrl: "https://github.com/viniciusfonsecapr-star/BrisaControle",
       issuesUrl: "https://github.com/viniciusfonsecapr-star/SemPilha/issues",
       sizeLabel: "14,2 MB",
-      sha256: "8E543D3E8AB99B6109AB23F6A847E44F28DA9F8259F784E39846282BD302967C",
+      sha256: "30236E8FDE422BE3CAE5EB2A54EE3F97968D410BF24666CC86BC3C4048819966",
     },
   },
 
@@ -56,10 +56,8 @@ window.SEMPILHA_CONFIG = {
     deepLinkBase: "sempilha://premium",
     trialDays: 7,
 
-    // Preços e Payment Links espelhados de `BrisaControle/src/Monetization.java` e
-    // `build/showcase/src/lib/monetization.ts`.
-    // ATENÇÃO: as URLs abaixo são links Stripe Sandbox (`test_...`). Troque pelos links Live
-    // (`https://buy.stripe.com/...` sem `test_`) no Go-Live.
+    // Preços e Payment Links Live de produção espelhados de `BrisaControle/src/Monetization.java`
+    // e `build/showcase/src/lib/monetization.ts`.
     plans: [
       {
         id: "mensal",
@@ -70,7 +68,7 @@ window.SEMPILHA_CONFIG = {
         preco: "R$ 7,99",
         equivalenteMensal: "R$ 7,99/mês",
         economia: "Sem fidelidade",
-        checkoutUrl: "https://buy.stripe.com/test_aFa6oGa2PfBO6ih8AycV204",
+        checkoutUrl: "https://buy.stripe.com/dRmdR85QX2Spgek9nUabK00",
         destaque: false,
         badge: "1 mês",
       },
@@ -83,7 +81,7 @@ window.SEMPILHA_CONFIG = {
         preco: "R$ 19,90",
         equivalenteMensal: "R$ 6,63/mês",
         economia: "Economize R$ 4,07",
-        checkoutUrl: "https://buy.stripe.com/test_eVq28q7UH9dqbCBdUScV205",
+        checkoutUrl: "https://buy.stripe.com/cNi00i9398cJ1jq43AabK01",
         destaque: false,
         badge: "-17%",
       },
@@ -96,7 +94,7 @@ window.SEMPILHA_CONFIG = {
         preco: "R$ 34,90",
         equivalenteMensal: "R$ 5,82/mês",
         economia: "Economize R$ 13,04",
-        checkoutUrl: "https://buy.stripe.com/test_7sY3cu0sf75i7mldUScV206",
+        checkoutUrl: "https://buy.stripe.com/bJe3cu4MT8cJ2nu43AabK02",
         destaque: false,
         badge: "-27%",
       },
@@ -109,7 +107,7 @@ window.SEMPILHA_CONFIG = {
         preco: "R$ 59,90",
         equivalenteMensal: "R$ 4,99/mês",
         economia: "Economize R$ 35,98",
-        checkoutUrl: "https://buy.stripe.com/test_9B600i8YLahufSR2cacV207",
+        checkoutUrl: "https://buy.stripe.com/fZueVcgvB2Sp7HO2ZwabK03",
         destaque: true,
         badge: "Melhor valor · -38%",
       },

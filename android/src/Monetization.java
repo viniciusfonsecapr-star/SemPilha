@@ -21,7 +21,7 @@ final class Monetization {
  static final String PUBLIC_KEY_SPKI_B64=
   "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExQGHjY7/CREMzW3iWI4hT4D5L8bXLH15imFnkDCoVBEtS71UHOl5Tx2nZBIUiClNSag1yDDjbgfUREX5c0t34w==";
  /** Configure com sua URL HTTPS de checkout (Stripe Payment Link). */
- static String CHECKOUT_URL="https://buy.stripe.com/test_aFa6oGa2PfBO6ih8AycV204";
+ static String CHECKOUT_URL="https://buy.stripe.com/dRmdR85QX2Spgek9nUabK00";
  static final String VERIFY_BASE_URL="https://grfolmnvxacyjvnuywzs.supabase.co/functions/v1/sempilha-billing";
  static final String PRICE_LABEL="R$ 7,99/mês";
 
@@ -44,10 +44,10 @@ final class Monetization {
  }
 
  static final Plan[] PLANS=new Plan[]{
-  new Plan("monthly","Mensal (1 mês)",1,799,"R$ 7,99","R$ 7,99/mês","Sem fidelidade","https://buy.stripe.com/test_aFa6oGa2PfBO6ih8AycV204","1 mês"),
-  new Plan("quarterly","Trimestral (3 meses)",3,1990,"R$ 19,90","R$ 6,63/mês","Economize R$ 4,07","https://buy.stripe.com/test_eVq28q7UH9dqbCBdUScV205","-17%"),
-  new Plan("semiannual","Semestral (6 meses)",6,3490,"R$ 34,90","R$ 5,82/mês","Economize R$ 13,04","https://buy.stripe.com/test_7sY3cu0sf75i7mldUScV206","-27%"),
-  new Plan("annual","Anual (12 meses)",12,5990,"R$ 59,90","R$ 4,99/mês","Economize R$ 35,98","https://buy.stripe.com/test_9B600i8YLahufSR2cacV207","Melhor valor · -38%")
+  new Plan("monthly","Mensal (1 mês)",1,799,"R$ 7,99","R$ 7,99/mês","Sem fidelidade","https://buy.stripe.com/dRmdR85QX2Spgek9nUabK00","1 mês"),
+  new Plan("quarterly","Trimestral (3 meses)",3,1990,"R$ 19,90","R$ 6,63/mês","Economize R$ 4,07","https://buy.stripe.com/cNi00i9398cJ1jq43AabK01","-17%"),
+  new Plan("semiannual","Semestral (6 meses)",6,3490,"R$ 34,90","R$ 5,82/mês","Economize R$ 13,04","https://buy.stripe.com/bJe3cu4MT8cJ2nu43AabK02","-27%"),
+  new Plan("annual","Anual (12 meses)",12,5990,"R$ 59,90","R$ 4,99/mês","Economize R$ 35,98","https://buy.stripe.com/fZueVcgvB2Sp7HO2ZwabK03","Melhor valor · -38%")
  };
 
  static final class Status {

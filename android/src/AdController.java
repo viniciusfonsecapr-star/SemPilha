@@ -33,8 +33,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class AdController {
  enum BannerProfile { LARGE, ADAPTIVE, COMPACT }
 
- static final String BANNER_UNIT_ID="ca-app-pub-3940256099942544/6300978111";
- static final String INTERSTITIAL_UNIT_ID="ca-app-pub-3940256099942544/1033173712";
+ static final String TEST_BANNER_UNIT_ID="ca-app-pub-3940256099942544/6300978111";
+ static final String TEST_INTERSTITIAL_UNIT_ID="ca-app-pub-3940256099942544/1033173712";
+ static final String PROD_BANNER_UNIT_ID="ca-app-pub-3561706587122589/7923031398";
+ static final String PROD_INTERSTITIAL_UNIT_ID="ca-app-pub-3561706587122589/3267123592";
+ static final String BANNER_UNIT_ID=BuildConfig.DEBUG?TEST_BANNER_UNIT_ID:PROD_BANNER_UNIT_ID;
+ static final String INTERSTITIAL_UNIT_ID=BuildConfig.DEBUG?TEST_INTERSTITIAL_UNIT_ID:PROD_INTERSTITIAL_UNIT_ID;
  static final long INTERSTITIAL_COOLDOWN_MS=30_000L;
  static final int INTERSTITIAL_EVERY_N_TRANSITIONS=3;
 
