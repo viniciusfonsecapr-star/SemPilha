@@ -4,9 +4,9 @@
 
 # SemPilha Controle de TV (Código-Fonte Android + Web)
 
-A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Android ou navegador em um controle remoto completo para **TVs e projetores**, com **Wi-Fi, infravermelho (IR) e Bluetooth**, navegação por **gestos**, **teclado integrado** e **7 dias grátis sem anúncios** (seguidos de versão gratuita com anúncios discretos ou assinatura **SemPilha Premium** por **R$ 4,99/mês** sem anúncios).
+A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Android ou navegador em um controle remoto completo para **TVs e projetores**, com **Wi-Fi, infravermelho (IR) e Bluetooth**, navegação por **gestos**, **teclado integrado** e **7 dias grátis sem anúncios** (seguidos de versão gratuita com anúncios proporcionais discretos ou assinatura **SemPilha Premium** a partir de **R$ 4,99/mês** no plano anual — ou **R$ 7,99/mês**).
 
-**[Baixar APK mais recente (`SemPilha-10.apk`)](https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk)** · **[Repositório público de downloads (`SemPilha`)](https://github.com/viniciusfonsecapr-star/SemPilha)**
+**[Site Oficial](https://sempilha-site-preview.vercel.app)** · **[Baixar APK (`SemPilha-10.apk`)](https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest/download/SemPilha-10.apk)** · **[Repositório de Downloads (`SemPilha`)](https://github.com/viniciusfonsecapr-star/SemPilha)** · **[SemPilha OS (Launcher TV)](https://github.com/viniciusfonsecapr-star/Sem-Pilha-OS)**
 
 </div>
 
@@ -25,8 +25,9 @@ A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Andro
 | Projeto | Onde começar | O que oferece |
 | --- | --- | --- |
 | **Web 1.0** | [src/App.tsx](src/App.tsx) | Interface React/Vite no navegador com 4 abas, teclado QWERTY virtual, Tema Fósforo Ciano, Modo OLED, Modo Fácil, QR Code, AdSense opcional e checkout Stripe + Supabase. |
-| **Android 0.10** | [Guia Android](android/README.md) | Aplicativo nativo Android 9+ compilado via **Gradle** (`9.4.1` / AGP `9.2.1`) com **Google AdMob**, Wi-Fi (Android TV / Google TV TLS, Samsung Tizen, LG webOS, PJLink), IR offline (297 TVs + 100 projetores) e Bluetooth HID. |
-| **Billing Backend** | [supabase/functions/sempilha-billing/index.ts](supabase/functions/sempilha-billing/index.ts) | Código de referência da Edge Function (sem segredos) para webhooks Stripe, emissão e renovação de tokens `SP1` ECDSA P-256 e página `/success`. |
+| **Android 0.10** | [Guia Android](android/README.md) | Aplicativo nativo Android 9+ compilado via **Gradle** (`9.4.1` / AGP `9.2.1`) com **Google AdMob** (produção com trava `BuildConfig.DEBUG`), Wi-Fi (Android TV / Google TV TLS, Samsung Tizen, LG webOS, PJLink), IR offline (297 TVs + 100 projetores) e Bluetooth HID. |
+| **Site Unificado** | [site/index.html](site/index.html) | Página pública responsiva (**SemPilha OS** + **SemPilha Controle de TV** em abas separadas), checkout **Stripe Live**, validação local `SP1`, `SHA-256` oficial e `app-ads.txt` publicado em [sempilha-site-preview.vercel.app](https://sempilha-site-preview.vercel.app). |
+| **Billing Backend** | [supabase/functions/sempilha-billing/index.ts](supabase/functions/sempilha-billing/index.ts) | Código de referência da Edge Function (sem segredos) para webhooks Stripe Live, emissão e renovação de tokens `SP1` ECDSA P-256 e página `/success`. |
 
 ## Paleta Oficial
 
@@ -40,16 +41,19 @@ A pilha acabou bem na hora do filme? O **SemPilha** transforma seu celular Andro
 | Fósforo brilho | `#5CEB95` | Glow, OK e Energia |
 | Fósforo ciano | `#38BDF8` | Badge Bluetooth e tema alternativo |
 
-## Monetização: 7 dias sem anúncios + SemPilha Premium (`R$ 4,99/mês`)
+## Monetização: 7 dias sem anúncios + SemPilha Premium (a partir de `R$ 4,99/mês`)
 
 1. **Período inicial (7 dias):** 100% dos recursos e zero anúncios a partir do primeiro uso, com proteção anti-rollback do relógio (`effectiveNow` / `maxSeenAt`).
-2. **Versão gratuita (pós-7 dias):** exibe um banner discreto acima da barra de 4 abas em **Aparelhos**, **Controle** e **Teclado** (nunca em **Gestos** e nunca durante o teste gráfico). Na Web usa Google AdSense quando `VITE_ADSENSE_CLIENT` e `VITE_ADSENSE_SLOT` estão configurados (senão banner *house*); no Android usa **Google AdMob** (`play-services-ads:23.6.0`).
-3. **SemPilha Controle de TV Premium (4 planos recorrentes):**
+2. **Versão gratuita (pós-7 dias):**
+   - **Android (`Google AdMob` em produção):** banners proporcionais discretos em todas as telas de uso (`Inline Adaptive` máx. `50 dp` em **Início**, **Gestos**, **Teclado** e **Busca**; `Anchored Adaptive` ~50–60 dp em **Controle** e **Ajustes**), micro-faixa clicável do Premium acima do banner, **zero intersticial na tela inicial**, intersticial esporádico (a cada 3 transições, cooldown de 30s) fora da tela inicial e aviso `"Não quer mais anúncios?"` ao fechar. Oculto durante os 7 dias grátis, no Premium e no teste gráfico.
+   - **Segurança de desenvolvimento:** `AdController.java` usa IDs de teste oficiais quando `BuildConfig.DEBUG = true` e os IDs reais somente em Release. `site/app-ads.txt` publicado na raiz do site.
+   - **Web:** usa Google AdSense quando `VITE_ADSENSE_CLIENT` e `VITE_ADSENSE_SLOT` estão configurados (senão banner *house*).
+3. **SemPilha Controle de TV Premium (4 planos recorrentes — Stripe Live):**
    - **Mensal (1 mês):** `R$ 7,99` (`R$ 7,99/mês`)
    - **Trimestral (3 meses):** `R$ 19,90` (`R$ 6,63/mês` · **-17%**, economia de `R$ 4,07`)
    - **Semestral (6 meses):** `R$ 34,90` (`R$ 5,82/mês` · **-27%**, economia de `R$ 13,04`)
    - **Anual (12 meses):** `R$ 59,90` (`R$ 4,99/mês` · **-38%**, economia de `R$ 35,98`)
-   - Processado via **Stripe** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` ECDSA P-256 com tolerância de 3 dias e renovação automática conforme `current_period_end`.
+   - Processado via **Stripe Live** + **Supabase Edge Function** (`sempilha-billing`), emitindo tokens `SP1` ECDSA P-256 com tolerância de 3 dias e renovação automática conforme `current_period_end`.
 4. **Hardening de produção:** o seletor de simulação QA fica habilitado **somente** em builds de desenvolvimento (`BuildConfig.DEBUG` no Android e `import.meta.env.DEV` / `!PROD` na Web).
    - **Documentação completa (Stripe Sandbox, Go-Live e IDs de produção):** [Configurar Pagamentos e Anúncios](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md).
 
