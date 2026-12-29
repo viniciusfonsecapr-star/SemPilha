@@ -14,6 +14,7 @@ const requiredAssets = [
   "assets/os/grande.jpg",
   "assets/os/painel.jpg",
   "assets/os/entradas.jpg",
+  "assets/os/qr-download-v09.png",
   "assets/controle/banner-hero-sempilha.jpg",
   "assets/controle/preview-controle.jpg",
   "assets/controle/preview-gestos.jpg",
