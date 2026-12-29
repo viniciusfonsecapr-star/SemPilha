@@ -1,0 +1,16 @@
+build/
+research/
+*.apk*
+
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env*
+!.env.example
+*.log
+*.idsig
+local.properties
+node_modules/
+dist/

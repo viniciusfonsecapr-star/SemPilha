@@ -1,0 +1,17 @@
+build/
+build/gradle-out/
+.gradle/
+research/
+*.apk*
+
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env*
+*.log
+*.idsig
+local.properties
+node_modules/
+/BrisaControle.png

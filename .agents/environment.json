@@ -1,0 +1,9 @@
+{
+  "install": "bun install --frozen-lockfile",
+  "terminals": [
+    {
+      "name": "Brisa Web",
+      "command": "bun run dev"
+    }
+  ]
+}

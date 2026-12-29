@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SemPilha — SemPilha OS para TV e SemPilha Controle de TV</title>
+    <meta
+      name="description"
+      content="Escolha o que você precisa no ecossistema SemPilha: o sistema leve SemPilha OS (grátis para sempre) para Android TV e Google TV, ou o app SemPilha Controle de TV via Wi-Fi, infravermelho e Bluetooth."
+    />
+    <meta name="theme-color" content="#101416" />
+    <link rel="icon" type="image/svg+xml" href="assets/os/simbolo.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#inicio" data-go-view="hub" aria-label="SemPilha início" translate="no">
+          <img src="assets/os/simbolo.svg" alt="" width="38" height="38" />
+          <span>SemPilha</span>
+        </a>
+
+        <div class="view-switcher" role="tablist" aria-label="Escolha o aplicativo SemPilha">
+          <button
+            type="button"
+            class="switcher-btn is-active"
+            role="tab"
+            aria-selected="true"
+            data-view-btn="hub"
+          >
+            Visão geral
+          </button>
+          <button
+            type="button"
+            class="switcher-btn"
+            role="tab"
+            aria-selected="false"
+            data-view-btn="os"
+          >
+            Quero um sistema para minha TV
+          </button>
+          <button
+            type="button"
+            class="switcher-btn"
+            role="tab"
+            aria-selected="false"
+            data-view-btn="controle"
+          >
+            Quero um controle de TV
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="themeToggle"
+          aria-pressed="false"
+          aria-label="Alternar entre tema fósforo verde e fósforo ciano"
+        >
+          <span class="theme-dot" aria-hidden="true"></span>
+          <span id="themeLabel">Fósforo Verde</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <!-- =========================================================
+           VISÃO 1: HUB UNIFICADO (ESCOLHA O QUE VOCÊ PRECISA)
+           ========================================================= -->
+      <div class="view-panel" data-view="hub" id="inicio">
+        <section class="hub-hero">
+          <div class="container">
+            <div class="hub-head">
+              <span class="pill pill-accent">Ecossistema SemPilha</span>
+              <h1>O que você precisa para sua sala hoje?</h1>
+              <p>
+                Dois aplicativos independentes com a mesma identidade visual escura fosca, feitos em
+                português. Escolha abaixo para abrir apenas o conteúdo do aplicativo que procura.
+              </p>
+            </div>
+
+            <div class="hub-choices">
+              <!-- Cartão de entrada: SemPilha OS -->
+              <article class="choice-card choice-card-tv">
+                <div class="choice-media choice-media-tv">
+                  <div class="tv-frame tv-frame-compact">
+                    <img
+                      src="assets/os/inicio.jpg"
+                      alt="Tela inicial do SemPilha OS exibindo os aplicativos favoritos na TV"
+                      width="1280"
+                      height="720"
+                      fetchpriority="high"
+                    />
+                  </div>
+                  <div class="tv-stand" aria-hidden="true"></div>
+                  <span class="choice-media-caption">Tela inicial na TV · favoritos e atalhos HDMI</span>
+                </div>
+
+                <div class="choice-body">
+                  <div class="choice-tags">
+                    <span class="pill pill-free">Grátis para sempre</span>
+                    <span class="choice-subtag">Android&nbsp;TV / Google&nbsp;TV&nbsp;6+</span>
+                  </div>
+                  <h2 translate="no">SemPilha OS</h2>
+                  <p>
+                    Launcher leve para deixar sua TV limpa, com favoritos grandes, atalhos HDMI,
+                    zero anúncios e sem permissão de internet.
+                  </p>
+                  <ul class="choice-points">
+                    <li>Modos Simples e Avançado com texto grande (Aa)</li>
+                    <li>Preserva a Play Store e a tela de fábrica</li>
+                    <li>Apenas ~54&nbsp;KB · grátis para sempre</li>
+                  </ul>
+                  <button type="button" class="btn btn-primary btn-block" data-go-view="os">
+                    Quero um sistema para minha TV
+                  </button>
+                </div>
+              </article>
+
+              <!-- Cartão de entrada: SemPilha Controle de TV -->
+              <article class="choice-card choice-card-phone">
+                <div class="choice-media choice-media-phone">
+                  <div class="showcase-frame-compact">
+                    <img
+                      id="hubCtrlImg"
+                      src="assets/controle/banner-hero-sempilha.jpg"
+                      alt="SemPilha Controle de TV para Android TV, Smart TVs e projetores via Wi-Fi, infravermelho e Bluetooth"
+                      width="1344"
+                      height="756"
+                      fetchpriority="high"
+                    />
+                  </div>
+                  <span class="choice-media-caption">App no celular · Wi-Fi, infravermelho e Bluetooth</span>
+                </div>
+
+                <div class="choice-body">
+                  <div class="choice-tags">
+                    <span class="pill pill-accent">Grátis + Premium</span>
+                    <span class="choice-subtag">Celular Android&nbsp;9+</span>
+                  </div>
+                  <h2 translate="no">SemPilha Controle de TV</h2>
+                  <p>
+                    Controle remoto completo no celular via Wi-Fi, infravermelho offline e Bluetooth
+                    HID, sem precisar criar conta.
+                  </p>
+                  <ul class="choice-points">
+                    <li>D-pad, gestos, teclado QWERTY e atalhos rápidos</li>
+                    <li>7&nbsp;dias grátis sem anúncios (depois banners discretos)</li>
+                    <li>Premium opcional a partir de R$&nbsp;4,99/mês (até 38% off)</li>
+                  </ul>
+                  <button type="button" class="btn btn-primary btn-block" data-go-view="controle">
+                    Quero um controle de TV
+                  </button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =========================================================
+           VISÃO 2: SEMPILHA OS (100% ISOLADO)
+           ========================================================= -->
+      <div class="view-panel" data-view="os" id="os" hidden>
+        <div class="view-bar">
+          <div class="container view-bar-inner">
+            <button type="button" class="btn btn-ghost btn-sm" data-go-view="hub">
+              ← Voltar para visão geral
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-go-view="controle">
+              Ir para Controle de TV
+            </button>
+          </div>
+        </div>
+
+        <section class="hero app-hero">
+          <div class="container app-hero-grid">
+            <div class="hero-copy">
+              <span class="pill pill-free">SemPilha OS · Grátis para sempre</span>
+              <h1>Um launcher leve para ligar a TV e abrir o que importa.</h1>
+              <p class="hero-lead">
+                Feito em português para <strong>Android&nbsp;TV e Google&nbsp;TV (Android&nbsp;6 ou superior)</strong>.
+                Sem fileiras de recomendações, sem anúncios e sem permissão de internet.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" data-config-href="downloads.os.apkUrl" href="#download-os">
+                  Baixar <span translate="no">tv.apk</span> (v0.9)
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  data-config-href="downloads.os.previewUrl"
+                  href="https://viniciusfonsecapr-star.github.io/Sem-Pilha-OS/Previa.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Testar prévia no navegador
+                </a>
+              </div>
+              <div class="hero-facts">
+                <span><i></i>Grátis para sempre</span>
+                <span><i></i>Zero anúncios</span>
+                <span><i></i>Apenas ~54&nbsp;KB</span>
+              </div>
+            </div>
+
+            <div class="app-hero-media">
+              <div class="stage-glow" aria-hidden="true"></div>
+              <div class="tv-frame tv-frame-full">
+                <img
+                  src="assets/os/inicio.jpg"
+                  alt="Tela inicial simples do SemPilha OS exibindo os aplicativos favoritos na TV"
+                  width="1280"
+                  height="720"
+                />
+              </div>
+              <div class="tv-stand" aria-hidden="true"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt">
+          <div class="container">
+            <div class="callout-free" role="note" aria-label="Compromisso de gratuidade do SemPilha OS">
+              <div>
+                <strong>O SemPilha OS é grátis para sempre.</strong>
+                <p>
+                  A versão atual e seus recursos essenciais continuarão gratuitos indefinidamente. No
+                  futuro, será anexada apenas uma <strong>versão paga opcional</strong> com funções
+                  extras para quem quiser ir além — sem remover nada da versão grátis.
+                </p>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="#download-os">Baixar v0.9 grátis</a>
+            </div>
+
+            <div class="showcase-grid">
+              <div>
+                <div class="tab-bar" role="tablist" aria-label="Telas do SemPilha OS">
+                  <button type="button" class="tab-btn" role="tab" aria-selected="true" data-os-tab="inicio">
+                    Início Simples
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-os-tab="avancado">
+                    Modo Avançado
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-os-tab="grande">
+                    Texto Grande (Aa)
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-os-tab="painel">
+                    Painel Rápido
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-os-tab="entradas">
+                    Entradas HDMI
+                  </button>
+                </div>
+
+                <figure class="media-card">
+                  <img
+                    id="osGalleryImg"
+                    src="assets/os/inicio.jpg"
+                    alt="Tela inicial simples do SemPilha OS com favoritos"
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                  />
+                  <figcaption id="osGalleryCaption">
+                    Modo Simples: até cinco favoritos em destaque e dica no rodapé acompanhando o foco.
+                  </figcaption>
+                </figure>
+              </div>
+
+              <div>
+                <ul class="feature-list">
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Modos Simples e Avançado</strong>
+                      <span>Escolha entre a barra limpa de favoritos ou atalhos completos segurando OK para organizar.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Texto grande com o botão Aa</strong>
+                      <span>Aumenta títulos, nomes e dicas de foco e ajusta a grade de seis para cinco colunas.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Painel rápido e entradas HDMI</strong>
+                      <span>Pressione ↑ nos favoritos (modo Avançado) para acessar rede, som e atalhos HDMI.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Cartão Último app</strong>
+                      <span>Retome rapidamente o aplicativo aberto mais recentemente pela grade ou favoritos.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Zero anúncios e sem internet</strong>
+                      <span>Privacidade local, leve (~54&nbsp;KB) e preserva a Play Store e a tela de fábrica da TV.</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="download-os">
+          <div class="container">
+            <div class="section-head">
+              <span class="pill pill-free">Download oficial · GitHub</span>
+              <h2>Instale o SemPilha OS na sua TV</h2>
+              <p>Compatível com Android TV e Google TV com Android 6 ou superior.</p>
+            </div>
+
+            <article class="download-card download-card-single">
+              <div class="download-head">
+                <div>
+                  <h3 translate="no">SemPilha OS v0.9</h3>
+                  <p class="download-meta">Arquivo: <code translate="no">tv.apk</code> · ~54&nbsp;KB · Grátis para sempre</p>
+                </div>
+                <span class="compare-tag compare-tag-green">TV</span>
+              </div>
+              <ol class="download-steps">
+                <li>Baixe o APK abaixo e transfira para a TV via pendrive ou celular.</li>
+                <li>Abra o arquivo na TV e conclua a instalação.</li>
+                <li>Teste primeiro como aplicativo mantendo a tela de fábrica habilitada.</li>
+              </ol>
+              <div class="inline-actions inline-actions-flush">
+                <a class="btn btn-primary" data-config-href="downloads.os.apkUrl" href="#">
+                  Baixar <span translate="no">tv.apk</span> (v0.9)
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  data-config-href="downloads.os.previewUrl"
+                  href="https://viniciusfonsecapr-star.github.io/Sem-Pilha-OS/Previa.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Prévia interativa
+                </a>
+              </div>
+              <details class="checksum-details">
+                <summary>Verificar integridade (SHA-256)</summary>
+                <pre id="osSha256">Get-FileHash .\tv.apk -Algorithm SHA256
+ECCA6F8393599DEE5E071F8916F009F8BC8D935F885897C69FBE9164E7F86D35</pre>
+              </details>
+            </article>
+
+            <div class="cross-banner">
+              <div>
+                <strong>Precisa de um controle remoto no celular?</strong>
+                <p>Conheça o SemPilha Controle de TV via Wi-Fi, infravermelho e Bluetooth.</p>
+              </div>
+              <button type="button" class="btn btn-secondary" data-go-view="controle">
+                Quero um controle de TV
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- =========================================================
+           VISÃO 3: SEMPILHA CONTROLE DE TV (100% ISOLADO)
+           ========================================================= -->
+      <div class="view-panel" data-view="controle" id="controle" hidden>
+        <div class="view-bar">
+          <div class="container view-bar-inner">
+            <button type="button" class="btn btn-ghost btn-sm" data-go-view="hub">
+              ← Voltar para visão geral
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-go-view="os">
+              Ir para SemPilha OS
+            </button>
+          </div>
+        </div>
+
+        <section class="hero app-hero">
+          <div class="container app-hero-grid">
+            <div class="hero-copy">
+              <span class="pill pill-accent">SemPilha Controle de TV · Android 9+</span>
+              <h1>Um controle remoto completo no seu celular, sem criar conta.</h1>
+              <p class="hero-lead">
+                Interface escura fosca confortável para a sala, quatro abas fixas e suporte real a
+                TVs e projetores via <strong>Wi-Fi</strong>, <strong>infravermelho offline</strong> e
+                <strong>Bluetooth HID</strong>.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary" data-config-href="downloads.controle.apkUrl" href="#download-controle">
+                  Baixar <span translate="no">SemPilha-10.apk</span> (v0.10)
+                </a>
+                <a class="btn btn-secondary" href="#planos">Ver planos Premium</a>
+              </div>
+              <div class="hero-facts">
+                <span><i></i>100% das funções grátis</span>
+                <span><i></i>7&nbsp;dias grátis sem anúncios</span>
+                <span><i></i>Sem conta obrigatória</span>
+              </div>
+            </div>
+
+            <div class="app-hero-media app-hero-media-phone">
+              <div class="stage-glow" aria-hidden="true"></div>
+              <div class="phone-frame phone-frame-hero">
+                <img
+                  id="ctrlHeroPhoneImg"
+                  src="assets/controle/preview-controle.jpg"
+                  alt="Tela principal do SemPilha Controle de TV com D-pad fosforescente"
+                  width="756"
+                  height="1344"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt">
+          <div class="container">
+            <div class="showcase-grid showcase-grid-phone">
+              <figure class="media-card media-card-phone">
+                <img
+                  id="ctrlGalleryImg"
+                  src="assets/controle/preview-controle.jpg"
+                  alt="Aba Controle do SemPilha Controle de TV com D-pad circular e botões de volume"
+                  width="756"
+                  height="1344"
+                  loading="lazy"
+                />
+                <figcaption id="ctrlGalleryCaption">
+                  Aba Controle: D-pad circular fosforescente, VOL/CH verticais, mudo e controles de mídia.
+                </figcaption>
+              </figure>
+
+              <div>
+                <div class="tab-bar" role="tablist" aria-label="Abas do SemPilha Controle de TV">
+                  <button type="button" class="tab-btn" role="tab" aria-selected="true" data-ctrl-tab="controle">
+                    Controle
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-ctrl-tab="gestos">
+                    Gestos
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-ctrl-tab="teclado">
+                    Teclado
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-ctrl-tab="aparelhos">
+                    Aparelhos
+                  </button>
+                  <button type="button" class="tab-btn" role="tab" aria-selected="false" data-ctrl-tab="ciano">
+                    Tema Ciano
+                  </button>
+                </div>
+
+                <ul class="feature-list">
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>100% das funções liberadas na versão grátis</strong>
+                      <span>D-pad, gestos, teclado QWERTY, atalhos (Netflix, Prime, YouTube, HDMI), IR e Bluetooth sem bloqueios.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>7 dias grátis sem anúncios</strong>
+                      <span>Após o 7º dia, continue grátis com banners discretos (Google AdMob) ou assine o SemPilha Premium.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Dois temas de alto contraste</strong>
+                      <span>Alterne entre Fósforo Verde e Fósforo Ciano dentro de Ajustes — experimente no topo desta página.</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="feature-check" aria-hidden="true">✓</span>
+                    <div>
+                      <strong>Atualização direta para quem usava Brisa Controle</strong>
+                      <span>Mantém o mesmo identificador interno para atualizar sem perder os pareamentos salvos na TV.</span>
+                    </div>
+                  </li>
+                </ul>
+
+                <p class="note-box">
+                  Após os <strong>7&nbsp;dias grátis</strong>, a versão gratuita exibe banners
+                  proporcionais discretos nas telas de uso (sem anúncios em tela cheia na tela
+                  inicial). O período de teste, o diagnóstico gráfico e o
+                  <strong>SemPilha Premium</strong> ficam com <strong>0&nbsp;anúncios</strong>.
+                </p>
+              </div>
+            </div>
+
+            <div class="protocol-banner">
+              <img
+                src="assets/controle/banner-conexoes-temas.jpg"
+                alt="Visão geral das conexões Wi-Fi, infravermelho e Bluetooth e dos temas Fósforo Verde e Ciano"
+                width="1344"
+                height="756"
+                loading="lazy"
+              />
+              <div class="protocol-grid">
+                <div class="protocol-item">
+                  <strong>Android TV e Google TV</strong>
+                  <span>Descoberta NSD e conexão Wi-Fi segura com TLS mútuo e reconexão automática.</span>
+                </div>
+                <div class="protocol-item">
+                  <strong>Samsung Tizen e LG webOS</strong>
+                  <span>Comunicação direta na rede local via WSS (8002) e SSAP WSS (3001).</span>
+                </div>
+                <div class="protocol-item">
+                  <strong>Projetores PJLink</strong>
+                  <span>Controle de energia, volume e status via TCP 4352.</span>
+                </div>
+                <div class="protocol-item">
+                  <strong>Infravermelho offline + Bluetooth</strong>
+                  <span>297 TVs, 100 projetores, 386 mapas extras e modo Bluetooth HID.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PLANOS DO CONTROLE PREMIUM -->
+        <section class="section" id="planos">
+          <div class="container">
+            <div class="section-head">
+              <span class="pill pill-accent">Versão Grátis e Premium</span>
+              <h2>Escolha como usar o SemPilha Controle de TV</h2>
+              <p>
+                A versão grátis libera todas as funções com <strong>7 dias sem anúncios</strong>
+                (depois banners discretos via Google AdMob). O <strong>SemPilha Premium</strong>
+                remove todos os anúncios em 4 opções de periodicidade.
+              </p>
+            </div>
+
+            <div class="plans-header">
+              <div>
+                <h3>SemPilha Controle Premium — Ciclos de assinatura</h3>
+                <p>
+                  Opções <strong>mensal</strong>, <strong>trimestral</strong>,
+                  <strong>semestral (a cada 6&nbsp;meses)</strong> e <strong>anual</strong> com
+                  descontos progressivos — a partir de <strong>R$&nbsp;4,99/mês</strong> no plano
+                  anual (38% de economia).
+                </p>
+              </div>
+            </div>
+
+            <div class="plans-grid" id="plansGrid" aria-live="polite">
+              <!-- Renderizado dinamicamente a partir de sempilha-config.js -->
+            </div>
+
+            <div id="planFeedback" class="feedback-banner" role="status" aria-live="polite"></div>
+
+            <!-- Integração de Pagamento e Ativação -->
+            <div class="billing-panel" id="ativacao">
+              <div>
+                <h4>Pagamento seguro em produção (Stripe)</h4>
+                <p>
+                  Os 4 planos recorrentes (<strong>Mensal R$&nbsp;7,99</strong>,
+                  <strong>Trimestral R$&nbsp;19,90</strong>, <strong>Semestral R$&nbsp;34,90</strong>
+                  e <strong>Anual R$&nbsp;59,90</strong> · R$&nbsp;4,99/mês) já estão ativos em
+                  produção com ativação instantânea em 1&nbsp;toque no app Android.
+                </p>
+                <ol class="billing-steps">
+                  <li>Escolha o ciclo desejado (mensal, trimestral, semestral ou anual).</li>
+                  <li>Conclua o pagamento seguro pelo Stripe Checkout (cancele quando quiser).</li>
+                  <li>
+                    Ao concluir, sua licença <code translate="no">SP1</code> é gerada
+                    automaticamente — toque em <strong>Ativar no App Android</strong>.
+                  </li>
+                  <li>Você também pode colar o código <code translate="no">SP1</code> ou o <code translate="no">session_id</code> ao lado para validar.</li>
+                </ol>
+              </div>
+
+              <form class="activate-form" id="activateForm">
+                <label for="licenseInput">Ativar ou validar licença Premium (<span translate="no">session_id</span> ou código <span translate="no">SP1</span>)</label>
+                <div class="activate-row">
+                  <input
+                    id="licenseInput"
+                    name="license"
+                    class="activate-input"
+                    type="text"
+                    placeholder="Cole cs_… ou SP1.…"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button type="submit" class="btn btn-primary btn-sm" id="activateBtn">Validar</button>
+                </div>
+                <p class="plan-meta">
+                  A assinatura do token <code>SP1</code> é verificada localmente no seu navegador via
+                  ECDSA P-256 (SHA-256), sem enviar dados pessoais para terceiros.
+                </p>
+
+                <div class="license-result" id="licenseResult" role="status" aria-live="polite">
+                  <div id="licenseMessage"></div>
+                  <div class="license-actions" id="licenseActions"></div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-alt" id="download-controle">
+          <div class="container">
+            <div class="section-head">
+              <span class="pill pill-accent">Download oficial · GitHub</span>
+              <h2>Instale o SemPilha Controle de TV no celular</h2>
+              <p>Compatível com Android 9 ou superior.</p>
+            </div>
+
+            <article class="download-card download-card-single">
+              <div class="download-head">
+                <div>
+                  <h3 translate="no">SemPilha Controle de TV v0.10</h3>
+                  <p class="download-meta">Arquivo: <code translate="no">SemPilha-10.apk</code> · ~14,2&nbsp;MB · Grátis + Premium</p>
+                </div>
+                <span class="compare-tag">Celular</span>
+              </div>
+
+              <div class="download-body">
+                <div class="qr-box">
+                  <img
+                    src="assets/controle/qr-download-v010.png"
+                    alt="QR Code para baixar o APK SemPilha Controle de TV v0.10"
+                    width="360"
+                    height="360"
+                    loading="lazy"
+                  />
+                </div>
+                <ol class="download-steps">
+                  <li>Aponte a câmera do celular para o QR Code ou baixe o APK abaixo.</li>
+                  <li>Abra <code translate="no">SemPilha-10.apk</code> e conclua a instalação.</li>
+                  <li>Conecte à sua TV via Wi-Fi, infravermelho ou Bluetooth.</li>
+                </ol>
+              </div>
+
+              <div class="inline-actions inline-actions-flush">
+                <a class="btn btn-primary" data-config-href="downloads.controle.apkUrl" href="#">
+                  Baixar <span translate="no">SemPilha-10.apk</span> (v0.10)
+                </a>
+                <a
+                  class="btn btn-secondary"
+                  data-config-href="downloads.controle.releaseUrl"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Notas da versão
+                </a>
+              </div>
+
+              <details class="checksum-details">
+                <summary>Verificar integridade (SHA-256)</summary>
+                <pre id="ctrlSha256">Get-FileHash .\SemPilha-10.apk -Algorithm SHA256
+30236E8FDE422BE3CAE5EB2A54EE3F97968D410BF24666CC86BC3C4048819966</pre>
+              </details>
+            </article>
+
+            <div class="cross-banner">
+              <div>
+                <strong>Quer deixar a tela da TV mais limpa também?</strong>
+                <p>Conheça o SemPilha OS, launcher leve e grátis para sempre em Android TV e Google TV.</p>
+              </div>
+              <button type="button" class="btn btn-secondary" data-go-view="os">
+                Quero um sistema para minha TV
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="assets/os/simbolo.svg" alt="" width="32" height="32" />
+          <div>
+            <strong>SemPilha</strong>
+            <p>SemPilha OS e SemPilha Controle de TV — código e releases públicos no GitHub.</p>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <a
+            href="https://github.com/viniciusfonsecapr-star/Sem-Pilha-OS"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub SemPilha OS
+          </a>
+          <a
+            href="https://github.com/viniciusfonsecapr-star/SemPilha"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub SemPilha Controle
+          </a>
+          <a
+            href="https://github.com/viniciusfonsecapr-star/SemPilha/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Relatar problema
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="sempilha-config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

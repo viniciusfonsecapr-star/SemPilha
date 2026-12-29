@@ -170,9 +170,34 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 
 - **Site oficial (SemPilha OS + Controle de TV):** [sempilha-site-preview.vercel.app](https://sempilha-site-preview.vercel.app)
 - **Ecossistema — SemPilha OS (launcher para TV):** [viniciusfonsecapr-star/Sem-Pilha-OS](https://github.com/viniciusfonsecapr-star/Sem-Pilha-OS)
-- **Código-fonte completo (Android + Web):** [viniciusfonsecapr-star/BrisaControle](https://github.com/viniciusfonsecapr-star/BrisaControle)
-- **Guia de configuração de pagamentos e anúncios (Stripe, Supabase, AdMob/AdSense):** [`docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md`](https://github.com/viniciusfonsecapr-star/BrisaControle/blob/main/docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md)
+- **Código-fonte unificado (Android + Web + Site + Supabase):** neste repositório ([viniciusfonsecapr-star/SemPilha](https://github.com/viniciusfonsecapr-star/SemPilha))
+- **Guia de configuração de pagamentos e anúncios (Stripe, Supabase, AdMob/AdSense):** [`docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md`](docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md)
 - **Canal de atualizações integrado:** `Channel.java` consulta automaticamente as releases deste repositório (`viniciusfonsecapr-star/SemPilha`).
+
+### Como rodar e testar (repositório único)
+
+**Web (React + Vite):**
+```sh
+bun install --frozen-lockfile
+node scripts/monetization-test.mjs
+bun run lint
+bun run build
+bun run dev
+```
+
+**Android (Gradle + AdMob, Windows PowerShell):**
+```powershell
+Set-Location android
+.\test.ps1
+node design-test.cjs
+node media-test.cjs
+.\build.ps1   # executa gradlew assembleRelease + zipalign + apksigner (v1+v2+v3)
+```
+
+**Site unificado (`site/`):**
+```powershell
+node site\verify-site.mjs
+```
 
 <div align="center">
   <br />
