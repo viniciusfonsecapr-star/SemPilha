@@ -21,6 +21,10 @@ Funciona por **Wi-Fi**, **infravermelho (IR)** e **Bluetooth**, com **navegaçã
     <img src="https://img.shields.io/badge/BAIXAR%20APK%20AGORA-SemPilha%200.10-4ADE80?style=for-the-badge&logo=googleplay&logoColor=09130D" alt="Baixar APK SemPilha 0.10" />
   </a>
   &nbsp;
+  <a href="https://sempilha-site-preview.vercel.app">
+    <img src="https://img.shields.io/badge/SITE%20OFICIAL-SemPilha-38BDF8?style=for-the-badge&logo=vercel&logoColor=09130D" alt="Site Oficial SemPilha" />
+  </a>
+  &nbsp;
   <a href="https://github.com/viniciusfonsecapr-star/SemPilha/releases/latest">
     <img src="https://img.shields.io/badge/VER%20RELEASES-Notas%20de%20vers%C3%A3o-2B343A?style=for-the-badge&logo=github&logoColor=FFFFFF" alt="Ver releases" />
   </a>
@@ -40,7 +44,7 @@ A pilha acabou bem na hora do filme? O **SemPilha** substitui o controle físico
 
 - **Sem conta obrigatória:** abra o app, conecte à TV e use na hora.
 - **100% das funções grátis:** D-pad, gestos, teclado, atalhos, infravermelho offline e Bluetooth liberados para todos.
-- **7 dias grátis sem anúncios:** depois do teste inicial, continue usando grátis com banners discretos (**Google AdMob**) ou remova todos os anúncios com o **SemPilha Premium (`R$ 4,99/mês`)**.
+- **7 dias grátis sem anúncios:** depois do teste inicial, continue usando grátis com anúncios proporcionais discretos (**Google AdMob**) ou remova todos os anúncios com o **SemPilha Premium** (a partir de **`R$ 4,99/mês`** no plano anual, ou `R$ 7,99/mês`).
 - **Atualização transparente:** se você já usava o antigo *Brisa Controle*, o APK mantém o mesmo identificador interno (`brisa.controle`) para atualizar por cima sem perder os aparelhos já pareados na TV.
 
 ---
@@ -54,7 +58,7 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 | Controle | Gestos | Teclado | Aparelhos |
 | :---: | :---: | :---: | :---: |
 | ![Aba Controle](docs/preview-controle.jpg) | ![Aba Gestos](docs/preview-gestos.jpg) | ![Aba Teclado](docs/preview-teclado.jpg) | ![Aba Aparelhos](docs/preview-aparelhos.jpg) |
-| Anel direcional circular com **OK** central, **VOL / CH** verticais, **Mudo**, controles de **Mídia** e menu **Mais opções** (`Netflix`, `Prime Video`, `YouTube`, favorito HTTPS e `Entradas / HDMI`). | Touchpad amplo pontilhado para navegar sem olhar para o celular: deslize para mover o foco e toque para confirmar. **Sempre livre de anúncios** para evitar toques acidentais. | Busca rápida na TV com campo destacado, **teclado QWERTY escuro integrado**, sugestões locais, colar da área de transferência e alternância para o teclado nativo do Android. | Lista organizada de TVs e projetores salvos, **busca automática na rede Wi-Fi**, etiquetas de conexão (**Wi-Fi**, **Infravermelho**, **Bluetooth**) e gerenciamento de perfis. |
+| Anel direcional circular com **OK** central, **VOL / CH** verticais, **Mudo**, controles de **Mídia** e menu **Mais opções** (`Netflix`, `Prime Video`, `YouTube`, favorito HTTPS e `Entradas / HDMI`). | Touchpad amplo pontilhado para navegar sem olhar para o celular: deslize para mover o foco e toque para confirmar. Após os 7 dias grátis, exibe banner proporcional discreto separado abaixo do dock (0 anúncios no Premium). | Busca rápida na TV com campo destacado, **teclado QWERTY escuro integrado**, sugestões locais, colar da área de transferência e alternância para o teclado nativo do Android. | Lista organizada de TVs e projetores salvos, **busca automática na rede Wi-Fi**, etiquetas de conexão (**Wi-Fi**, **Infravermelho**, **Bluetooth**) e gerenciamento de perfis. |
 
 ---
 
@@ -107,7 +111,9 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
         <li>Abra o <strong>SemPilha</strong> e adicione sua TV por Wi-Fi, IR ou Bluetooth.</li>
       </ol>
       <p><strong>Requisito:</strong> Android 9 (API 28) ou superior.<br />
-      <strong>Assinatura:</strong> APK Signature Scheme <strong>v3</strong> (mesma chave da versão 0.9 do Brisa Controle).</p>
+      <strong>Tamanho:</strong> `14.158.957` bytes (~14,2 MB)<br />
+      <strong>Assinatura:</strong> APK Signature Scheme <strong>v3</strong> (mesma chave da versão 0.9 do Brisa Controle).<br />
+      <strong>SHA-256:</strong> <code>30236E8FDE422BE3CAE5EB2A54EE3F97968D410BF24666CC86BC3C4048819966</code></p>
     </td>
   </tr>
 </table>
@@ -130,8 +136,9 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 | Controle Wi-Fi, IR, Bluetooth e PJLink | ✅ | ✅ | ✅ |
 | Gestos, Teclado e Atalhos | ✅ | ✅ | ✅ |
 | Tema Fósforo Ciano e Modo Simples | ✅ | ✅ | ✅ |
-| Anúncios em **Gestos** e **Teste gráfico** | 🚫 Nenhum | 🚫 Nenhum | 🚫 Nenhum |
-| Anúncios discretos (Aparelhos, Controle, Teclado) | 🚫 Nenhum | 🟡 Banner AdMob | 🚫 Nenhum |
+| Anúncios no **Teste gráfico** | 🚫 Nenhum | 🚫 Nenhum | 🚫 Nenhum |
+| Anúncios proporcionais discretos (todas as telas pós-7 dias) | 🚫 Nenhum | 🟡 Banner AdMob | 🚫 Nenhum |
+| Anúncio intersticial esporádico (fora da tela inicial) | 🚫 Nenhum | 🟡 Cooldown 30s | 🚫 Nenhum |
 | Ativação automática via deep link / código `SP1` | — | — | ✅ |
 
 - As assinaturas recorrentes (1, 3, 6 ou 12 meses) são processadas via **Stripe** e validadas automaticamente por uma **Supabase Edge Function** (`sempilha-billing`), emitindo licenças **`SP1`** assinadas com criptografia **ECDSA P-256** (tolerância offline de 3 dias e renovação automática no ciclo contratado).
@@ -157,10 +164,12 @@ A barra inferior fixa concentra tudo o que você usa no dia a dia em **4 abas r�
 | **App Android** | Java 8 + Android SDK (`minSdk 28`, `targetSdk 34`, `compileSdk 37`) | Protocolos nativos (Android TV TLS, IR, Bluetooth HID, PJLink, WSS), `AdController` e `BillingSync` |
 | **Build System** | Gradle `9.4.1` / AGP `9.2.1` | Compilação release (`gradlew assembleRelease` / `.\build.ps1`) + `zipalign` + `apksigner` (v1+v2+v3) |
 | **Interface** | WebView local (HTML/CSS/JS offline) | Design system `#121619` / `#4ADE80` / `#38BDF8`, 4 abas fixas e modo gráfico simples |
-| **Anúncios** | Google AdMob (`play-services-ads:23.6.0`) | Banner nativo discreto pós-7 dias (oculto em Gestos e teste gráfico) |
-| **Pagamentos** | Stripe + Supabase Edge Function (`sempilha-billing`) | Assinatura mensal `R$ 4,99/mês`, webhooks HMAC, emissão/renovação de tokens `SP1` ECDSA P-256 |
+| **Anúncios** | Google AdMob (`play-services-ads:23.6.0`) | Banners proporcionais em todas as telas pós-7 dias (`Inline Adaptive` máx. `50 dp` em Home/Gestos/Teclado/Busca; `Anchored Adaptive` ~50–60 dp em Controle/Ajustes) + intersticial esporádico fora da Home (cooldown 30s) |
+| **Pagamentos** | Stripe Live + Supabase Edge Function (`sempilha-billing`) | Assinaturas recorrentes Stripe Live (Mensal `R$ 7,99`, Trimestral `R$ 19,90`, Semestral `R$ 34,90`, Anual `R$ 59,90` · `R$ 4,99/mês`), webhooks HMAC e tokens `SP1` ECDSA P-256 |
 | **Versão Web** | React + Vite + TypeScript | Controle/simulador Web, catálogo IR, QR Code e checkout integrado |
 
+- **Site oficial (SemPilha OS + Controle de TV):** [sempilha-site-preview.vercel.app](https://sempilha-site-preview.vercel.app)
+- **Ecossistema — SemPilha OS (launcher para TV):** [viniciusfonsecapr-star/Sem-Pilha-OS](https://github.com/viniciusfonsecapr-star/Sem-Pilha-OS)
 - **Código-fonte completo (Android + Web):** [viniciusfonsecapr-star/BrisaControle](https://github.com/viniciusfonsecapr-star/BrisaControle)
 - **Guia de configuração de pagamentos e anúncios (Stripe, Supabase, AdMob/AdSense):** [`docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md`](https://github.com/viniciusfonsecapr-star/BrisaControle/blob/main/docs/CONFIGURAR_PAGAMENTOS_E_ANUNCIOS.md)
 - **Canal de atualizações integrado:** `Channel.java` consulta automaticamente as releases deste repositório (`viniciusfonsecapr-star/SemPilha`).
