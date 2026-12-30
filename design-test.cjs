@@ -7,20 +7,33 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
  p.setDefaultTimeout(3000)
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.addInitScript(()=>{window.actions=[];window.Hub={act:s=>actions.push(s)};window.Brisa={send:s=>actions.push(s),write:s=>actions.push(s)}})
+ await p.addInitScript(()=>{window.actions=[];window.Hub={act:s=>actions.push(s)};window.Brisa={send:s=>actions.push(s),write:s=>actions.push(s),search:s=>actions.push('search:'+s)}})
  const snap=async name=>{
-  await p.waitForTimeout(220)
-  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),name)
+  await p.waitForTimeout(200)
+  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),`${name} overflow @ ${width}`)
   console.log(width,name,await p.evaluate(()=>document.body.scrollHeight))
   await p.screenshot({path:'build/'+name+width+'.png',fullPage:true})
  }
  await p.goto(pathToFileURL('assets/hub.html').href)
  for(const view of ['home','tv','projector','settings']){
-  await p.evaluate(v=>render(v,[['TV da sala','Android TV · Wi-Fi',false],['Cinema','Infravermelho NEC',true]],{repeat:true,restoreIR:true,updates:true}),view)
+  await p.evaluate(v=>render(v,[['Smart TV Sala','Android TV · Wi-Fi',false],['Projetor Quarto','Infravermelho NEC',true],['TV Box','Bluetooth HID',false]],{repeat:true,restoreIR:true,updates:true,qa:'auto'},{tier:'TRIAL_ACTIVE',showAds:false,daysRemaining:7}),view)
+  if(view==='home')assert(await p.locator('#adWrap').isHidden(),'trial must hide ads on hub')
   await snap(view)
   if(view==='settings')await p.locator('[data-id="repeat"]').tap()
  }
  assert.deepEqual(await p.evaluate(()=>actions),['repeat:false'])
+ // Verify FREE_WITH_ADS shows ad slot on hub without overflow at 320/390
+ await p.evaluate(()=>render('home',[['Smart TV Sala','Android TV · Wi-Fi',false]],{qa:'ads'},{tier:'FREE_WITH_ADS',showAds:true,daysRemaining:0,simulated:true}))
+ assert(await p.locator('#adWrap').isVisible(),'ads must show on hub after 7d')
+ await snap('HubAds')
+ // Verify PREMIUM_ACTIVE hides ad slot
+ await p.evaluate(()=>render('home',[['Smart TV Sala','Android TV · Wi-Fi',false]],{qa:'premium'},{tier:'PREMIUM_ACTIVE',showAds:false,daysRemaining:0,simulated:true}))
+ assert(await p.locator('#adWrap').isHidden(),'premium must hide ads')
+ // Verify cyan toggle
+ await p.evaluate(()=>{render('settings',[],{qa:'auto',cyan:false},{tier:'TRIAL_ACTIVE',showAds:false,daysRemaining:7});window.actions=[]})
+ await p.locator('[data-id="cyan"]').tap()
+ assert.equal(await p.evaluate(()=>actions.at(-1)),'cyan:true')
+ // Search views
  for(const screen of ['findTV','findProjector']){
   await p.evaluate(v=>{render(v);window.actions=[]},screen)
   assert(await p.locator('#none').isVisible())
@@ -35,6 +48,7 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
   await p.locator('.found').nth(1).tap()
   assert.deepEqual(await p.evaluate(()=>actions),['pick:192.0.2.28'])
  }
+ // XSS check
  await p.evaluate(()=>render('home',[['<img onerror=alert(1)>','test',false]]))
  assert.equal(await p.locator('img').count(),0)
  await p.evaluate(()=>render('home'))
@@ -42,30 +56,58 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
  await p.evaluate(()=>render('settings'))
  await p.locator('[data-id="simple"]').tap()
  assert.equal(await p.evaluate(()=>actions.at(-1)),'simple:true')
+
+ // REMOTE
  await p.goto(pathToFileURL('assets/remote.html').href)
  await p.evaluate(()=>show('TV da sala','Wi-Fi','Conectado','',false,true,Array(5).fill(true)))
  await p.evaluate(()=>show('TV da sala','Wi-Fi','Reconectando 1/4…','',false,true,[]))
  assert.equal(await p.locator('#link.live').count(),0)
  await snap('Reconectando')
- await p.evaluate(()=>show('TV da sala','Wi-Fi','Conectado','',false,true,Array(8).fill(true),true))
+ await p.evaluate(()=>show('TV da sala','Wi-Fi','Conectado','',false,true,Array(8).fill(true),true,{tier:'TRIAL_ACTIVE',showAds:false,daysRemaining:7}))
  assert(await p.locator('#link.live').isVisible())
+ assert(await p.locator('#adWrap').isHidden())
  await p.evaluate(()=>document.documentElement.classList.add('simple'))
  assert.equal(await p.locator('#pad').evaluate(n=>getComputedStyle(n).boxShadow),'none')
  await snap('Simples')
  await p.evaluate(()=>document.documentElement.classList.remove('simple'))
+
+ // More options & source inside dialog
  await p.locator('[data-act="more"]').tap()
  assert(await p.locator('#options').isVisible())
  await snap('Mais')
- await p.locator('#dismiss').tap()
- for(const id of ['next','prev','source'])await p.locator('#'+id).tap()
- assert.deepEqual(await p.evaluate(()=>actions),['opened','closed','x7','x6','x5'])
+ await p.locator('#source').tap()
  assert(await p.locator('#options').isHidden())
- for(const mode of ['Anel','Toque','Teclado']){
-  await p.getByRole('button',{name:mode,exact:true}).tap()
-  if(mode==='Teclado')await p.locator('#query').fill('Planeta Terra')
-  await snap(mode)
- }
- assert(!(await p.evaluate(()=>actions.includes('Planeta Terra'))))
+ await p.locator('#next').tap()
+ await p.locator('#prev').tap()
+ assert.deepEqual(await p.evaluate(()=>actions),['opened','closed','x5','x7','x6'])
+
+ // FREE_WITH_ADS on Controle / Gestos / Teclado
+ await p.evaluate(()=>show('TV da sala','Wi-Fi','Conectado','',false,true,Array(8).fill(true),true,{tier:'FREE_WITH_ADS',showAds:true,daysRemaining:0}))
+ assert(await p.locator('#adWrap').isVisible(),'ads visible on Controle')
+ await snap('ControleAds')
+ await p.locator('#touch').tap()
+ assert(await p.locator('#adWrap').isHidden(),'ads MUST be hidden on Gestos')
+ await snap('Toque')
+ await p.locator('#keyboard').tap()
+ assert(await p.locator('#adWrap').isVisible(),'ads visible on Teclado')
+ await snap('Teclado')
+ // Test virtual QWERTY key tap + ?123 symbol toggle
+ await p.locator('#query').fill('')
+ await p.locator('[data-k="O"]').tap()
+ await p.locator('[data-k="I"]').tap()
+ assert.equal(await p.locator('#query').inputValue(),'Oi')
+ await p.locator('#kSym').tap()
+ assert.equal(await p.locator('#kSym').innerText(),'ABC')
+ await p.locator('[data-k="1"]').tap()
+ assert.equal(await p.locator('#query').inputValue(),'Oi1')
+ await p.locator('#kSym').tap()
+ assert.equal(await p.locator('#kSym').innerText(),'?123')
+
+ // Hide ads again for clean draft tests
+ await p.evaluate(()=>show('TV da sala','Wi-Fi','Conectado','',false,true,Array(8).fill(true),true,{tier:'TRIAL_ACTIVE',showAds:false,daysRemaining:7}))
+ await p.locator('#ring').tap()
+ await snap('Anel')
+ await p.locator('#keyboard').tap()
  const q=p.locator('#query'),erase=p.locator('#erase')
  await q.fill('harri pot')
  assert.equal(await p.locator('#suggestions button').first().innerText(),'Harry Potter')
@@ -93,26 +135,36 @@ const {chromium}=require('playwright'),{pathToFileURL}=require('node:url'),asser
  assert.equal(await p.evaluate(()=>actions.length),n)
  assert(await p.evaluate(()=>actions.filter(x=>x==='erase').length>=3))
  await q.fill('Planeta Terra')
- assert.match(await p.locator('#tip').innerText(),/Enter/)
+ assert.match(await p.locator('#tip').innerText(),/Buscar|teclado/)
  await p.locator('#query').press('Enter')
  assert.equal(await p.evaluate(()=>actions.at(-1)),'Planeta Terra')
  await p.evaluate(()=>sent(false,'Offline'))
  assert.equal(await p.locator('#query').inputValue(),'Planeta Terra')
- await p.locator('#sendText').tap()
+ await p.locator('#kSearch').tap()
+ assert.equal(await p.evaluate(()=>actions.at(-1)),'search:Planeta Terra')
  await p.evaluate(()=>sent(true,'Enviado'))
  assert.equal(await p.locator('#query').inputValue(),'')
  await p.locator('#ring').tap()
  assert(await p.locator('#editor').isHidden())
- await p.evaluate(()=>show('TV','IR','Teste','',false))
+
+ // IR profile: keyboard tab remains visible in dock, shows #imeNotice when opened
+ await p.evaluate(()=>show('TV','IR','Teste','',false,true,[true,true,false,false,false,false,false,false],false,{tier:'FREE_WITH_ADS',showAds:true}))
  await snap('IR')
- assert(await p.locator('#keyboard').isHidden())
+ assert(await p.locator('#keyboard').isVisible(),'dock stays 4 tabs on IR')
+ assert.equal(await p.locator('#editor').getAttribute('data-ime'),'false')
+ await p.locator('#keyboard').tap()
+ assert(await p.locator('#imeNotice').isVisible(),'imeNotice visible on IR keyboard tab')
+ await p.locator('#ring').tap()
  await p.locator('[data-act="more"]').tap()
  assert(await p.locator('#retry').isHidden())
  assert(await p.locator('#channels').isHidden());assert(await p.locator('#source').isHidden())
  assert(await p.locator('#codes').isVisible())
  await p.locator('#dismiss').tap()
  assert(await p.locator('#options').isHidden())
+
+ // Graphics test hides ad slot even if FREE_WITH_ADS was active
  await p.evaluate(()=>graphicsTest(false))
+ assert(await p.locator('#adWrap').isHidden(),'graphicsTest must hide ads')
  await p.locator('#plain').tap()
  await p.locator('[data-act="more"]').tap()
  await p.locator('#dismiss').tap()

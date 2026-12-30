@@ -113,6 +113,10 @@ class Tv extends X509ExtendedKeyManager implements X509TrustManager {
   }
  }
  void press(int k)throws IOException{if(ready&&!closed)send(socket.getOutputStream(),key(k));}
+ void typeText(String value)throws IOException{
+  if(closed||!ready)throw new IOException();
+  w.type(socket.getOutputStream(),value);
+ }
  void writeText(String value)throws IOException{
   if(closed||!ready)throw new IOException();
   w.search(socket.getOutputStream(),value);

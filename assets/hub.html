@@ -1,66 +1,107 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
-<title>Brisa Controle</title>
+<title>SemPilha Controle de TV</title>
 <style>
+:root{--bg:#121619;--surf:#1D2327;--dock:#161B1F;--border:#2B343A;--acc:#4ADE80;--glow:#5CEB95;--dim:#4ADE8024;--ring:#4ADE8055;--cyan:#38BDF8;--ink:#09130D;--txt:#FFFFFF;--muted:#94A3B8}
+html.cyan{--acc:#38BDF8;--glow:#7DD3FC;--dim:#38BDF824;--ring:#38BDF855;--ink:#06131C}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#03141e;color:#f4fbff;font:15px system-ui,sans-serif}
-main{max-width:600px;min-height:100vh;margin:auto;position:relative;padding:24px 5% 72px;isolation:isolate;background:radial-gradient(ellipse at 90% -12%,#12465a,transparent 55%),linear-gradient(#051c28,#02131c)}
-button{color:inherit;font:inherit;cursor:pointer;min-height:48px;border:0;background:none;padding:0;touch-action:manipulation}
-button:active{filter:brightness(1.4)}button:focus-visible{outline:2px solid #89ffda}
-header,.brand,.line,.pair,.route,.toggle,.section{display:flex;align-items:center;gap:12px}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,sans-serif}
+main{max-width:600px;min-height:100vh;margin:auto;position:relative;padding:18px 4.5% 136px;isolation:isolate;background:radial-gradient(ellipse 85% 38% at 50% -6%,var(--dim),transparent 65%),linear-gradient(180deg,#121619,#101417 60%,#0D1114)}
+button{color:inherit;font:inherit;cursor:pointer;min-height:46px;border:0;background:none;padding:0;touch-action:manipulation}
+button:active{filter:brightness(1.18)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header,.brand,.line,.pair,.route,.toggle,.section{display:flex;align-items:center;gap:10px}
 header,.section{justify-content:space-between}
-.brand{font-size:23px;letter-spacing:-1px;font-weight:750}
-.brand i{width:4px;height:28px;transform:skew(-22deg);background:#65f5d0;border-radius:4px;box-shadow:8px 0 #65f5d0,16px 0 #65f5d0;margin:0 10px 0 7px}
-svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:25px;height:25px;flex:none}
-header button{border:1px solid #366073;border-radius:25px;padding:0 15px;color:#b6ffed;font-size:14px;background:#06232e;display:flex;align-items:center;gap:7px}
-header button svg{width:20px}
-h1{font-size:29px;letter-spacing:-1.1px;margin:26px 0 9px}
-p,small{color:#acc7d1;line-height:1.45;margin:0;font-size:14px;display:block}
-h2{font-size:17px;letter-spacing:-.3px;margin:24px 0 12px}
-.line,.route,.box,.pair button{border-radius:19px;border:1px solid #264958;background:linear-gradient(142deg,#123343,#081f2c);margin-bottom:10px}
-.line,.route{width:100%;padding:14px 13px;text-align:left}
-.route{min-height:78px}.route>span,.line>button:first-child,.toggle>span{flex:1;min-width:0;overflow-wrap:anywhere}
-.line>button:first-child{display:flex;gap:13px;align-items:center;text-align:left}
-.line b,.route b{font-size:16px;font-weight:650;display:block;margin-bottom:3px}
-.icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:#14474e;color:#78f7d6;flex:none}
-.line:first-child,.route.primary{background:linear-gradient(130deg,#15464e,#092634);border-color:#31877d}
-.line:first-child .icon,.primary .icon{background:#73f4cd;color:#052730}
-.more{font-size:24px;width:48px;letter-spacing:1px}
-.pair button{flex:1;min-height:100px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;font-weight:600}
-.pair svg{width:34px;height:34px;color:#66efcf}
-.link{width:100%;color:#79f3d3;font-weight:600}
-.danger{color:#ffb2af}
+.topLeft{min-width:0}
+.brand{font-size:13px;font-weight:700;color:#CBD5E1;gap:7px}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);display:inline-block}
+svg{stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+.topBtns{display:flex;align-items:center;gap:8px;flex:none}
+.iconBtn{width:42px;height:42px;min-height:42px;border-radius:50%;border:1px solid var(--border);background:var(--surf);color:#CBD5E1;display:grid;place-items:center}
+.scanBtn{width:42px;height:42px;min-height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--glow),var(--acc));color:var(--ink);display:grid;place-items:center;box-shadow:0 0 16px var(--ring)}
+.backBtn{border:1px solid var(--border);border-radius:25px;padding:0 14px;color:var(--txt);font-size:13px;font-weight:600;background:var(--surf);display:flex;align-items:center;gap:6px;min-height:40px}
+h1{font-size:27px;letter-spacing:-0.8px;margin:4px 0 6px;font-weight:800}
+p,small{color:var(--muted);line-height:1.45;margin:0;font-size:13px;display:block}
+h2{font-size:15px;letter-spacing:-0.2px;margin:20px 0 10px;color:#E2E8F0}
+.headRule{border-bottom:1px solid #2B343AAA;padding-bottom:12px;margin-bottom:14px}
+.statusRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:1px solid var(--border);background:#1A2024;color:var(--acc);padding:6px 12px;font-size:12px;font-weight:600;min-height:34px}
+.chip svg{width:15px;height:15px}
+.chip.trial{color:var(--cyan);border-color:#38BDF866;background:#38BDF81A}
+.chip.ads{color:#FCD34D;border-color:#F59E0B66;background:#F59E0B18}
+.chip.prem{color:var(--acc);border-color:var(--ring);background:var(--dim)}
+.line,.route,.box,.pair button,.found{border-radius:18px;border:1px solid var(--border);background:linear-gradient(155deg,#21282D,#1A2024);margin-bottom:10px}
+.line,.route{width:100%;padding:12px;text-align:left}
+.route{min-height:70px}.route>span,.line>button:first-child,.toggle>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.line>button:first-child{display:flex;gap:12px;align-items:center;text-align:left}
+.line b,.route b{font-size:16px;font-weight:700;display:block;margin-bottom:3px;color:var(--txt)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;border:1px solid var(--ring);background:var(--dim);color:var(--acc);padding:2px 9px;font-size:11px;font-weight:600}
+.badge.ir{border-color:#4ADE804D;background:#18241D;color:#86EFAC}
+.badge.bt{border-color:#38BDF866;background:#38BDF81A;color:var(--cyan)}
+.icon{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#161B1F;border:1px solid var(--border);color:var(--muted);flex:none}
+.line.first,.route.primary{border-color:var(--ring)}
+.line.first .icon,.primary .icon{background:var(--dim);border-color:var(--acc);color:var(--acc);box-shadow:0 0 14px var(--dim)}
+.line.btRow .icon{border-color:#38BDF866;background:#38BDF81A;color:var(--cyan)}
+.more{width:40px;min-height:40px;color:var(--muted);display:grid;place-items:center}
+.line.first .more{color:var(--acc)}
+.addBig{width:100%;border-radius:18px;border:1px solid var(--ring);background:linear-gradient(155deg,#232B30,#181E22);color:var(--acc);font-weight:700;font-size:15px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 10px;box-shadow:0 6px 14px #0004}
+.pair button{flex:1;min-height:88px;display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;font-weight:650;font-size:14px}
+.pair svg{width:28px;height:28px;color:var(--acc)}
+.link{width:100%;color:var(--acc);font-weight:600;font-size:14px;min-height:44px}
 .box{padding:0 15px}
-.toggle{width:100%;min-height:72px;text-align:left;padding:13px 0;font-weight:550}
-.toggle small{font-weight:400;margin-top:3px;font-size:13px}
-.toggle+.toggle{border-top:1px solid #274551}
-.toggle i{border-radius:20px;background:#496471;padding:4px;width:43px;flex:none}
-.toggle i:before{content:"";display:block;width:17px;height:17px;background:#eee;border-radius:50%}
-.toggle[aria-checked=true] i{background:#65ebc8}
-.toggle[aria-checked=true] i:before{transform:translateX(18px);background:#042c33}
-.hero{padding:19px;margin-top:22px}.hero b{color:#75ffdc;font-size:18px}.hero p{margin-top:8px}
-.cta{width:100%;font-weight:700;background:linear-gradient(135deg,#89ffda,#39d9bf);color:#03232b;border-radius:17px;min-height:53px;margin-top:5px}
-#wave{position:absolute;bottom:0;left:0;width:100%;height:76px;z-index:-1;stroke:none}
-.scan{display:flex;align-items:center;gap:10px;color:#9deedc;font-size:14px;margin:13px 0 21px}
-.scan svg{width:21px}
-.found{display:flex;align-items:center;gap:13px;text-align:left;width:100%;border:1px solid #335467;border-radius:20px;background:linear-gradient(125deg,#103342,#09202e);padding:16px 14px;margin:10px 0}
+.toggle{width:100%;min-height:66px;text-align:left;padding:12px 0;font-weight:600;color:var(--txt)}
+.toggle small{font-weight:400;margin-top:2px;font-size:12px}
+.toggle+.toggle{border-top:1px solid var(--border)}
+.toggle i{border-radius:20px;background:#334155;padding:3px;width:44px;flex:none;display:block}
+.toggle i:before{content:"";display:block;width:18px;height:18px;background:#E2E8F0;border-radius:50%}
+.toggle[aria-checked=true] i{background:var(--acc)}
+.toggle[aria-checked=true] i:before{transform:translateX(20px);background:var(--ink)}
+.hero{padding:16px;margin:4px 0 12px}.hero b{color:var(--txt);font-size:15px}.hero p{margin-top:6px}
+.cta{width:100%;font-weight:800;background:linear-gradient(135deg,var(--glow),var(--acc));color:var(--ink);border-radius:16px;min-height:50px;margin-top:6px;box-shadow:0 0 18px var(--dim)}
+.qaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.qaGrid button{min-height:38px;border-radius:11px;border:1px solid var(--border);background:var(--bg);color:var(--muted);font-size:11px;font-weight:700;padding:0 4px}
+.qaGrid button[aria-pressed=true]{border-color:var(--acc);background:var(--dim);color:var(--acc)}
+.scan{display:flex;align-items:center;gap:8px;color:var(--acc);font-size:13px;font-weight:600;margin:10px 0 14px}
+.scan svg{width:18px;height:18px}
+.found{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 12px;margin:8px 0}
 .found span{flex:1;min-width:0;overflow-wrap:anywhere}
 .found b,.found em{display:block;font-style:normal}
-.found b{font-size:18px}.found em{color:#8debd6;font-size:12px;margin-top:6px}
-.found small{font-size:15px;letter-spacing:.5px;margin-top:4px;font-variant-numeric:tabular-nums}
-.found>svg{width:18px;color:#8ce7d1}
-.actions{border-top:1px solid #315261;margin-top:26px;padding-top:5px;display:flex;gap:8px}
-.actions button{flex:1;color:#89efd4;font-weight:600;font-size:14px}
-#results h2{margin:0 0 12px}
-.scanHead{margin-bottom:20px}
+.found b{font-size:16px;color:var(--txt)}.found em{color:var(--acc);font-size:11px;margin-top:4px;font-weight:600}
+.found small{font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.actions{border-top:1px solid var(--border);margin-top:20px;padding-top:6px;display:flex;gap:8px}
+.actions button{flex:1;color:var(--acc);font-weight:650;font-size:13px}
+#results h2{margin:0 0 10px}
+.scanHead{margin-bottom:16px}
+#adWrap{position:fixed;bottom:68px;left:0;right:0;display:flex;justify-content:center;pointer-events:none;z-index:20;padding:0 10px}
+#adSlot{pointer-events:auto;width:100%;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);background:#161B1F;border-radius:14px;padding:7px 10px;min-height:48px}
+#adSlot .adMeta{min-width:0;flex:1}
+#adSlot b{font-size:9px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);background:var(--border);border-radius:4px;padding:2px 5px;display:inline-block}
+#adSlot span{display:block;font-size:11px;color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#adSlot button{min-height:32px;padding:0 10px;border-radius:10px;border:1px solid var(--ring);background:var(--dim);color:var(--acc);font-size:11px;font-weight:700;flex:none}
+.dock{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;z-index:30;pointer-events:none}
+.dock>div{pointer-events:auto;width:100%;max-width:440px;display:grid;grid-template-columns:repeat(4,1fr);background:#161B1FF5;border-top:1px solid var(--border);padding:6px 4px 8px}
+.dock button{min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:11px;font-weight:500;position:relative}
+.dock button svg{width:21px;height:21px}
+.dock button[aria-current=page]{color:var(--acc);font-weight:700}
+.dock button[aria-current=page]:before{content:"";position:absolute;top:-6px;width:28px;height:3px;border-radius:4px;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.dock button[aria-current=page]:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--acc)}
+html.simple *,html.simple *:before,html.simple *:after{box-shadow:none!important;filter:none!important}
+html.simple main,html.simple .line,html.simple .route,html.simple .box,html.simple .found,html.simple .dock>div{background:#121619}
+@media(max-width:340px){h1{font-size:24px}.topBtns{gap:6px}.iconBtn,.scanBtn{width:38px;height:38px;min-height:38px}.dock button{font-size:10px}}
 </style>
-<main><header><div class="brand"><i></i>Brisa</div><div id="top"></div></header><div id="page"></div>
-<svg id="wave" viewBox="0 0 400 80" preserveAspectRatio="none"><defs><linearGradient id="wavefill"><stop stop-color="#08434b"/><stop offset=".65" stop-color="#31e0b6"/><stop offset="1" stop-color="#045462"/></linearGradient></defs><path d="M0 6Q165 105 400 30V80H0Z" fill="#126062"/><path d="M0 74C170 100 235 11 400 57V80H0Z" fill="url(#wavefill)"/></svg></main>
+<main><header id="hdr"><div class="topLeft"><div class="brand">SemPilha<i></i></div></div><div id="top" class="topBtns"></div></header><div id="page"></div></main>
+<div id="adWrap" hidden><aside id="adSlot" aria-label="Publicidade"><div class="adMeta"><b>Publicidade</b><span>Apoie o SemPilha ou remova anúncios.</span></div><button data-id="premium">Remover</button></aside></div>
+<nav class="dock" aria-label="Navegação principal"><div>
+<button data-id="tab:ring"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="9" r="2.2"/><path d="M12 15h.01M10 18h4"/></svg><span>Controle</span></button>
+<button data-id="tab:touch"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.5-1.5a2 2 0 0 0-3 2.6L7 21h9a4 4 0 0 0 4-4v-6"/></svg><span>Gestos</span></button>
+<button data-id="tab:keyboard"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M7 16h10"/></svg><span>Teclado</span></button>
+<button data-id="home" aria-current="page"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M8 20h6M10 16v4"/><rect x="17" y="10" width="5" height="9" rx="1"/></svg><span>Aparelhos</span></button>
+</div></nav>
 <script>
 const paths={
  tv:'M2 4h20v13H2zM12 17v3M7 20h10',projector:'M2 6h20v12H2zM5 18v2M19 18v2M5 10h3m-3 4h3M19 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
- settings:'M3 6h7m4 0h7M3 12h2m4 0h12M3 18h10m4 0h4M10 4h4v4h-4zM5 10h4v4H5zM13 16h4v4h-4z',
+ settings:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',
+ refresh:'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5',
  home:'M3 11 12 3l9 8M5 10v11h14V10',next:'m9 6 6 6-6 6',
  wifi:'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1',
  ir:'M8 11h8v11H8zM10 7q2-2 4 0M6 4q6-5 12 0M12 15h.1',
@@ -73,7 +114,7 @@ function results(rows,state){
  const list=document.getElementById('results')
  if(!list)return
  const count=rows.length
- document.getElementById('progress').textContent=state==='running'?'Procurando na rede…':state==='error'?'Busca interrompida':'Busca concluída'
+ document.getElementById('progress').textContent=state==='running'?'Buscando na rede…':state==='error'?'Busca interrompida':'Busca concluída'
  list.querySelector('h2').textContent=count===1?'1 aparelho encontrado':count+' aparelhos encontrados'
  const empty=document.getElementById('none')
  empty.hidden=count>0
@@ -90,38 +131,68 @@ function results(rows,state){
   list.append(card)
  }
 }
-function render(view,profiles=[],prefs={}){
+let nativeAdActive=false,lastShowAds=false
+function setNativeAdActive(on){
+ nativeAdActive=!!on
+ const wrap=document.getElementById('adWrap')
+ if(wrap)wrap.hidden=nativeAdActive||!lastShowAds
+}
+function render(view,profiles=[],prefs={},mon={}){
+ document.documentElement.classList.toggle('cyan',!!prefs.cyan)
+ document.documentElement.classList.toggle('simple',!!prefs.simple)
+ lastShowAds=!!mon.showAds
+ document.getElementById('adWrap').hidden=!lastShowAds||nativeAdActive
  const home=view==='home',pj=view==='projector'
- document.getElementById('top').innerHTML='<button data-id="'+(home?'settings':'home')+'">'+icon(home?'settings':'home')+(home?'Ajustes':'Início')+'</button>'
+ const top=document.getElementById('top'),hdr=document.getElementById('hdr')
+ hdr.classList.toggle('headRule',home)
+ if(home){
+  top.innerHTML='<button class="iconBtn" aria-label="Ajustes" data-id="settings">'+icon('settings')+'</button><button class="scanBtn" aria-label="Buscar na rede" data-id="wifiQuick">'+icon('refresh')+'</button>'
+ }else if(view.startsWith('find')){
+  top.innerHTML='<button class="backBtn" data-id="back">‹ Voltar</button>'
+ }else{
+  top.innerHTML='<button class="backBtn" data-id="home">'+icon('home')+'Aparelhos</button>'
+ }
  const route=(id,k,name,hint,primary=false)=>'<button class="route '+(primary?'primary':'')+'" data-id="'+id+'"><i class="icon">'+icon(k)+'</i><span><b>'+name+'</b><small>'+hint+'</small></span>'+icon('next')+'</button>'
  const link=(id,title)=>'<button class="link" data-id="'+id+'">'+title+'</button>'
  const toggle=(id,title,hint)=>'<button class="toggle" role="switch" aria-checked="'+!!prefs[id]+'" data-id="'+id+'"><span>'+title+'<small>'+hint+'</small></span><i></i></button>'
+ const monTier=mon.tier||'TRIAL_ACTIVE'
+ const monDays=typeof mon.daysRemaining==='number'?mon.daysRemaining:7
+ const monLabel=monTier==='PREMIUM_ACTIVE'?(mon.simulated?'Premium (Sim.)':'Premium Ativo'):monTier==='TRIAL_ACTIVE'?(monDays+'d sem anúncios'):'Remover anúncios'
+ const monCls=monTier==='PREMIUM_ACTIVE'?'prem':monTier==='TRIAL_ACTIVE'?'trial':'ads'
+ const qa=prefs.qa||'auto'
  if(view.startsWith('find')){
   const projector=view==='findProjector'
-  document.getElementById('top').innerHTML='<button data-id="back">‹ Voltar</button>'
   page.innerHTML='<div class="scanHead"><h1>'+(projector?'Buscar projetores':'Buscar TVs')+'</h1><div class="scan">'+icon('wifi')+'<span id="progress" role="status"></span></div><p>Toque no aparelho para conectar. Se os nomes forem iguais, confira o IP nas configurações de rede do aparelho.</p></div><div id="results" data-kind="'+(projector?'projector':'tv')+'"><h2></h2><p id="none"></p></div><div class="actions"><button data-id="again">Buscar de novo</button><button data-id="ip">Digitar IP</button></div>'
   results([],'running')
  }else if(home){
-  page.innerHTML='<h1>Meus aparelhos</h1><p>Escolha o controle que quer usar.</p><div id="list" style="margin-top:21px"></div><h2>Adicionar aparelho</h2><div class="pair"><button data-id="tv">'+icon('tv')+'TV</button><button data-id="projector">'+icon('projector')+'Projetor</button></div>'+route('demo','play','Experimentar o controle','Simule as teclas sem conectar.')
+  page.innerHTML='<h1>Seus aparelhos</h1><div class="statusRow"><button class="chip" data-id="wifiQuick">'+icon('wifi')+'Buscar na rede</button><button class="chip '+monCls+'" data-id="premium">'+monLabel+'</button></div><div id="list"></div><button class="addBig" data-id="tv">'+icon('plus')+'Adicionar aparelho</button><div class="pair"><button data-id="projector">'+icon('projector')+'Projetor</button><button data-id="demo">'+icon('play')+'Demonstração</button></div>'
   const list=document.getElementById('list')
-  if(!profiles.length)list.innerHTML='<div class="box hero"><b>Seu primeiro controle</b><p>Adicione uma TV ou um projetor. Você pode usar a rede Wi-Fi ou o emissor infravermelho do celular.</p></div>'
+  if(!profiles.length)list.innerHTML='<div class="box hero"><b>Seu primeiro controle</b><p>Adicione uma TV ou projetor por Wi-Fi, infravermelho ou Bluetooth — ou toque em Demonstração.</p></div>'
   profiles.forEach(([title,type,isProjector],i)=>{
-   const row=document.createElement('div');row.className='line'
-   row.innerHTML='<button data-id="open'+i+'"><i class="icon">'+icon(isProjector?'projector':'tv')+'</i><span><b></b><small></small></span></button><button class="more" aria-label="Opções do aparelho" data-id="manage'+i+'">'+icon('settings')+'</button>'
+   const tLow=String(type).toLowerCase()
+   const isBt=tLow.includes('bluetooth'),isIr=tLow.includes('infra')||tLow.includes('nec')
+   const badgeCls=isBt?'bt':isIr?'ir':''
+   const row=document.createElement('div');row.className='line'+(i===0?' first':'')+(isBt?' btRow':'')
+   row.innerHTML='<button data-id="open'+i+'"><i class="icon">'+icon(isProjector?'projector':'tv')+'</i><span><b dir="auto"></b><small class="badge '+badgeCls+'"></small></span></button><button class="more" aria-label="Opções do aparelho" data-id="manage'+i+'">'+icon('next')+'</button>'
    row.querySelector('b').textContent=title;row.querySelector('small').textContent=type;list.append(row)
   })
   if(profiles.length)page.insertAdjacentHTML('beforeend',link('manage','Gerenciar aparelhos'))
  }else if(view==='settings'){
-  page.innerHTML='<h1>Ajustes</h1><h2>Como você controla</h2><div class="box">'+toggle('touch','Abrir no modo Toque','Desative para começar pelo anel.')+toggle('repeat','Repetir ao segurar','Setas, volume, mídia e Voltar.')+toggle('simple','Modo gráfico simples','Se aparecerem pontos coloridos, ative e reabra o controle.')+toggle('restoreIR','Retomar infravermelho','Abrir o último perfil IR usado.')+'</div><h2>Atualizações</h2><div class="box">'+toggle('updates','Verificar ao abrir','Consultar o canal oficial no GitHub.')+'</div><button class="cta" data-id="check">Verificar agora</button>'+link('versions','Versões e notas')+link('share','Compartilhar o Brisa')+'<p style="text-align:center">Brisa Controle · 0.10</p>'
+  const qaHtml=prefs.showQa?'<div class="qaGrid">'+[['auto','Auto 7d'],['trial','Trial'],['ads','Pós-7d'],['premium','Premium']].map(([k,l])=>'<button data-id="qa:'+k+'" aria-pressed="'+(qa===k)+'">'+l+'</button>').join('')+'</div>':''
+  page.innerHTML='<h1>Ajustes</h1><div class="box hero"><b>SemPilha Premium</b><p>'+monLabel+' · 100% dos controles grátis. Após 7 dias, anúncios discretos aparecem na versão gratuita.</p><button class="cta" data-id="premium">Gerenciar Premium / Licença</button>'+qaHtml+'</div><h2>Como você controla</h2><div class="box">'+toggle('touch','Abrir em Gestos','Desative para começar pelo anel.')+toggle('repeat','Repetir ao segurar','Setas, volume, mídia e Voltar.')+toggle('cyan','Tema Fósforo Ciano','Alterna o destaque verde para ciano.')+toggle('simple','Modo gráfico simples','Desativa brilhos e sombras em celulares antigos.')+toggle('restoreIR','Retomar infravermelho','Abrir o último perfil IR usado.')+'</div>'+link('graphics','Testar qualidade gráfica')+'<h2>Atualizações</h2><div class="box">'+toggle('updates','Verificar ao abrir','Consultar o canal oficial no GitHub.')+'</div><button class="cta" data-id="check">Verificar agora</button>'+link('versions','Versões e notas')+link('share','Compartilhar o SemPilha')+'<p style="text-align:center;margin-top:8px">SemPilha · 0.10</p>'
  }else{
   page.innerHTML='<h1>Adicionar '+(pj?'projetor':'TV')+'</h1><p>Como você quer conectar?</p><h2>Conexões principais</h2>'+route('wifi','wifi','Buscar no Wi-Fi','Android TV ou Google TV na mesma rede.',true)+route('ir','ir','Infravermelho','Sem internet. Requer emissor no celular.')+route('ip','ip','Digitar IP','Android TV Remote por endereço.')+'<h2>Outras conexões</h2>'+route('bt','bt','Bluetooth','Usar como teclado já vinculado.')+(pj?route('pj','projector','PJLink','Projetores com IP e senha.'):route('sam','tv','Samsung Tizen','Experimental · autorização na TV.')+route('lg','tv','LG webOS','Experimental · autorização na TV.')+link('roku','Opções para Roku'))
  }
- if(view==='settings')page.querySelector('.box').insertAdjacentHTML('afterend',link('graphics','Testar qualidade gráfica'))
  if(home&&prefs.suggestSimple)page.querySelector('#list').insertAdjacentHTML('beforebegin',route('graphics','settings','Teste o modo simples','Há relatos de pontos coloridos neste modelo.'))
- document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
-  let id=b.dataset.id
-  if(b.getAttribute('role')==='switch'){prefs[id]=!prefs[id];b.setAttribute('aria-checked',String(prefs[id]));id+=':'+prefs[id]}
-  if(window.Hub)Hub.act(id)
- })
 }
+document.addEventListener('click',e=>{
+ const target=e.target.closest('[data-id]')
+ if(!target)return
+ const id=target.dataset.id
+ if(target.getAttribute('role')==='switch'){
+  const next=target.getAttribute('aria-checked')!=='true'
+  target.setAttribute('aria-checked',String(next))
+  if(window.Hub)Hub.act(id+':'+next)
+ }else if(window.Hub)Hub.act(id)
+})
 </script></html>

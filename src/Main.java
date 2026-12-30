@@ -34,6 +34,12 @@ public class Main extends Activity{
    screen("Diagnóstico TLS local");new Thread(SearchTest::localTest).start();
   }else if(this instanceof SearchTest)discover();
   else if(prefs.getBoolean("restoreIR",true)&&IR.equals(get(last,"/type")))remote(last);else home();
+  if(!(this instanceof SearchTest))BillingSync.handleIntent(this,getIntent());
+ }
+ protected void onNewIntent(Intent intent){
+  super.onNewIntent(intent);
+  setIntent(intent);
+  if(!(this instanceof SearchTest))BillingSync.handleIntent(this,intent);
  }
  void discover(){
   stop();current="search";
@@ -76,7 +82,91 @@ public class Main extends Activity{
  boolean foreground;
  Hub hub;
  boolean redraw;
+ String pendingTab;
+ String lastActiveProfile="demo";
+ Monetization.Status monetization(){
+  long now=System.currentTimeMillis();
+  long first=prefs.getLong("monetization/firstSeen",0L);
+  if(first<=0L){first=now;prefs.edit().putLong("monetization/firstSeen",first).apply();}
+  long prevMax=prefs.getLong("monetization/maxSeen",first);
+  long maxSeen=Math.max(prevMax,Math.max(now,first));
+  if(maxSeen!=prevMax)prefs.edit().putLong("monetization/maxSeen",maxSeen).apply();
+  return Monetization.evaluate(first,maxSeen,now,prefs.getString("monetization/token",""),BuildConfig.DEBUG?prefs.getString("monetization/qa","auto"):"auto");
+ }
+ void openTab(String mode){
+  pendingTab=mode;
+  String target=lastActiveProfile;
+  if(target==null||target.isEmpty()||(!"demo".equals(target)&&get(target,"/name").isEmpty())){
+   target="demo";
+   for(String field:new TreeSet<>(prefs.getAll().keySet()))if(field.endsWith("/name")){
+    String id=field.split("/")[0],t=get(id,"/type");
+    if(IR.equals(t)||(WIFI.equals(t)&&!get(id,"/pin").isEmpty())){target=id;break;}
+   }
+  }
+  remote(target);
+ }
+ void openPremiumDialog(){
+  Monetization.Status st=monetization();
+  boolean isPremium="PREMIUM_ACTIVE".equals(st.tier);
+  String statusMsg=isPremium
+   ?(st.simulated?"SemPilha Premium Ativo (Simulação)":"SemPilha Premium Ativo · Sem anúncios")
+   :"TRIAL_ACTIVE".equals(st.tier)
+    ?"Período grátis sem anúncios: "+st.daysRemaining+" dia(s) restante(s)."
+    :"Período de 7 dias encerrado · Anúncios discretos ativos.";
+  LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(dp(20),dp(8),dp(20),0);
+  TextView info=new TextView(this);info.setText(statusMsg+"\n\n100% dos recursos continuam grátis. Remova todos os anúncios escolhendo seu plano abaixo:");
+  info.setTextColor(Look.LOW);info.setTextSize(13);box.addView(info);
+  final int[] selectedIndex={3};
+  if(!isPremium){
+   RadioGroup rg=new RadioGroup(this);
+   rg.setOrientation(1);
+   LinearLayout.LayoutParams rglp=new LinearLayout.LayoutParams(-1,-2);rglp.setMargins(0,dp(8),0,0);
+   for(int i=0;i<Monetization.PLANS.length;i++){
+    Monetization.Plan plan=Monetization.PLANS[i];
+    RadioButton rb=new RadioButton(this);
+    rb.setId(1000+i);
+    rb.setTextColor(Look.WHITE);
+    rb.setTextSize(13);
+    rb.setPadding(dp(6),dp(6),dp(6),dp(6));
+    String label=plan.title+" — "+plan.priceLabel+" ("+plan.monthlyEquivLabel+")"
+     +(plan.discountPercent>0?"\n"+plan.badge+" · "+plan.savingsLabel:"\n"+plan.savingsLabel);
+    rb.setText(label);
+    rg.addView(rb);
+   }
+   rg.check(1000+selectedIndex[0]);
+   rg.setOnCheckedChangeListener((group,checkedId)->{
+    int idx=checkedId-1000;
+    if(idx>=0&&idx<Monetization.PLANS.length)selectedIndex[0]=idx;
+   });
+   box.addView(rg,rglp);
+  }
+  EditText code=new EditText(this);code.setSingleLine();code.setHint("Já assinou? Cole o código SP1...");
+  code.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+  LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,dp(10),0,0);box.addView(code,lp);
+  ScrollView sc=new ScrollView(this);sc.addView(box);
+  AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle("SemPilha Controle de TV · Premium").setView(sc)
+   .setPositiveButton("Ativar código",null).setNegativeButton("Fechar",null);
+  if(!isPremium)b.setNeutralButton("Assinar plano",(d,w)->{
+   Monetization.Plan chosen=Monetization.PLANS[selectedIndex[0]];
+   if(chosen.checkoutUrl!=null&&chosen.checkoutUrl.startsWith("https://"))updates.open(chosen.checkoutUrl);
+   else toast("Checkout Stripe em configuração. Tente novamente em instantes.");
+  });
+  else if(!prefs.getString("monetization/token","").isEmpty())b.setNeutralButton("Remover licença",(d,w)->{
+   prefs.edit().remove("monetization/token").apply();
+   if(hub!=null)showHub(hub.view);if(panel!=null)panel.refresh();toast("Licença removida.");
+  });
+  AlertDialog dialog=b.show();
+  dialog.getButton(-1).setOnClickListener(v->{
+   String tok=code.getText().toString().trim();
+   long effectiveNow=Math.max(System.currentTimeMillis(),prefs.getLong("monetization/maxSeen",0L));
+   if(!Monetization.verifyToken(tok,effectiveNow)){code.setError("Código SP1 inválido ou expirado.");return;}
+   prefs.edit().putString("monetization/token",tok).putString("monetization/qa","auto").apply();
+   dialog.dismiss();toast("SemPilha Premium ativado!");
+   if(hub!=null)showHub(hub.view);if(panel!=null)panel.refresh();
+  });
+ }
  boolean showHub(String view){
+  closeHub();
   try{hub=new Hub(this,view);return true;}catch(Exception e){return false;}
  }
  void closeHub(){if(hub!=null){Hub old=hub;hub=null;old.close();}}
@@ -94,9 +184,13 @@ public class Main extends Activity{
   text("Segure uma seta, Voltar ou volume. Solte para parar.",15);
   toggle("Reabrir último controle IR","restoreIR",true);
   toggle("Modo gráfico simples","simple",false);
+  toggle("Tema Fósforo Ciano","cyan",false);
   btn("Testar qualidade gráfica",this::graphicsTest);
+  text("SemPilha Premium",19);
+  Monetization.Status st=monetization();
+  Look.card(this,"SemPilha 0.10","PREMIUM_ACTIVE".equals(st.tier)?"Premium ativo · Sem anúncios.":"TRIAL_ACTIVE".equals(st.tier)?"Teste grátis: "+st.daysRemaining+" dia(s) sem anúncios.":"Versão gratuita com anúncios discretos.");
+  btn("Gerenciar SemPilha Premium",this::openPremiumDialog);
   text("Atualizações",19);
-  Look.card(this,"Brisa Controle 0.10","Consulte as versões no canal oficial. O Android pede confirmação antes de instalar.");
   toggle("Verificar ao abrir","updates",true);
   button(row(),"Verificar agora",true,()->updates.check(true));
   btn("Versões e notas",()->updates.open(Channel.SITE));
@@ -109,7 +203,7 @@ public class Main extends Activity{
   catch(Exception e){settings();toast("Teste indisponível. Confira o WebView do Android.");}
  }
  void share(){
-  startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"Brisa Controle para Android · "+Channel.SITE+"latest"),"Compartilhar"));
+  startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"SemPilha Controle de TV — Controle para TVs e projetores · "+Channel.SITE+"latest"),"Compartilhar"));
  }
  TextView text(String s,int size){
   TextView t=new TextView(this);t.setText(s);t.setTextSize(size);
@@ -118,7 +212,7 @@ public class Main extends Activity{
  LinearLayout row(){LinearLayout l=new LinearLayout(this);page.addView(l);return l;}
  Button button(LinearLayout l,String s,boolean primary,Runnable action){
   Button b=new Button(this);b.setText(s);b.setAllCaps(false);b.setTextSize(16);b.setTextColor(primary?Look.INK:s.startsWith("Apagar")?0xffffaaa8:Look.WHITE);b.setMinHeight(dp(54));b.setMinimumHeight(dp(54));b.setPadding(dp(10),dp(10),dp(10),dp(10));
-  GradientDrawable bg=primary?Look.fill(this,0xff89ffda,0xff34dec1,0xff8dfada,17):Look.fill(this,0xff173545,0xff09202d,0xff305264,17);
+  GradientDrawable bg=primary?Look.fill(this,0xff5ceb95,0xff4ade80,0xff5ceb95,16):Look.fill(this,0xff232a2f,0xff1a2024,0xff2b343a,16);
   b.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x55ffffff),bg,null));
   LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(4),dp(4),dp(4),dp(4));
   l.addView(b,p);b.setOnClickListener(v->action.run());return b;
@@ -147,7 +241,7 @@ public class Main extends Activity{
  }
  protected void onStart(){
   super.onStart();foreground=true;
-  if(!(this instanceof SearchTest))updates.check(false);
+  if(!(this instanceof SearchTest)){updates.check(false);BillingSync.refreshIfNeeded(this);}
   String id=resumeProfile;resumeProfile=null;
   if(id!=null&&WIFI.equals(get(id,"/type"))&&!get(id,"/pin").isEmpty())remote(id);
   else if(redraw)home();
@@ -185,7 +279,7 @@ public class Main extends Activity{
  }
  void removeProfiles(List<String> ids,boolean all){
   new AlertDialog.Builder(this).setTitle(all?"Apagar todos os aparelhos?":"Apagar "+get(ids.get(0),"/name")+"?")
-   .setMessage("Os perfis selecionados, favoritos e chaves do Brisa serão apagados apenas deste celular. Nenhum aparelho será alterado.")
+   .setMessage("Os perfis selecionados, favoritos e chaves do SemPilha serão apagados apenas deste celular. Nenhum aparelho será alterado.")
    .setNegativeButton("Cancelar",null).setPositiveButton(all?"Apagar todos":"Apagar",(d,w)->{
     stop();
     Set<String> removed=new HashSet<>();
@@ -409,7 +503,7 @@ public class Main extends Activity{
  }
  void remote(String id){remote(id,get(id,"/data"));}
  void remote(String id,String data){
-  stop();projector=projector(id);current=id;boolean demo=id.equals("demo");String type=get(id,"/type");
+  stop();projector=projector(id);current=id;lastActiveProfile=id;boolean demo=id.equals("demo");String type=get(id,"/type");
   screen(demo?"Demonstração":get(id,"/name"));
   if(PjLink.TYPE.equals(type)){connections.pj(id);return;}
   status=text(demo?"Simulação local  ·  Toque nas teclas":"Conectando…",16);
@@ -512,8 +606,8 @@ public class Main extends Activity{
    dialog.getButton(-1).setEnabled(false);
    keys.execute(()->{
     try{
-     s.writeText(value);
-     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto e Enter enviados. Confira a TV.");}});
+     s.typeText(value);
+     runOnUiThread(()->{if(keyboardDialog==dialog){dialog.dismiss();toast("Texto enviado. Confira a TV.");}});
     }catch(Exception ex){
      s.failedWrite();
      runOnUiThread(()->{if(keyboardDialog==dialog){dialog.getButton(-1).setEnabled(true);input.setError("Confira a TV antes de repetir.");}});
